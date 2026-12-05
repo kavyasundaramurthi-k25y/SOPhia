@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F8FAFC;
+  --color-card: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-muted: #475569;
+  --color-subtle: #64748B;
+  --color-line: #E2E8F0;
+  --color-brand: #1E40AF;
+  --color-brand-hover: #1D4ED8;
+  --color-brand-soft: #EFF3FF;
+  --color-verify: #0D9488;
+  --color-verify-soft: #F0FDFA;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, sans-serif;
+  --font-ui: 'DM Sans', 'Inter', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: #0F172A;
+  background: #F8FAFC;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .brand-title { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+.policy-id, .score-badge { font-family: 'JetBrains Mono', monospace; }
+
+* { scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent; }
+
+mark.evidence { background: #FEF3C7; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 1px #FDE68A; }

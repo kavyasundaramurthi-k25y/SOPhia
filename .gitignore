@@ -1,0 +1,17 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/data/
+evaluation/.eval_data/
+# node
+node_modules/
+frontend/dist/
+coverage/
+# env & local
+.env
+.model_cache/
+*.log
+.DS_Store

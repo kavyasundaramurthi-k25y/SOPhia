@@ -1,0 +1,5 @@
+# Transformer models (installed in Docker; optional for local dev/CI).
+# CPU-only torch keeps the image small:
+#   pip install -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+sentence-transformers>=3.0,<6

@@ -1,0 +1,85 @@
+import { ChevronRight, Layers } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { CitationDrawer } from '../components/citations/CitationDrawer'
+import { Sidebar } from '../components/sidebar/Sidebar'
+import { useWorkspace } from '../hooks/useWorkspace'
+import { api } from '../services/api'
+import type { Health } from '../types'
+
+const TITLES: Record<string, string> = {
+  '/': 'Ask SOPhia',
+  '/knowledge-base': 'Knowledge Base',
+  '/compare': 'Version Comparison',
+  '/evaluation': 'Retrieval Evaluation',
+  '/analytics': 'Analytics',
+  '/system': 'System Health',
+  '/settings': 'Settings',
+}
+
+export function AppLayout() {
+  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024)
+  const { department, openCitation } = useWorkspace()
+  const location = useLocation()
+  const [health, setHealth] = useState<Health | null>(null)
+  const [synced, setSynced] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.health().then(setHealth).catch(() => setHealth(null))
+    api
+      .documents()
+      .then((docs) => {
+        const latest = docs.map((d) => d.indexed_at).filter(Boolean).sort().pop()
+        setSynced(latest ?? null)
+      })
+      .catch(() => setSynced(null))
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (location.pathname !== '/') openCitation(null)
+  }, [location.pathname, openCitation])
+
+  const section = location.pathname.startsWith('/documents/') ? 'Document Explorer' : TITLES[location.pathname] ?? 'SOPhia'
+  const reranker = health?.components.reranker?.detail as { backend?: string; is_cross_encoder?: boolean } | undefined
+  const qdrantOk = health?.components.qdrant?.status === 'ok'
+  const scope = department === 'All' ? 'All Verified Policies' : `${department} Policies`
+
+  return (
+    <div className="flex h-full overflow-hidden bg-canvas">
+      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white/80 px-5 backdrop-blur">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <span className="text-subtle">Knowledge Base</span>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+            <span className="truncate font-medium text-ink">{section === 'Ask SOPhia' ? scope : section}</span>
+          </nav>
+          <div className="flex items-center gap-3">
+            {synced && (
+              <span className="hidden text-xs text-subtle md:inline">
+                Last synced {new Date(synced.endsWith('Z') || synced.includes('+') ? synced : `${synced}Z`).toLocaleString()}
+              </span>
+            )}
+            {health && (
+              <span
+                title={qdrantOk ? `Dense + BM25 hybrid search in Qdrant with RRF; reranker: ${reranker?.backend}` : 'Search index unavailable'}
+                className={
+                  qdrantOk
+                    ? 'hidden sm:inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-verify-soft px-2.5 py-1 text-[11px] font-medium text-verify'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-700'
+                }
+              >
+                <Layers className="h-3 w-3" />
+                {qdrantOk ? `Hybrid Search + ${reranker?.is_cross_encoder ? 'Reranker' : 'Fallback Reranker'} Active` : 'Search index offline'}
+              </span>
+            )}
+          </div>
+        </header>
+        <main className="min-h-0 flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
+      <CitationDrawer />
+    </div>
+  )
+}

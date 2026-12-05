@@ -1,0 +1,29 @@
+LEAVE OF ABSENCE (UNPAID) GUIDELINES
+
+Policy ID: HR-GDL-007
+Version: 1.2
+Effective Date: 2024-02-01
+Department: HR & Benefits
+Owner: HR Business Partner Team
+Status: Active
+
+1. PURPOSE
+These guidelines explain how employees can request an unpaid leave of absence, including sabbaticals. They complement the Leave Policy (HR-POL-001), which covers paid leave.
+
+2. ELIGIBILITY
+2.1 Employees become eligible for an unpaid leave of absence after completing 2 years of continuous service.
+2.2 Sabbaticals of up to 3 months are available to employees with 7 or more years of continuous service.
+
+3. DURATION
+3.1 An unpaid leave of absence may last up to 6 months.
+3.2 Extensions beyond 6 months require approval from the Chief People Officer.
+
+4. REQUEST PROCESS
+4.1 Submit the request in Workday at least 30 days before the intended start date.
+4.2 The request must be approved by the department head and the HR Business Partner.
+4.3 Annual leave balances must be used before an unpaid leave of absence begins.
+
+5. BENEFITS DURING UNPAID LEAVE
+5.1 Group health insurance continues for the first 3 months of an unpaid leave of absence.
+5.2 Annual leave and sick leave do not accrue during unpaid leave.
+5.3 The employee's role is held open for leave of up to 6 months.

@@ -1,0 +1,16 @@
+# Core runtime: API, ingestion, Qdrant hybrid retrieval, BM25, offline models.
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.8,<3
+pydantic-settings>=2.4,<3
+python-multipart>=0.0.9
+sqlalchemy>=2.0,<3
+qdrant-client>=1.12,<2
+fastembed>=0.4,<1.0
+huggingface-hub>=0.20,<1.0
+wordllama>=0.3,<1.0
+pymupdf>=1.24
+python-docx>=1.1,<2
+numpy>=1.26
+httpx>=0.27,<1.0
+tiktoken>=0.7

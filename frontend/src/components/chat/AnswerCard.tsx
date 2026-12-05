@@ -1,0 +1,149 @@
+import { motion } from 'framer-motion'
+import { AlertTriangle, BadgeCheck, Check, Copy, Info, RefreshCw, ShieldAlert, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { useState } from 'react'
+import { fadeUp } from '../../animations/motion'
+import { api } from '../../services/api'
+import type { ChatResponse, Citation } from '../../types'
+import { Badge, cx } from '../shared/ui'
+import { AnswerMarkdown } from './AnswerMarkdown'
+import { SourcesAccordion } from './SourcesAccordion'
+
+export function VerificationBadge({ r }: { r: ChatResponse }) {
+  if (r.status === 'verified')
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-verify-soft px-2.5 py-1 text-xs font-medium text-verify">
+        <BadgeCheck className="h-3.5 w-3.5" /> {r.verification}
+      </span>
+    )
+  if (r.status === 'partially_verified')
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+        <AlertTriangle className="h-3.5 w-3.5" /> Partially verified
+      </span>
+    )
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-slate-50 px-2.5 py-1 text-xs font-medium text-muted">
+      <Info className="h-3.5 w-3.5" /> Insufficient evidence
+    </span>
+  )
+}
+
+export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatResponse; onCite: (c: Citation) => void; onFollowUp: (q: string) => void; onRegenerate: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const [rating, setRating] = useState<'up' | 'down' | null>(null)
+
+  const copy = async () => {
+    const refs = r.citations.map((c) => `[${c.n}] ${c.title} (${c.policy_id} v${c.version}), p. ${c.page}, ${c.section}`).join('\n')
+    try {
+      await navigator.clipboard.writeText(`${r.answer.replace(/\*\*/g, '')}\n\nSources:\n${refs}`)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setCopied(false)
+    }
+  }
+  const rate = (v: 'up' | 'down') => {
+    setRating(v)
+    api.feedback(r.query_id, v).catch(() => setRating(null))
+  }
+  const unsupported = r.claims.filter((c) => c.factual && !c.supported)
+
+  return (
+    <motion.article {...fadeUp} className="rounded-xl border border-line bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <VerificationBadge r={r} />
+        {r.generation.mode === 'extractive' && !r.abstained && (
+          <Badge color="slate">Quoted from policy text</Badge>
+        )}
+        {r.intent !== 'current' && <Badge color="blue">{r.intent === 'historical' ? 'Historical versions included' : 'Version comparison'}</Badge>}
+      </div>
+
+      <AnswerMarkdown text={r.answer} citations={r.citations} onCite={onCite} />
+
+      {r.abstained && r.abstain_reason && (
+        <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] text-muted">
+          <span className="font-medium text-ink">Why: </span>
+          {r.abstain_reason} Try rephrasing with the policy's terminology, or check the Knowledge Base.
+        </p>
+      )}
+      {r.conflicts.length > 0 && !r.answer.includes('Conflicting policies') && (
+        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+          {r.conflicts.map((c, i) => <div key={i}>{c.description}</div>)}
+        </div>
+      )}
+      {unsupported.length > 0 && (
+        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+          <div className="font-medium">Not verified against the sources:</div>
+          <ul className="mt-1 list-disc pl-5">{unsupported.map((c, i) => <li key={i}>{c.text}</li>)}</ul>
+        </div>
+      )}
+      {r.safety_notes.length > 0 && (
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-line bg-slate-50 px-3 py-2 text-[12px] text-muted">
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-subtle" />
+          <div>{r.safety_notes.join(' ')}</div>
+        </div>
+      )}
+
+      {r.citations.length > 0 && (
+        <div className="mt-4">
+          <div className="mb-1.5 text-xs font-medium text-subtle">Sources</div>
+          <div className="flex flex-wrap gap-2">
+            {r.citations.map((c) => (
+              <button
+                key={c.n}
+                onClick={() => onCite(c)}
+                className="group flex max-w-full items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 text-left hover:border-verify/50 hover:bg-verify-soft"
+              >
+                <span className="font-mono text-[11px] font-medium text-verify">[{c.n}]</span>
+                <span className="truncate text-[13px] text-ink">{c.title}</span>
+                <span className="policy-id shrink-0 text-[11px] text-subtle">{c.policy_id} · v{c.version} · p.{c.page}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <SourcesAccordion sources={r.sources} citations={r.citations} onOpen={onCite} />
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <ActionButton label={copied ? 'Copied' : 'Copy answer'} onClick={copy} icon={copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} />
+          <ActionButton label="Regenerate" onClick={onRegenerate} icon={<RefreshCw className="h-3.5 w-3.5" />} />
+          <ActionButton label="Helpful" active={rating === 'up'} onClick={() => rate('up')} icon={<ThumbsUp className="h-3.5 w-3.5" />} iconOnly />
+          <ActionButton label="Not helpful" active={rating === 'down'} onClick={() => rate('down')} icon={<ThumbsDown className="h-3.5 w-3.5" />} iconOnly />
+        </div>
+        <span className="score-badge text-[11px] text-subtle">
+          {Math.round(r.latency_ms)} ms · {r.retrieval.dense_candidates} dense + {r.retrieval.sparse_candidates} BM25 candidates
+        </span>
+      </div>
+
+      {r.follow_ups.length > 0 && (
+        <div className="mt-3 border-t border-line pt-3">
+          <div className="mb-1.5 text-xs font-medium text-subtle">Related questions</div>
+          <div className="flex flex-wrap gap-2">
+            {r.follow_ups.map((q) => (
+              <button key={q} onClick={() => onFollowUp(q)} className="rounded-full border border-line bg-white px-3 py-1 text-[13px] text-muted hover:border-brand/40 hover:text-brand">
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </motion.article>
+  )
+}
+
+function ActionButton({ label, onClick, icon, active, iconOnly }: { label: string; onClick: () => void; icon: React.ReactNode; active?: boolean; iconOnly?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      className={cx('inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted hover:bg-slate-100 hover:text-ink', active && 'bg-brand-soft text-brand')}
+    >
+      {icon}
+      {!iconOnly && label}
+    </button>
+  )
+}
