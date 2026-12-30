@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(str(REPO_ROOT / ".env"), ".env"), env_prefix="SOPHIA_", extra="ignore"
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_comment_values(cls, data):
+        """Docker Compose passes ``KEY=   # note`` in an env file as the value
+        "# note". Treat it as unset: a published comment must never become a
+        password, an API key or a URL."""
+        if not isinstance(data, dict):
+            return data
+        return {k: v for k, v in data.items() if not (isinstance(v, str) and v.lstrip().startswith("#"))}
 
     app_name: str = "SOPhia"
     environment: str = "development"

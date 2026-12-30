@@ -51,7 +51,7 @@ def test_uncited_factual_claim_is_not_verified():
     assert any(c.reason == "uncited factual statement" for c in v.claims)
 
 
-def test_answer_without_any_citation_is_replaced_by_abstention(monkeypatch):
+def test_answer_without_any_citation_is_replaced_by_abstention(indexed, monkeypatch):
     class Hallucinating(LLMProvider):
         name, model = "fake", "fake-1"
 
@@ -81,7 +81,7 @@ def test_answer_without_any_citation_is_replaced_by_abstention(monkeypatch):
     assert "could not be linked" in r["abstain_reason"]
 
 
-def test_llm_answer_with_wrong_number_is_never_shown(monkeypatch):
+def test_llm_answer_with_wrong_number_is_never_shown(indexed, monkeypatch):
     class WrongNumber(LLMProvider):
         name, model = "fake", "fake-1"
 
@@ -99,7 +99,7 @@ def test_llm_answer_with_wrong_number_is_never_shown(monkeypatch):
     assert "20" in r["answer"]
 
 
-def test_llm_abstention_is_respected(monkeypatch):
+def test_llm_abstention_is_respected(indexed, monkeypatch):
     class Abstaining(LLMProvider):
         name, model = "fake", "fake-1"
 
@@ -115,7 +115,7 @@ def test_llm_abstention_is_respected(monkeypatch):
     assert r["abstained"] and r["status"] == "abstained" and r["citations"] == []
 
 
-def test_llm_is_not_called_when_evidence_is_insufficient(monkeypatch):
+def test_llm_is_not_called_when_evidence_is_insufficient(indexed, monkeypatch):
     class MustNotBeCalled(LLMProvider):
         name, model = "fake", "fake-1"
 
@@ -131,7 +131,7 @@ def test_llm_is_not_called_when_evidence_is_insufficient(monkeypatch):
     assert r["abstained"] and r["answer"] == ABSTAIN_MESSAGE
 
 
-def test_llm_answer_with_valid_citations_is_verified(monkeypatch):
+def test_llm_answer_with_valid_citations_is_verified(indexed, monkeypatch):
     class Grounded(LLMProvider):
         name, model = "fake", "fake-1"
 
@@ -210,3 +210,28 @@ def test_answers_carry_page_and_section_citations(indexed, q):
     assert r["status"] == "verified"
     for c in r["citations"]:
         assert c["page"] >= 1 and c["section"] and c["title"] and c["highlights"]
+
+
+@pytest.mark.parametrize(("score", "is_cross_encoder", "sufficient"), [
+    (5.0, True, True),     # strong cross-encoder match: partial word overlap is enough
+    (0.5, True, False),    # weak match: the normal coverage applies
+    (5.0, False, False),   # the fallback's scores are on another scale and never relax the gate
+])
+def test_only_a_strong_cross_encoder_score_relaxes_the_coverage_gate(monkeypatch, score, is_cross_encoder, sufficient):
+    from types import SimpleNamespace
+
+    from app.services.context import manager
+    from app.services.context.query_analysis import analyse
+    from app.services.retrieval.hybrid import Hit
+
+    monkeypatch.setattr(manager, "get_reranker", lambda: SimpleNamespace(is_cross_encoder=is_cross_encoder, min_score=-4.0))
+    monkeypatch.setattr(manager, "idf", lambda t: 1.0)
+    monkeypatch.setattr(manager, "max_idf", lambda: 9.0)
+    monkeypatch.setattr(manager, "_soft_matches", lambda missing, ev: [])
+    hit = Hit(chunk_id="c1", score=score, rank=1, rerank_score=score, payload={
+        "document_id": "d", "policy_id": "T-1", "title": "Laptops", "section": "1. Loans", "version": "1.0",
+        "status": "active", "page_number": 1, "text": "Laptops are returned to the service desk."})
+    # key terms: laptop (covered), zebra (not covered) -> coverage 0.5
+    ctx = manager.build_context("laptop zebra", [hit], analyse("laptop zebra"))
+    assert ctx.coverage == 0.5
+    assert ctx.sufficient is sufficient

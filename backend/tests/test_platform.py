@@ -446,3 +446,23 @@ def test_gemini_request_and_blocked_response(monkeypatch):
     assert calls[0]["headers"] == {"x-goog-api-key": "key"} and "key" not in calls[0]["url"].split("/")[-1]
     with pytest.raises(LLMError, match="SAFETY"):
         g.complete("s", "u")
+
+
+def test_env_comment_after_an_empty_value_is_not_a_value(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("SOPHIA_ADMIN_PASSWORD", "# needed for the first start in password mode")
+    monkeypatch.setenv("SOPHIA_LLM_BASE_URL", " # openai provider only")
+    monkeypatch.setenv("SOPHIA_LLM_MODEL", "some/model")
+    s = Settings(_env_file=None)
+    assert s.admin_password is None and s.llm_base_url is None
+    assert s.llm_model == "some/model"
+
+
+def test_env_template_has_no_comment_after_an_empty_value():
+    import re
+
+    from app.core.config import REPO_ROOT
+
+    template = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
+    assert re.findall(r"^[A-Z_]+=[ \t]+#.*$", template, flags=re.M) == []
