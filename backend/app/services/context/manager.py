@@ -347,12 +347,16 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     got_w = sum(weights[t] for t in covered) + 0.75 * sum(weights[t] for t in soft)
     coverage = got_w / total_w if total_w else 1.0
     unknown = [t for t in kt if t not in covered and t not in soft and weights[t] >= max_idf() - 1e-6]
+    missing = [t for t in kt if t not in covered and t not in soft]
     required = s.min_evidence_coverage
     best = max((e.hit.rerank_score for e in evidence if e.hit.rerank_score is not None), default=None)
-    if reranker.is_cross_encoder and best is not None and best >= s.strong_rerank_score_cross_encoder:
+    # A year, amount or identifier missing from the evidence is never offset: a
+    # passage on the right topic but for another year scores just as highly.
+    number_missing = any(re.search(r"\d", t) for t in missing)
+    if (reranker.is_cross_encoder and best is not None and best >= s.strong_rerank_score_cross_encoder
+            and not number_missing):
         required = min(required, s.min_evidence_coverage_strong)
     sufficient = coverage >= required
-    missing = [t for t in kt if t not in covered and t not in soft]
     reason = None if sufficient else (
         "The best matching passages do not cover key terms of the question: " + ", ".join(missing or kt)
     )

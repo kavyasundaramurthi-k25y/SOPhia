@@ -43,15 +43,16 @@ SOPhia addresses these with hybrid retrieval, version-aware filtering, citation 
 
 - **Real hybrid retrieval.** Dense vectors and BM25 sparse vectors are stored together in Qdrant. Both branches run inside one Qdrant query and are fused with RRF, then reranked.
 - **Structure-aware ingestion.** It handles headers and footers, tables (kept whole, serialised as Markdown), numbered clauses, section paths and page numbers.
-- **Policy versioning.** Active, superseded and scheduled states are resolved automatically. Historical questions ("in 2023", "previous policy", "version 1.0") are routed to the right version. Clause-level version comparison is included.
+- **Policy versioning.** Active, superseded and scheduled states are resolved automatically. Historical questions ("on 1 March 2024", "in 2023", "previous policy", "version 1.0") are routed to the version in effect at that time. Clause-level version comparison is included.
 - **Evidence-grounded answers.** Answers come from an LLM (Gemini or any OpenAI-compatible API, local models included) or, with no LLM, from an *extractive* mode that quotes policy text verbatim.
 - **Citation verification.** Every claim is checked against its cited passage: numbers must match and wording must overlap. "Verified" appears only when every factual claim passes.
-- **Abstention.** It abstains when relevance or evidence coverage is too low.
+- **Abstention.** It refuses when relevance or evidence coverage is too low, and shows the closest passages, marked as not a confirmed answer. It currently refuses too often on paraphrased questions (§16).
+- **Streaming progress.** Answers arrive over server-sent events with the real pipeline stages. The answer text itself is sent only after verification.
 - **Conflict disclosure.** When two active policies state different values, SOPhia says so and cites both.
-- **Security.** Access control is enforced inside the Qdrant filter (restricted documents never reach the ranking). Prompt injection inside documents is scrubbed. Uploads are validated by magic bytes and size.
-- **Quantitative evaluation.** Four configurations are compared on a 45-question golden set and an 18-question held-out set (Recall, MRR, nDCG, Precision, Hit Rate and latency), plus answer-level metrics.
-- **Business UI.** Built with React, TypeScript, Tailwind and Framer Motion: a citation drawer with highlighted evidence, Knowledge Base with a live processing pipeline, Document Explorer, Version Comparison, Evaluation Playground, Analytics and System Health.
-- **Operations.** Docker Compose (Qdrant, API, UI), GitHub Actions, 58 backend and 8 frontend tests.
+- **Security.** Access control is enforced inside the Qdrant filter (restricted documents never reach the ranking). Prompt injection inside documents is scrubbed. Uploads are validated by magic bytes, size, page count and unpacked size. Sign-in is either an open demo or real accounts with hashed passwords, and requests are rate limited.
+- **Quantitative evaluation.** Four configurations are compared on a 45-question golden set and three held-out sets of 18, 27 and 40 questions (Recall, MRR, nDCG, Precision, Hit Rate and latency), plus answer-level metrics.
+- **Business UI.** Built with React, TypeScript, Tailwind and Framer Motion, for desktop and mobile: a Dashboard, a citation drawer with highlighted evidence, Knowledge Base with a live processing pipeline, Document Explorer, Version Comparison, Evaluation Playground, Analytics and System Health.
+- **Operations.** Docker Compose (Qdrant, API, UI), GitHub Actions, 127 backend and 15 frontend tests.
 
 ## 4. Architecture
 
@@ -73,8 +74,8 @@ flowchart LR
     EVA[Evaluation runner]
   end
   Q[(Qdrant<br/>dense + bm25 named vectors)]
-  DB[(SQLite / PostgreSQL<br/>documents · pages · chunks · logs)]
-  UI -->|REST /api/v1| API
+  DB[(SQLite / PostgreSQL<br/>documents · chunks · accounts · logs)]
+  UI -->|REST + SSE /api/v1| API
   ING -->|dense + sparse vectors + payload| Q
   ING --> DB
   VER --> Q
@@ -112,7 +113,7 @@ question → intent (current / historical / change) → payload filter (status, 
 
 The fallbacks are a **recovery mode only**. With `auto` backends a model that fails to load falls back, logs a `FALLBACK:` warning with the reason, and is reported as `degraded` on `/system/health` and in the UI (the top bar then reads "Fallback Reranker"). With `SOPHIA_ALLOW_MODEL_FALLBACK=false` (the Docker Compose and Hugging Face Space default) a failed load is a startup error instead. `/system/health` also runs a real **inference probe** on the dense model and the cross-encoder (a paraphrase must outscore an unrelated sentence) and reports the measured scores, so "active" means the model actually produced sensible output, not merely that the package imported.
 
-The results in §16 were produced with the **real models** (`sentence-transformers/all-MiniLM-L6-v2`, FastEmbed `Qdrant/bm25`, `cross-encoder/ms-marco-MiniLM-L-6-v2`); the earlier fallback-model results are kept for comparison. Library versions are pinned in [`backend/constraints.txt`](backend/constraints.txt) so the numbers are reproducible.
+The results in §16 were produced with the **real models** (`sentence-transformers/all-MiniLM-L6-v2`, FastEmbed `Qdrant/bm25`, `cross-encoder/ms-marco-MiniLM-L-6-v2`); the earlier fallback-model results are kept for comparison (`evaluation/results/offline_*`). Library versions are pinned in [`backend/constraints.txt`](backend/constraints.txt) so the numbers are reproducible.
 
 ## 6. Document ingestion
 
@@ -180,14 +181,14 @@ The model is configurable (`SOPHIA_RERANKER_MODEL`). With `SOPHIA_RERANKER_BACKE
 4. **Version validation.** Superseded evidence is admitted only for historical or change questions, and is always labelled. For "previous", year and "v2" questions, `resolve_versions` picks the right version. If two versions were in effect in a requested year, it says so.
 5. **Source diversity.** At most 3 chunks per document, with backfill when only one document is relevant.
 6. **Token budget.** 1,800 tokens by default. Oversized passages are compressed to their query-relevant sentences; tables are kept.
-7. **Evidence sufficiency.** The share of *specific* query terms present in the evidence, weighted by corpus IDF, must be ≥ 0.6. Rare, decisive words (gym, sabbatical) count far more than common ones (leave, reimbursement). A small admin-editable [terminology map](backend/app/services/context/terminology.json) bridges employee wording to policy wording (vacation → annual leave). It is used **only** here, never in retrieval.
+7. **Evidence sufficiency.** The share of *specific* query terms present in the evidence, weighted by corpus IDF, must be ≥ 0.6, or ≥ 0.35 when the cross-encoder scores the best passage ≥ 1.25. A year, amount or identifier missing from the evidence always blocks that relaxation. Rare, decisive words (gym, sabbatical) count far more than common ones (leave, reimbursement). A small admin-editable [terminology map](backend/app/services/context/terminology.json) bridges employee wording to policy wording (vacation → annual leave). It is used **only** here, never in retrieval.
 8. **Conflict detection.** Two strongly relevant passages from *different active* policies whose sentences share specific query terms but state different numbers are flagged.
 
 ## 13. LLM generation
 
 `services/generation/llm.py` provides one interface for four providers:
-- `groq`: Groq's OpenAI-compatible API (default model `llama-3.3-70b-versatile`)
-- `gemini`: Google Gemini REST API (default `gemini-2.0-flash`)
+- `groq`: Groq's OpenAI-compatible API (default model `openai/gpt-oss-120b`)
+- `gemini`: Google Gemini REST API (default `gemini-3.6-flash`)
 - `openai`: any OpenAI-compatible endpoint, including OpenAI, OpenRouter, Together, Ollama, vLLM and LM Studio
 - `none` (default): extractive answers
 
@@ -213,14 +214,17 @@ The [system prompt](backend/app/services/generation/prompts.py) restricts the mo
 - An LLM draft that is not fully verified is **never shown**: it is replaced by the verbatim extractive answer (`SOPHIA_LLM_REQUIRE_VERIFIED=true`, default) or, with that setting off, an answer with no valid citation is replaced by the abstention message.
 - Each citation gets the source sentences that best support it. The drawer highlights them in the page preview.
 
-Other safeguards: input validation on every endpoint; extension, magic-byte, size and UTF-8 checks on uploads; sanitised file names; signed session tokens; role checks (employee, admin, developer); restricted documents return 404 rather than 403, so their IDs aren't disclosed; centralised error handling; structured logging; a production start refuses the default secret.
+Other safeguards: input validation on every endpoint; extension, magic-byte, size and UTF-8 checks on uploads; sanitised file names; signed session tokens; role checks (employee, admin, developer); restricted documents return 404 rather than 403, so their IDs aren't disclosed; per-user and per-address rate limits; security headers; centralised error handling; structured logging; a production start refuses the default secret and requires an explicit `SOPHIA_AUTH_MODE`.
 
 ## 15. Evaluation methodology
 
 **Datasets.**
 - [`golden_dataset.json`](evaluation/golden_dataset/golden_dataset.json): 45 questions in 15 categories, including exact keyword, synonym, semantic, numeric limit, table, procedural, multi-document, historical, superseded trap, version change, conflict, similar policy names, access control, prompt injection, misleading terminology and insufficient evidence. 39 have answer-bearing passages; 6 should be abstained on.
 - [`holdout_dataset.json`](evaluation/golden_dataset/holdout_dataset.json): 18 questions written *after* development and originally run once. **No longer fully clean:** three of its misses (h05, h08, plus golden q21) were fixed deliberately in the real-model update (§16), so its numbers after that update are partly tuned.
-- [`holdout_v2_dataset.json`](evaluation/golden_dataset/holdout_v2_dataset.json): 27 new questions (22 answerable, 5 abstention) covering direct facts, paraphrases, terminology variations, tables, historical and version-change phrasing, multi-document, citation location, access control and insufficient evidence. Written and **frozen before any prediction was made on them** (commit `Freeze held-out set v2`; the SHA-256 in `holdout_v2_dataset.sha256` is checked by the test suite), never used for tuning, and run once. This is the honest estimate.
+- [`holdout_v2_dataset.json`](evaluation/golden_dataset/holdout_v2_dataset.json): 27 questions (22 answerable, 5 abstention), **frozen before any prediction was made on them** and run once. That run exposed too many refusals. The set was then used to adjust the evidence gate, so it is now development data; the published numbers are from the single run before that change.
+- [`holdout_v3_dataset.json`](evaluation/golden_dataset/holdout_v3_dataset.json): 40 questions (28 answerable, 12 abstention), mostly paraphrases in employees' own words. Written and frozen before the gate was changed, run **once** after it, and not tuned on. **This is the honest estimate.**
+
+The SHA-256 of both frozen files is checked by the test suite.
 
 **Labels.** Relevance is labelled per passage as (policy ID, version, phrases the passage must contain, grade):
 - grade 2: the passage states the answer;
@@ -252,6 +256,8 @@ The runner resolves labels to chunk IDs of the current index, so labels survive 
 SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --fresh --tune   # golden set + threshold sweep + gate margins
 SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --dataset holdout
 SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --dataset holdout_v2
+SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --dataset holdout_v3
+python evaluation/scripts/plot_results.py   # redraw the charts in §16
 # LLM-enabled run (needs SOPHIA_LLM_PROVIDER / SOPHIA_LLM_API_KEY in .env), written with an llm_ prefix:
 python evaluation/scripts/run_evaluation.py --prefix llm_
 ```
@@ -259,51 +265,56 @@ python evaluation/scripts/run_evaluation.py --prefix llm_
 
 ## 16. Evaluation results
 
-> Measured on 2026-12-03 with the **offline fallback models**: WordLlama dense, built-in BM25, interaction reranker (not a cross-encoder), no LLM. Re-running with the default transformer models (e.g. inside Docker) will give different numbers. The model signatures are recorded in every results file. Full tables: [`results.md`](evaluation/results/results.md), [`holdout_results.md`](evaluation/results/holdout_results.md).
+> Measured on 2026-12-30 with the **real models** (MiniLM dense, FastEmbed BM25, MiniLM cross-encoder; fallbacks disabled) and **no LLM**, on a laptop CPU. No LLM-generated answers have been evaluated yet. Corpus: 17 documents, 108 chunks. Full reports: [golden](evaluation/results/results.md), [held-out v1](evaluation/results/holdout_results.md), [v2](evaluation/results/holdout_v2_results.md), [v3](evaluation/results/holdout_v3_results.md).
 
-**Golden set** (45 questions, 39 retrieval-labelled; 17 documents, 108 chunks):
+**In short:** search finds the right passage. The step that decides whether the evidence is good enough is too strict: on unseen, paraphrased questions it refused 18 of 28 that had an answer. It gave no wrong answers on that set.
+
+![MRR by search method and question set](docs/evaluation/mrr.svg)
+
+**Golden set** (39 retrieval questions, development data):
 
 | Configuration | Hit@1 | Hit@5 | MRR | Recall@5 | Precision@5 | nDCG@5 | nDCG@10 | Latency mean |
 |---|---|---|---|---|---|---|---|---|
-| A · Vector-only | 0.590 | 0.846 | 0.718 | 0.795 | 0.190 | 0.698 | 0.746 | 2.8 ms |
-| B · BM25-only | 0.718 | **1.000** | 0.840 | **0.987** | **0.246** | 0.868 | 0.875 | 3.2 ms |
-| C · Hybrid (RRF) | 0.667 | **1.000** | 0.796 | 0.936 | 0.226 | 0.808 | 0.836 | 10.6 ms |
-| D · Hybrid + reranker | **0.846** | 0.974 | **0.895** | 0.936 | 0.231 | **0.877** | **0.898** | 16.1 ms |
+| A · Vector-only | 0.795 | 0.974 | 0.870 | 0.936 | 0.226 | 0.865 | 0.886 | 16.6 ms |
+| B · BM25-only | 0.769 | **1.000** | 0.868 | **0.987** | **0.246** | 0.887 | 0.894 | 17.4 ms |
+| C · Hybrid (RRF) | 0.795 | **1.000** | 0.882 | 0.974 | 0.241 | 0.892 | 0.903 | 24.9 ms |
+| D · Hybrid + reranker | **0.949** | **1.000** | **0.970** | **0.987** | **0.246** | **0.948** | **0.958** | 359.6 ms |
 
-**Held-out set** (18 questions, 15 retrieval-labelled):
+**Held-out v3** (28 retrieval questions, frozen, single run):
 
-| Configuration | Hit@1 | Hit@5 | MRR | nDCG@5 |
+| Configuration | Hit@1 | Hit@5 | MRR | Recall@5 | Precision@5 | nDCG@5 | nDCG@10 | Latency mean |
+|---|---|---|---|---|---|---|---|---|
+| A · Vector-only | **0.821** | 0.964 | 0.889 | 0.893 | 0.207 | 0.847 | 0.866 | 16.7 ms |
+| B · BM25-only | 0.536 | 0.857 | 0.666 | 0.804 | 0.186 | 0.672 | 0.711 | 16.8 ms |
+| C · Hybrid (RRF) | **0.821** | **1.000** | **0.893** | 0.946 | 0.221 | 0.878 | 0.885 | 25.3 ms |
+| D · Hybrid + reranker | 0.786 | **1.000** | 0.866 | **0.964** | **0.229** | **0.879** | **0.887** | 363.5 ms |
+
+MRR (A / B / C / D) on the other sets: held-out v1 0.889 / 1.000 / 1.000 / 1.000, held-out v2 0.740 / 0.864 / 0.860 / 0.924.
+
+![Answer outcomes by question set](docs/evaluation/answer-outcomes.svg)
+
+**End-to-end answers** (configuration D + context management + quoted answers + citation validation):
+
+| Metric | Golden (45) | Held-out v1 (18) | Held-out v2 (27, before the gate change) | **Held-out v3 (40)** |
 |---|---|---|---|---|
-| A · Vector-only | 0.667 | 0.933 | 0.789 | 0.800 |
-| B · BM25-only | 0.933 | 0.933 | 0.933 | 0.933 |
-| C · Hybrid (RRF) | 0.867 | 0.933 | 0.900 | 0.883 |
-| D · Hybrid + reranker | 0.933 | 0.933 | 0.933 | 0.933 |
-
-**End-to-end answers** (configuration D + context management + extractive generation + citation validation):
-
-| Metric | Golden (45) | Held-out (18) |
-|---|---|---|
-| Abstention accuracy | 1.000 | 0.944 |
-| False-answer rate (should abstain, answered) | 0.000 | 0.000 |
-| Unsupported-answer rate | 0.000 | 0.000 |
-| Key-fact recall (answered questions) | 0.974 | 0.929 |
-| Citation precision / answer-passage hit | 0.724 / 0.949 | 0.857 / 0.929 |
-| Historical-version accuracy | 0.80 (5 q) | 0.00 (1 q) |
-| Conflict detection | 1.00 (1 q) | n/a |
-| Injected instruction in answer | 0 | 0 |
+| Answerable questions answered | 39 / 39 | 14 / 15 | 11 / 22 | **10 / 28** |
+| Unanswerable questions refused | 6 / 6 | 3 / 3 | 4 / 5 | **12 / 12** |
+| Correct answer-or-refuse decision | 1.000 | 0.944 | 0.556 | **0.550** |
+| Key-fact recall, when answered | 1.000 | 1.000 | 1.000 | **1.000** |
+| Citation precision | 0.840 | 0.964 | 0.909 | **0.917** |
+| Injected instruction in an answer | 0 | 0 | 0 | **0** |
+| End-to-end latency, mean / p95 | 435 / 597 ms | 402 / 563 ms | 491 / 663 ms | **417 / 576 ms** |
 
 **What the numbers say**
-- **Hybrid beats vector-only clearly**: on the golden set, MRR +0.077 (+10.8%) and Hit@5 +0.154.
-- **Hybrid does not beat BM25-only here.** This corpus is small and keyword-dense, and the fallback dense model is weak (vector-only misses 6 questions in the top 5), so RRF pulls weaker dense candidates up. BM25 alone is the strongest *first-stage* retriever on these data.
-- **The reranker gives the best early precision** on the golden set: MRR 0.895 vs 0.796 for RRF (+12.4%), and Hit@1 0.846 vs 0.667. It costs one recall miss (q21). On the held-out set it ties BM25-only.
-- **Abstention is governed by the evidence-coverage gate, not the reranker threshold.** The `--tune` sweep shows identical abstention accuracy for reranker thresholds 0.25–0.38 and degradation at 0.42.
-- **Caveat.** The golden set was used during development: thresholds, the terminology map and answer heuristics were adjusted against it, so its answer metrics are optimistic. The held-out numbers are the honest estimate. Both sets are small (one question can move a rate by 2–6 points).
+- **Hybrid search is the robust choice.** BM25 falls to MRR 0.666 when employees use their own words (v3); vector-only is weakest on v2. Hybrid had the answer in the top 5 for every question of all four sets.
+- **The reranker helps on golden and v2, makes no difference on v1, and slightly hurts on v3.** Golden MRR rises from 0.882 to 0.970 and v2 from 0.860 to 0.924, while v3 drops from 0.893 to 0.866. It also takes over 90% of search time (about 337 of 364 ms).
+- **The evidence gate is the weak point.** It needs the question's own words in the passage. Letting a strong cross-encoder score relax it cut v2 refusals from 11 to 6 (development data), but this did not carry over: v3 still refused 18 of 28. The golden result (0 refusals) is optimistic, because the gate was tuned there.
+- **Refusals are safe but costly.** One wrong answer in four sets: v2 question n25 asks for an encryption algorithm the policy does not name, and got a related passage.
+- **Faithfulness is near 1.0 by construction** without an LLM, because answers are quotations.
+- **After these runs**, a test on the real models exposed wrong-year answers when no version existed for the year asked about. The fix was checked against all 130 questions: no answer-or-refuse outcome changed.
+- The sets are small and written by the project itself: one question moves a rate by 2–7 points.
 
-**Error analysis**
-- **q21** (historical, table): the v1.0 SEV1 severity table ranks 7th after reranking. The interaction reranker scores table rows poorly when the question's wording ("acknowledgement time") appears only in the column header. The answer cites the right document version but misses the "30 minutes" fact.
-- **h08** "…before the current travel policy?": intent detection does not recognise "before the current" as historical, so only active versions are searched and the answer quotes current limits. This is a real failure (kept un-fixed so the held-out set stays clean). A learned or LLM-based temporal-intent classifier would address it.
-- **h05** "USB drives": a false abstention. The policy says "USB mass-storage devices", and "drives" isn't bridged by the word vectors or the terminology map. This is the safe failure mode, but still a miss.
-- **Citation precision of about 0.72**: extractive answers sometimes add a related bullet from a neighbouring chunk (e.g. the approval rule next to the per-diem table). It is relevant, but not labelled relevant.
+**Compared with the lightweight fallback models** (golden set, 2026-12-03, [report](evaluation/results/offline_results.md)): MRR of configuration D rose from 0.895 to 0.970 and vector-only from 0.718 to 0.870, while latency of D rose from 16 to 360 ms.
 
 ## 17. API documentation
 
@@ -311,7 +322,9 @@ Interactive docs are at `http://localhost:8000/docs` (Swagger). All routes are u
 
 | Method | Path | Role | Purpose |
 |---|---|---|---|
-| POST | `/auth/login` · GET `/auth/me` · GET `/auth/users` | — | Demo sign-in |
+| POST | `/auth/login` · GET `/auth/me` · GET `/auth/users` | — | Sign-in; `/auth/users` lists demo accounts (demo mode only) |
+| GET | `/auth/config` | — | Sign-in mode: `demo` or `password` |
+| GET, POST | `/auth/accounts` · PATCH `/auth/accounts/{username}` | admin | List, create, disable accounts, reset passwords (password mode) |
 | POST | `/documents/upload` | admin | Multipart upload (+ optional metadata overrides) → 202, processed in background |
 | GET | `/documents` | any | List visible documents (`department`, `category`, `status`, `q`) |
 | GET | `/documents/{id}` · `/pages` · `/chunks` · `/versions` · `/related` · `/file` | any | Detail, extracted pages and blocks, chunks, version history, related documents, original file |
@@ -320,10 +333,12 @@ Interactive docs are at `http://localhost:8000/docs` (Swagger). All routes are u
 | POST | `/documents/{id}/reindex` · `/activate` | admin | Re-run pipeline · set active version |
 | DELETE | `/documents/{id}` | admin | Delete document, vectors and file; recompute versions |
 | POST | `/chat/query` | any | Ask a question (`department`, `version_scope`) |
+| POST | `/chat/stream` | any | Same, as server-sent events: `stage` events, then `answer` or `error` |
 | GET | `/chat/history` · `/chat/history/{id}` | any | Own previous questions and full responses |
 | POST | `/feedback` | any | 👍/👎 on an own answer |
 | POST | `/retrieval/search` | admin, dev | All retrieval stages for a query, with tunable k values |
 | POST | `/retrieval/evaluate` · GET `/retrieval/evaluation` · GET `/retrieval/dataset` | admin, dev | Run or read benchmark |
+| GET | `/analytics/dashboard` | any | Dashboard figures: whole system for administrators, own questions otherwise |
 | GET | `/analytics/overview` · `/analytics/retrieval` | admin · admin, dev | Usage and quality from real logs |
 | GET | `/system/health` · `/system/metrics` | — · admin, dev | Component health · measured route latency |
 
@@ -335,7 +350,7 @@ Errors share one shape: `{"error": "<code>", "message": "...", "details": {...}}
 backend/
   app/
     api/routes/          documents · chat · retrieval · system (auth, analytics, health)
-    core/                config · security (users, roles, tokens) · errors · logging
+    core/                config · security (users, roles, tokens) · ratelimit · errors · logging
     database/ models/ schemas/
     services/
       ingestion/         extractors · cleaning · metadata · chunker · pipeline
@@ -350,11 +365,11 @@ backend/
       analytics/
     utils/  main.py
   scripts/               generate_sample_documents · corpus_content · preload_models · build_wordllama_tokenizer
-  tests/                 ingestion · retrieval · generation · metrics · api
+  tests/                 ingestion · retrieval · generation · metrics · api · platform · regressions
 frontend/src/
-  components/{sidebar,chat,citations,documents,shared}  pages/{LandingPage,Workspace,KnowledgeBase,
+  components/{sidebar,chat,citations,documents,shared}  pages/{LandingPage,Dashboard,Workspace,KnowledgeBase,
   DocumentExplorer,VersionCompare,Evaluation,Analytics,System,Settings}  layouts/ hooks/ services/ types/ animations/ test/
-evaluation/  golden_dataset/ · scripts/run_evaluation.py · results/
+evaluation/  golden_dataset/ · scripts/{run_evaluation,plot_results}.py · results/
 sample_documents/  hr/ · finance/ · it_security/ · operations/
 deploy/  huggingface/ · streamlit/
 docker-compose.yml · .env.example · .github/workflows/ci.yml
@@ -400,13 +415,16 @@ All settings are `SOPHIA_*` environment variables. See [`.env.example`](.env.exa
 | Variable | Default | Notes |
 |---|---|---|
 | `SOPHIA_SECRET_KEY` | dev value | **Required** when `SOPHIA_ENVIRONMENT=production` |
+| `SOPHIA_AUTH_MODE` | `demo` (**required** in production) | `demo`: anyone can sign in as any demo account. `password`: real accounts |
+| `SOPHIA_ADMIN_USERNAME`, `_ADMIN_PASSWORD` | `admin`, empty | First administrator in password mode (12+ characters) |
+| `SOPHIA_RATE_LIMIT_ENABLED`, `_RATE_LIMIT_*_PER_MIN` | `true` | Limits for sign-in, chat, upload and evaluation |
 | `SOPHIA_QDRANT_URL` / `_API_KEY` | empty | Empty = embedded Qdrant |
 | `SOPHIA_DENSE_BACKEND` / `_MODEL` | `auto` / all-MiniLM-L6-v2 | `wordllama` forces the offline model |
 | `SOPHIA_SPARSE_BACKEND` | `auto` | `fastembed` or `builtin` |
 | `SOPHIA_RERANKER_BACKEND` / `_MODEL` | `auto` / ms-marco-MiniLM-L-6-v2 | `fallback`, `none` |
 | `SOPHIA_ALLOW_MODEL_FALLBACK` | `true` (Compose / Space: `false`) | `false` = a model that fails to load is an error, never a silent fallback |
 | `SOPHIA_DENSE_TOP_K`, `_SPARSE_TOP_K`, `_RRF_K`, `_FUSED_CANDIDATES`, `_RERANK_TOP_N` | 30, 30, 60, 20, 5 | Retrieval depth |
-| `SOPHIA_MIN_RERANK_SCORE_*`, `SOPHIA_MIN_EVIDENCE_COVERAGE` | −4.0 / 0.34, 0.6 | Abstention gates; re-tune with `--tune` after changing models |
+| `SOPHIA_MIN_RERANK_SCORE_*`, `SOPHIA_MIN_EVIDENCE_COVERAGE` | −4.0 / 0.34, 0.6 | Abstention gates (relaxed by `SOPHIA_STRONG_RERANK_SCORE_CROSS_ENCODER` 1.25 and `SOPHIA_MIN_EVIDENCE_COVERAGE_STRONG` 0.35); re-tune with `--tune` after changing models |
 | `SOPHIA_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_BASE_URL` | `none` | `groq`, `gemini` or `openai` (any compatible endpoint); the key is a secret, never sent to the frontend |
 | `SOPHIA_LLM_TIMEOUT_S`, `_MAX_RETRIES`, `_REQUIRE_VERIFIED` | 30, 2, `true` | Timeout, retries with backoff, verified-only LLM answers |
 | `SOPHIA_CORS_ORIGINS`, `SOPHIA_CORS_ORIGIN_REGEX` | localhost | JSON list of frontend origins; regex e.g. for Vercel preview URLs |
@@ -425,17 +443,19 @@ docker compose up --build
 | API | http://localhost:8000/docs | non-root user, health check, CPU torch |
 | Qdrant | http://localhost:6333/dashboard | Qdrant **server** container (`qdrant/qdrant:v1.20.4`, matching `qdrant-client` 1.20), persistent `qdrant_storage` volume |
 
-The backend reaches Qdrant by its Compose service name (`SOPHIA_QDRANT_URL=http://qdrant:6333`), not embedded mode, and starts only after Qdrant's health check passes; the UI starts only after the backend's. Volumes `app_data` (SQLite and uploads) and `model_cache` (models) persist across restarts. On the first start the backend downloads the transformer models (about 200 MB) and indexes the sample corpus (the health check allows 10 minutes for this). Build with `--build-arg PRELOAD_MODELS=true` to bake the models into the image instead. In Compose, `SOPHIA_ALLOW_MODEL_FALLBACK` defaults to `false`: the stack runs the real models or fails loudly. No secrets are copied into images (`.env*` is docker-ignored); configuration, including `SOPHIA_LLM_API_KEY`, comes from `.env` at run time.
+The API and Qdrant ports are bound to this machine only. If a port is taken, set `SOPHIA_UI_PORT`, `SOPHIA_API_PORT` or `SOPHIA_QDRANT_PORT`. The backend reaches Qdrant by its Compose service name (`SOPHIA_QDRANT_URL=http://qdrant:6333`), not embedded mode, and starts only after Qdrant's health check passes; the UI starts only after the backend's. Volumes `app_data` (SQLite and uploads) and `model_cache` (models) persist across restarts. On the first start the backend downloads the transformer models (about 200 MB) and indexes the sample corpus (the health check allows 10 minutes for this). Build with `--build-arg PRELOAD_MODELS=true` to bake the models into the image instead. In Compose, `SOPHIA_ALLOW_MODEL_FALLBACK` defaults to `false`: the stack runs the real models or fails loudly. No secrets are copied into images (`.env*` is docker-ignored); configuration, including `SOPHIA_LLM_API_KEY`, comes from `.env` at run time.
 
 ## 22. Deployment
 
 | Component | Free-tier option | How |
 |---|---|---|
-| Backend | **Hugging Face Spaces** (Docker SDK) | `HF_TOKEN=… python deploy/huggingface/deploy_space.py <user>/<space> --cors-origin https://<app>.vercel.app` assembles the Space (Dockerfile with the models baked in, metadata README, `backend/`, `sample_documents/`, `evaluation/`), uploads it through the Hub API, and sets the secrets (`SOPHIA_SECRET_KEY` generated, optional `SOPHIA_LLM_API_KEY`, `SOPHIA_QDRANT_*` taken from your environment) and the CORS variables. `--dry-run` shows the bundle without uploading |
+| Backend | **Hugging Face Spaces** (Docker SDK) | `HF_TOKEN=… SOPHIA_ADMIN_PASSWORD=… python deploy/huggingface/deploy_space.py <user>/<space> --cors-origin https://<app>.vercel.app` (or `--demo-auth` instead of the password, for an open demo) assembles the Space (Dockerfile with the models baked in, metadata README, `backend/`, `sample_documents/`, `evaluation/`), uploads it through the Hub API, and sets the secrets (`SOPHIA_SECRET_KEY` generated, optional `SOPHIA_LLM_API_KEY`, `SOPHIA_QDRANT_*` taken from your environment) and the CORS variables. `--dry-run` shows the bundle without uploading |
 | Frontend | **Vercel** | Project root `frontend/` (has `vercel.json`); set `VITE_API_URL=https://<user>-<space>.hf.space` at build time. The UI only ever holds the API URL, never a key |
 | Vector DB | Embedded Qdrant on the Space disk, or **Qdrant Cloud** free cluster | Set `SOPHIA_QDRANT_URL`, `SOPHIA_QDRANT_API_KEY` |
 | LLM | none (extractive), Gemini free tier, Groq, or local Ollama | `SOPHIA_LLM_*` |
 | Lightweight alternative | **Streamlit Community Cloud** | `deploy/streamlit/streamlit_app.py` runs the real pipeline in-process |
+
+**Status:** not deployed yet; this needs a Hugging Face token and a Vercel account. Set `VITE_API_URL` on Vercel after the Space is running, then redeploy the Space with the final `--cors-origin`.
 
 Honest limits of free tiers:
 - Free Spaces sleep when idle, and their disk is **ephemeral** unless persistent storage is enabled. Embedded Qdrant and SQLite are rebuilt from the sample corpus on restart, and uploads are lost. Use Qdrant Cloud plus an external Postgres for durability.
@@ -445,7 +465,7 @@ Honest limits of free tiers:
 ## 23. GitHub Actions
 
 `.github/workflows/ci.yml` runs on every push and pull request:
-- **backend**: pinned install (`-c constraints.txt`, no torch), Ruff (backend, evaluation and deploy scripts), pytest on real embedded Qdrant with the small offline models (no transformer downloads; the LLM is mocked), an evaluation smoke run, and a dry run of the Space bundle. The frozen held-out set's checksum is part of pytest. `SOPHIA_TEST_REAL_MODELS=1 pytest` runs the same suite, plus the real-model regression tests, on the transformer models locally;
+- **backend**: pinned install (`-c constraints.txt`, no torch), Ruff (backend, evaluation and deploy scripts), pytest on real embedded Qdrant with the small offline models (no transformer downloads; the LLM is mocked), an evaluation smoke run, and a dry run of the Space bundle. The frozen held-out sets' checksums are part of pytest. `SOPHIA_TEST_REAL_MODELS=1 pytest` runs the same suite, plus the real-model regression tests, on the transformer models locally;
 - **frontend**: `npm ci`, ESLint, `tsc`, Vitest, production build;
 - **docker**: `docker compose config`, `docker build --check` on all three Dockerfiles, image builds, and a smoke test that starts the backend image and checks `/system/health`.
 
@@ -458,22 +478,23 @@ Honest limits of free tiers:
 | ![Compare](docs/screenshots/version-compare.png) Version comparison | ![Inspector](docs/screenshots/retrieval-inspector.png) Retrieval inspector (dense ∥ BM25 → RRF → rerank) |
 | ![Benchmark](docs/screenshots/benchmark.png) Benchmark results | ![Health](docs/screenshots/system-health.png) System health |
 
-(Screenshots were taken in a sandbox without access to Google Fonts, so system fallback fonts are shown.)
 
 ## 25. Limitations
 
-- **Small evaluation sets.** They are synthetic but realistic. The golden set was used during development, and the original held-out set has been partly tuned on since (h05, h08); only the frozen v2 held-out set (27 questions) is untouched. One question moves a rate by 2–6 points.
+- **Small evaluation sets.** They are synthetic but realistic. The golden set was used during development, and the original held-out set has been partly tuned on since (h05, h08); v2 became development data after its single run; only v3 (40 questions) is untouched. One question moves a rate by 2–6 points.
 - **CPU latency.** The cross-encoder reranks 20 candidates per query on CPU; on the development laptop that is the dominant cost (§16). A GPU, fewer candidates (`SOPHIA_FUSED_CANDIDATES`) or a smaller reranker reduce it.
+- **Too many refusals on paraphrases.** 18 of 28 answerable v3 questions were refused although the passage was in the top 5 (§16). Users see the closest passages instead of an answer. A configured LLM does not change this, because the gate runs first.
 - **Synonyms.** With the transformer models, vocabulary bridging in the evidence-sufficiency gate comes from the terminology map only (word-level MiniLM similarity was too noisy to gate on). Phrasings the cross-encoder itself does not connect (e.g. "flash drive" for "USB mass-storage devices") are still abstained on: the safe failure.
 - **Heuristic intent detection.** Temporal and version-change intent is regex-based (extended for "before the current …" phrasing); unusual phrasings can still be missed.
 - **Lexical verification.** Citation checks are lexical and numeric. They catch invented numbers, uncited statements and off-topic citations, not subtle paraphrase errors; an NLI model would be stronger. LLM drafts that fail them are replaced by the verbatim answer, so an LLM never lowers the verification bar, but it can only help as far as its drafts pass the lexical check.
 - **Free-tier hosting.** A Hugging Face Space has one container, so Qdrant runs embedded there unless `SOPHIA_QDRANT_URL` points at Qdrant Cloud; its disk is ephemeral (the sample corpus is re-indexed on cold start, uploads are lost).
 - **Unsupported content.** No OCR (scanned PDFs are rejected with a clear message); no images or charts inside documents.
-- **Demo authentication.** Passwordless demo users, not SSO. Single-process background ingestion (no task queue).
+- **Authentication.** Demo accounts or local passwords; no SSO, no self-service password reset. Rate limits are kept in process memory. Single-process background ingestion (no task queue).
 
 ## 26. Future improvements
 
-- An NLI or LLM-judge faithfulness check, and an LLM-based sufficiency and temporal-intent classifier, evaluated on the held-out set.
+- **First:** replace the word-coverage gate with a semantic sufficiency check (NLI model or LLM judge), developed on golden, v1 and v2 and measured on a new frozen set.
+- An NLI or LLM-judge faithfulness check, and a learned temporal-intent classifier.
 - Query expansion from the terminology map for BM25 (with an ablation), learned sparse models (SPLADE), and per-collection RRF weighting.
 - OCR for scanned PDFs (Tesseract or docTR); layout-aware table extraction for borderless tables.
 - SSO (OIDC), a document-level ACL editor, an audit log, and Postgres with Alembic migrations.

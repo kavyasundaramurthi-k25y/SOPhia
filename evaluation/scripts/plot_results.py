@@ -49,7 +49,7 @@ def column(x, y0, w, h, color) -> str:
 
 
 def mrr_chart(data) -> str:
-    w, left, top, plot_h, bar, gap = 860, 40, 84, 210, 34, 2
+    w, left, top, plot_h, bar, gap = 860, 40, 104, 210, 34, 2
     base = top + plot_h
     body = [text(16, 28, "Ranking quality (MRR) by search method", 16, weight=600),
             text(16, 48, "How close to the top the first correct passage appears. 1.0 = always first.", 12, MUTED)]

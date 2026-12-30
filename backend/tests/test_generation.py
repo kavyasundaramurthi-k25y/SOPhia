@@ -212,12 +212,13 @@ def test_answers_carry_page_and_section_citations(indexed, q):
         assert c["page"] >= 1 and c["section"] and c["title"] and c["highlights"]
 
 
-@pytest.mark.parametrize(("score", "is_cross_encoder", "sufficient"), [
-    (5.0, True, True),     # strong cross-encoder match: partial word overlap is enough
-    (0.5, True, False),    # weak match: the normal coverage applies
-    (5.0, False, False),   # the fallback's scores are on another scale and never relax the gate
+@pytest.mark.parametrize(("other_term", "score", "is_cross_encoder", "sufficient"), [
+    ("zebra", 5.0, True, True),     # strong cross-encoder match: partial word overlap is enough
+    ("zebra", 0.5, True, False),    # weak match: the normal coverage applies
+    ("2019", 5.0, True, False),  # a missing year is never offset by a strong score
+    ("zebra", 5.0, False, False),   # the fallback's scores are on another scale and never relax the gate
 ])
-def test_only_a_strong_cross_encoder_score_relaxes_the_coverage_gate(monkeypatch, score, is_cross_encoder, sufficient):
+def test_only_a_strong_cross_encoder_score_relaxes_the_coverage_gate(monkeypatch, other_term, score, is_cross_encoder, sufficient):
     from types import SimpleNamespace
 
     from app.services.context import manager
@@ -231,7 +232,7 @@ def test_only_a_strong_cross_encoder_score_relaxes_the_coverage_gate(monkeypatch
     hit = Hit(chunk_id="c1", score=score, rank=1, rerank_score=score, payload={
         "document_id": "d", "policy_id": "T-1", "title": "Laptops", "section": "1. Loans", "version": "1.0",
         "status": "active", "page_number": 1, "text": "Laptops are returned to the service desk."})
-    # key terms: laptop (covered), zebra (not covered) -> coverage 0.5
-    ctx = manager.build_context("laptop zebra", [hit], analyse("laptop zebra"))
+    query = f"laptop {other_term}"  # laptop is covered, the other term is not -> coverage 0.5
+    ctx = manager.build_context(query, [hit], analyse(query))
     assert ctx.coverage == 0.5
     assert ctx.sufficient is sufficient
