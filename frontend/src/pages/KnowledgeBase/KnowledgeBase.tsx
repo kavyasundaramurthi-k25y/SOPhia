@@ -139,10 +139,10 @@ export default function KnowledgeBase() {
                         {processing && <div className="ml-6 mt-1.5"><PipelineSteps doc={d} /></div>}
                         {d.processing_status === 'failed' && <div className="ml-6 mt-1 text-[12px] text-red-700">{d.processing_error}</div>}
                       </td>
-                      <td className="px-3 py-2.5"><span className="policy-id text-[12px]">{d.policy_id}</span></td>
+                      <td className="px-3 py-2.5"><span className="policy-id whitespace-nowrap text-[12px]">{d.policy_id}</span></td>
                       <td className="px-3 py-2.5 text-muted">{d.department}</td>
                       <td className="px-3 py-2.5"><span className="policy-id text-[12px]">v{d.version}</span></td>
-                      <td className="px-3 py-2.5 text-muted">{d.effective_date ?? '—'}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-muted">{d.effective_date ?? '—'}</td>
                       <td className="px-3 py-2.5 text-right text-muted">{d.page_count}</td>
                       <td className="px-3 py-2.5 text-right text-muted">{d.chunk_count}</td>
                       <td className="px-3 py-2.5"><StatusBadge status={d.processing_status === 'failed' ? 'failed' : processing ? 'processing' : d.status} /></td>
@@ -156,7 +156,10 @@ export default function KnowledgeBase() {
                             <>
                               <IconBtn label="Re-index" disabled={busy === d.id || processing} onClick={() => act(d.id, () => api.reindex(d.id))}><RefreshCw className="h-4 w-4" /></IconBtn>
                               {confirm === d.id ? (
-                                <Button size="sm" variant="danger" loading={busy === d.id} onClick={() => act(d.id, () => api.remove(d.id))}>Confirm delete</Button>
+                                <>
+                                  <Button size="sm" variant="danger" loading={busy === d.id} onClick={() => act(d.id, () => api.remove(d.id))}>Confirm delete</Button>
+                                  <Button size="sm" variant="ghost" disabled={busy === d.id} onClick={() => setConfirm(null)}>Cancel</Button>
+                                </>
                               ) : (
                                 <IconBtn label="Delete" onClick={() => setConfirm(d.id)}><Trash2 className="h-4 w-4" /></IconBtn>
                               )}

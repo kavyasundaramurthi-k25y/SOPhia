@@ -57,6 +57,7 @@ export interface ChunkData {
   page_number: number
   page_end: number
   section: string
+  clause_ids?: string[]
   token_count: number
   has_table: boolean
   qdrant_point_id: string
@@ -76,6 +77,8 @@ export interface Citation {
   page: number
   page_end: number
   section: string
+  subsection?: string | null
+  clause_id?: string | null
   text: string
   highlights: string[]
   rerank_score: number | null
@@ -124,6 +127,7 @@ export interface ChatResponse {
   abstained: boolean
   abstain_reason: string | null
   verification: string | null
+  evidence_strength?: { level: 'strong' | 'moderate' | 'limited' | 'none'; reason: string }
   citations: Citation[]
   claims: Claim[]
   faithfulness: number
@@ -175,5 +179,7 @@ export interface Health {
   status: string
   version: string
   token_counter: string
+  /** "real" when the transformer embedding model and cross-encoder are loaded and passed an inference probe */
+  models?: 'real' | 'fallback'
   components: Record<string, { status: string; detail: unknown; latency_ms: number }>
 }

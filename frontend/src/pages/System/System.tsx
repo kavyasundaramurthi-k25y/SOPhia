@@ -1,13 +1,9 @@
-import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Card, ErrorBanner, PageHeader, Spinner, Stat } from '../../components/shared/ui'
 import { api, errorMessage, type RetrievalActivity, type SystemMetrics } from '../../services/api'
 import type { Health } from '../../types'
-
-const LABELS: Record<string, string> = {
-  database: 'Application database', qdrant: 'Qdrant vector database', embedding_model: 'Dense embedding model',
-  sparse_model: 'BM25 sparse encoder', reranker: 'Reranker', llm: 'Answer generation', indexing: 'Indexing',
-}
+import { COMPONENT_LABELS, HealthIcon, STATUS_LABELS } from './health'
 
 export default function System() {
   const [health, setHealth] = useState<Health | null>(null)
@@ -37,18 +33,22 @@ export default function System() {
       {!health && !error && <Spinner label="Checking components…" />}
       {health && (
         <>
-          <div className="mb-4 flex items-center gap-2 text-sm">
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
             <Badge color={health.status === 'ok' ? 'teal' : 'amber'}>{health.status === 'ok' ? 'All components operational' : 'Degraded'}</Badge>
+            {health.models && <Badge color={health.models === 'real' ? 'teal' : 'amber'}>{health.models === 'real' ? 'sentence-transformers + cross-encoder active' : 'Offline fallback models in use'}</Badge>}
             <span className="text-xs text-subtle">checked {checkedAt?.toLocaleTimeString()} · API v{health.version} · token counter {health.token_counter}</span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {Object.entries(health.components).map(([k, c]) => (
               <Card key={k} className="flex items-start gap-3 px-4 py-3">
-                {c.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-verify" /> : <XCircle className="mt-0.5 h-4 w-4 text-red-600" />}
+                <span className="mt-0.5"><HealthIcon status={c.status} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[13px] font-semibold">{LABELS[k] ?? k}</div>
-                    <span className="score-badge text-[11px] text-subtle">{c.latency_ms} ms</span>
+                    <div className="text-[13px] font-semibold">{COMPONENT_LABELS[k] ?? k}</div>
+                    <span className="flex items-center gap-2 text-[11px] text-subtle">
+                      <Badge color={c.status === 'ok' ? 'teal' : c.status === 'degraded' ? 'amber' : c.status === 'error' ? 'red' : 'neutral'}>{STATUS_LABELS[c.status] ?? c.status}</Badge>
+                      <span className="score-badge">{c.latency_ms} ms</span>
+                    </span>
                   </div>
                   <Detail value={c.detail} />
                 </div>
@@ -103,7 +103,7 @@ function Detail({ value }: { value: unknown }) {
   if (value && typeof value === 'object')
     return (
       <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px]">
-        {Object.entries(value as Record<string, unknown>).map(([k, v]) => (
+        {Object.entries(value as Record<string, unknown>).filter(([, v]) => v !== null).map(([k, v]) => (
           <div key={k}><dt className="inline text-subtle">{k}: </dt><dd className="policy-id inline text-[11.5px] text-ink">{String(v)}</dd></div>
         ))}
       </dl>

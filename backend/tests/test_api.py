@@ -1,3 +1,4 @@
+import os
 import time
 
 from tests.conftest import SAMPLES
@@ -20,7 +21,8 @@ def test_health(client):
     assert r.status_code == 200
     body = r.json()
     assert body["components"]["qdrant"]["status"] == "ok"
-    assert body["components"]["embedding_model"]["detail"]["backend"] == "wordllama"
+    assert body["components"]["embedding_model"]["detail"]["backend"] == (
+        "sentence-transformers" if os.environ.get("SOPHIA_TEST_REAL_MODELS") else "wordllama")
     assert body["components"]["indexing"]["detail"]["ready"] >= 17
 
 

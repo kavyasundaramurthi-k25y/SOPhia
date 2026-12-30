@@ -17,6 +17,13 @@ const SAMPLES = [
   { q: 'What is the equipment purchase approval process?', icon: Laptop, tag: 'Finance' },
 ]
 
+const STAGE_TEXT = {
+  retrieving: 'Searching policies…',
+  selecting: 'Selecting the best evidence…',
+  generating: 'Writing the answer…',
+  verifying: 'Checking every statement against its source…',
+}
+
 export default function Workspace() {
   const { user } = useAuth()
   const { department, setDepartment, turns, setTurns, openCitation, bumpHistory } = useWorkspace()
@@ -32,7 +39,8 @@ export default function Workspace() {
     const id = `t-${Date.now()}`
     setTurns((ts) => [...ts, { id, question, pending: true }])
     try {
-      const response = await api.ask(question, department, versionScope)
+      const response = await api.ask(question, department, versionScope, (stage) =>
+        setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, stage } : t))))
       setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, response, pending: false } : t)))
       bumpHistory()
     } catch (e) {
@@ -89,7 +97,7 @@ export default function Workspace() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-6 py-6">
+      <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6 sm:px-6">
         <AnimatePresence initial={false}>
           {turns.map((t) => (
             <TurnView key={t.id} t={t} onCite={openCitation} onAsk={ask} />
@@ -117,7 +125,7 @@ function TurnView({ t, onCite, onAsk }: { t: Turn; onCite: Parameters<typeof Ans
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand/40" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
             </span>
-            Searching policies and verifying sources…
+            {STAGE_TEXT[t.stage ?? 'retrieving']}
           </div>
           <div className="mt-3 space-y-2">
             <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100" />

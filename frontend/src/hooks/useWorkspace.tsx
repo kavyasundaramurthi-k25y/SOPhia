@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import type { AskStage } from '../services/api'
 import type { Citation, ChatResponse, DepartmentScope } from '../types'
 
 export interface Turn {
@@ -6,6 +7,7 @@ export interface Turn {
   question: string
   response?: ChatResponse
   error?: string
+  stage?: AskStage
   pending: boolean
 }
 

@@ -110,8 +110,10 @@ class QdrantStore:
             return 0
 
     # ------------------------------------------------------------- writing
-    def upsert_chunks(self, chunks: list[dict]) -> None:
-        """chunks: dicts with chunk_id, embed_text and payload fields."""
+    def upsert_chunks(self, chunks: list[dict], *, replace_document: str | None = None) -> None:
+        """chunks: dicts with chunk_id, embed_text and payload fields. With
+        ``replace_document`` that document's old points are removed, but only
+        once the new vectors exist, so a failed embedding loses nothing."""
         if not chunks:
             return
         dense = get_dense_encoder().encode_documents([c["embed_text"] for c in chunks])
@@ -127,6 +129,8 @@ class QdrantStore:
                 )
             )
         with self._lock:
+            if replace_document:
+                self.delete_document(replace_document)
             for i in range(0, len(points), 128):
                 self.client.upsert(self.collection, points=points[i : i + 128], wait=True)
 

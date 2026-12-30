@@ -24,6 +24,12 @@ class DenseEncoder:
     name: str
     backend: str
     dim: int
+    # Set when this encoder was loaded because the requested model failed.
+    fallback_reason: str | None = None
+
+    @property
+    def is_fallback(self) -> bool:
+        return self.backend != "sentence-transformers"
 
     def encode_documents(self, texts: list[str]) -> np.ndarray:  # pragma: no cover - interface
         raise NotImplementedError
@@ -45,7 +51,8 @@ class SentenceTransformerEncoder(DenseEncoder):
         self.name = model_name
         cache = get_settings().model_cache_dir / "hf"
         self.model = SentenceTransformer(model_name, device="cpu", cache_folder=str(cache))
-        self.dim = int(self.model.get_sentence_embedding_dimension())
+        get_dim = getattr(self.model, "get_embedding_dimension", None) or self.model.get_sentence_embedding_dimension
+        self.dim = int(get_dim())
         low = model_name.lower()
         if "e5" in low:
             self.q_prefix, self.d_prefix = "query: ", "passage: "
@@ -99,16 +106,19 @@ _lock = threading.Lock()
 def _load() -> DenseEncoder:
     s = get_settings()
     backend = s.dense_backend
+    reason = None
     if backend in ("auto", "sentence-transformers"):
         try:
             enc = SentenceTransformerEncoder(s.dense_model)
             log.info("Dense encoder: sentence-transformers %s (dim=%d)", s.dense_model, enc.dim)
             return enc
         except Exception as exc:  # noqa: BLE001
-            if backend == "sentence-transformers":
+            if backend == "sentence-transformers" or not s.allow_model_fallback:
                 raise
-            log.warning("Sentence Transformers unavailable (%s); falling back to WordLlama.", str(exc).splitlines()[0][:160])
+            reason = f"{type(exc).__name__}: {str(exc).splitlines()[0][:200]}" if str(exc) else type(exc).__name__
+            log.warning("FALLBACK: Sentence Transformers model %s unavailable (%s); using WordLlama.", s.dense_model, reason)
     enc = WordLlamaEncoder()
+    enc.fallback_reason = reason
     log.info("Dense encoder: %s (dim=%d)", enc.name, enc.dim)
     return enc
 
@@ -116,3 +126,19 @@ def _load() -> DenseEncoder:
 def get_dense_encoder() -> DenseEncoder:
     with _lock:
         return _load()
+
+
+def probe() -> dict:
+    """Run real inference and check that the embeddings behave like a trained
+    model: unit norm, and a paraphrase is closer than an unrelated sentence."""
+    import time
+
+    enc = get_dense_encoder()
+    t0 = time.perf_counter()
+    q = enc.encode_query("How many vacation days do employees get?")
+    d = enc.encode_documents(["Employees receive 20 days of annual leave per year.",
+                              "Production incidents must be escalated to the on-call engineer."])
+    sims = d @ q
+    return {"inference_ok": bool(sims[0] > sims[1]) and abs(float(q @ q) - 1.0) < 1e-3,
+            "related_sim": round(float(sims[0]), 3), "unrelated_sim": round(float(sims[1]), 3),
+            "inference_ms": round((time.perf_counter() - t0) * 1000, 1)}

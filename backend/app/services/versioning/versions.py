@@ -18,7 +18,10 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.security import User
 from app.models.orm import Document
+from app.services.context.dates import parse_period
+from app.services.context.query_analysis import EARLIER_THAN_CURRENT
 from app.services.ingestion.metadata import version_key
 from app.services.retrieval.qdrant_store import get_store
 
@@ -163,21 +166,27 @@ def _sections_text(d: Document) -> list[dict]:
 
 # ------------------------------------------------------- temporal resolution
 _VERSION_Q = re.compile(r"\b(?:v|version\s*)(\d+(?:\.\d+)?)\b", re.I)
-_YEAR_Q = re.compile(r"\b(in|during|before|until|as of|from)?\s*((?:19|20)\d{2})\b", re.I)
-_PREVIOUS_Q = re.compile(r"\b(previous(ly)?|prior|old(er)?|earlier|former(ly)?|used to|original(ly)?|last version|superseded)\b", re.I)
+_PREVIOUS_Q = re.compile(r"\b(previous(ly)?|prior|old(er)?|earlier|former(ly)?|used to|original(ly)?|last version|superseded|"
+                         + EARLIER_THAN_CURRENT + r")\b", re.I)
 
 
-def resolve_versions(session: Session, question: str, policy_ids: list[str], *, change: bool) -> tuple[dict[str, set[str]], list[str]]:
+def resolve_versions(session: Session, question: str, policy_ids: list[str], *, change: bool,
+                     resolved_terms: set[str] | None = None, user: User | None = None) -> tuple[dict[str, set[str]], list[str]]:
     """Decide which version(s) of each policy a historical/change question is
     about. Returns ({policy_id: {versions}}, notes). Policies with a single
-    version are left out (no filtering needed)."""
+    version are left out (no filtering needed). A question about a date uses the
+    version in effect on that date. Versions ``user`` may not read are ignored,
+    so not even their existence is mentioned. If ``resolved_terms`` is given, a date that selected at least one version in effect at that time is added
+    to it (a date that matches no version is not, so the question can still
+    abstain)."""
     from app.services.ingestion.metadata import normalize_version
 
     targets: dict[str, set[str]] = {}
     notes: list[str] = []
     for pid in dict.fromkeys(policy_ids):
         docs = sorted(
-            [d for d in session.scalars(select(Document).where(Document.policy_id == pid)) if d.status in ("active", "superseded")],
+            [d for d in session.scalars(select(Document).where(Document.policy_id == pid)) if d.status in ("active", "superseded")
+             and (user is None or user.can_read(d.visibility, d.department))],
             key=_order_key,
         )
         if len(docs) < 2:
@@ -185,26 +194,27 @@ def resolve_versions(session: Session, question: str, policy_ids: list[str], *, 
         active = next((d for d in docs if d.status == "active"), docs[-1])
         idx = docs.index(active)
         vm = _VERSION_Q.search(question)
-        ym = _YEAR_Q.search(question)
+        period = parse_period(question)
         chosen: list[Document] = []
         if vm:
             want = normalize_version(vm.group(1))
             chosen = [d for d in docs if d.version == want]
             if not chosen:
                 notes.append(f"{pid} has no version {want}; available versions: {', '.join('v' + d.version for d in docs)}.")
-        elif ym:
-            year, prep = int(ym.group(2)), (ym.group(1) or "").lower()
-            start, end = (f"{year}-01-01", f"{year}-12-31") if prep not in ("before", "until") else ("0000", f"{year - 1}-12-31")
+        elif period:
+            start, end = period.start, period.end
             for i, d in enumerate(docs):
                 d_start = d.effective_date or "0000"
                 d_end = docs[i + 1].effective_date if i + 1 < len(docs) and docs[i + 1].effective_date else "9999"
                 if d_start <= end and d_end > start:
                     chosen.append(d)
-            if prep in ("before", "until") and chosen:
+            if period.before and chosen:
                 chosen = chosen[-1:]
+            if chosen and resolved_terms is not None:
+                resolved_terms.update(period.terms)
             if len(chosen) > 1:
                 notes.append(
-                    f"More than one version of {pid} was in effect in {year}: "
+                    f"More than one version of {pid} was in effect in {period.label}: "
                     + "; ".join(f"v{d.version} from {d.effective_date}" for d in chosen)
                     + ". Both are shown; check which applies to your date."
                 )

@@ -59,7 +59,7 @@ describe('SOPhia UI', () => {
     renderApp()
     const box = await screen.findByLabelText('Ask a question')
     await userEvent.type(box, 'What is the international travel per diem limit?{Enter}')
-    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'All', 'auto')
+    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'All', 'auto', expect.any(Function))
     expect(await screen.findByText('Verified from 1 official policy')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Open source 1/ })).toBeInTheDocument()
   })
@@ -70,7 +70,7 @@ describe('SOPhia UI', () => {
     renderApp()
     await userEvent.click(await screen.findByRole('button', { name: 'Finance' }))
     await userEvent.click(screen.getByRole('button', { name: /What is the international travel per diem limit\?/ }))
-    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'Finance', 'auto')
+    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'Finance', 'auto', expect.any(Function))
   })
 
   it('opens the citation drawer with metadata and highlighted evidence', async () => {
@@ -113,6 +113,22 @@ describe('SOPhia UI', () => {
     const steps = await screen.findByRole('list', { name: 'Processing status' })
     await waitFor(() => expect(within(steps).getByText('Ready')).toBeInTheDocument())
     expect(await screen.findByText('NEW-POL-001 v4.0')).toBeInTheDocument()
+  })
+
+  it('shows "Hybrid Search + Reranker Active" only for a real cross-encoder', async () => {
+    signedInAs(ana)
+    renderApp()
+    expect(await screen.findByText('Hybrid Search + Reranker Active')).toBeInTheDocument()
+    expect(screen.queryByText(/Fallback/)).not.toBeInTheDocument()
+  })
+
+  it('reports the fallback reranker when real models are not loaded', async () => {
+    signedInAs(ana)
+    vi.spyOn(api, 'health').mockResolvedValue({ status: 'degraded', version: '1', token_counter: 'heuristic', models: 'fallback', components: {
+      qdrant: { status: 'ok', detail: 'embedded', latency_ms: 1 },
+      reranker: { status: 'degraded', detail: { backend: 'fallback-interaction', is_cross_encoder: false, fallback: true }, latency_ms: 0 } } })
+    renderApp()
+    expect(await screen.findByText('Hybrid Search + Fallback Reranker Active')).toBeInTheDocument()
   })
 
   it('rejects unsupported file types before uploading', async () => {

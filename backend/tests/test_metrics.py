@@ -37,3 +37,16 @@ def test_ndcg_graded():
 def test_binary_metrics_only_count_grade_two():
     m = retrieval_metrics(["x", "y"], {"x": 1, "y": 2}, (1, 2))
     assert m["hit@1"] == 0.0 and m["hit@2"] == 1.0 and m["mrr"] == 0.5
+
+
+@pytest.mark.parametrize("name", ["holdout_v2", "holdout_v3"])
+def test_heldout_datasets_are_frozen(name):
+    """These held-out sets were frozen before any prediction was made on it;
+    editing it (e.g. to fit model output) must be a deliberate, visible act."""
+    import hashlib
+    from pathlib import Path
+
+    d = Path(__file__).resolve().parents[2] / "evaluation" / "golden_dataset"
+    data = (d / f"{name}_dataset.json").read_bytes().replace(b"\r\n", b"\n")
+    expected = (d / f"{name}_dataset.sha256").read_text().split()[0]
+    assert hashlib.sha256(data).hexdigest() == expected

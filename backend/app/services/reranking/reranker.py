@@ -34,6 +34,12 @@ class Reranker:
     name: str
     backend: str
     is_cross_encoder: bool = False
+    # Set when this reranker was loaded because the requested model failed.
+    fallback_reason: str | None = None
+
+    @property
+    def is_fallback(self) -> bool:
+        return self.backend == "fallback-interaction"
 
     def score(self, query: str, passages: list[str], payloads: list[dict] | None = None) -> list[float]:  # pragma: no cover
         raise NotImplementedError
@@ -61,12 +67,18 @@ class CrossEncoderReranker(Reranker):
     def score(self, query: str, passages: list[str], payloads: list[dict] | None = None) -> list[float]:
         if not passages:
             return []
-        inputs = []
-        for i, p in enumerate(passages):
-            meta = payloads[i] if payloads else {}
-            prefix = f"{meta.get('title', '')} - {meta.get('section', '')}: " if meta else ""
-            inputs.append((query, prefix + p))
+        inputs = [(query, self.passage_input(p, payloads[i] if payloads else None)) for i, p in enumerate(passages)]
         return [float(x) for x in self.model.predict(inputs, batch_size=16, show_progress_bar=False)]
+
+    @staticmethod
+    def passage_input(passage: str, meta: dict | None) -> str:
+        """Text the cross-encoder sees for one passage. Markdown tables are
+        linearised row by row with their column headers ("SEV1 — Acknowledge
+        within: 30 minutes; ..."): MS MARCO cross-encoders were trained on
+        prose and score raw pipe-delimited cells poorly."""
+        prefix = f"{meta.get('title', '')} - {meta.get('section', '')}: " if meta else ""
+        body = "\n".join(linearize_tables(passage)) if "\n|" in f"\n{passage}" else passage
+        return prefix + body
 
 
 def _stem(w: str) -> str:
@@ -129,18 +141,36 @@ def _load() -> Reranker:
     s = get_settings()
     if s.reranker_backend == "none":
         return NoReranker()
+    reason = None
     if s.reranker_backend in ("auto", "cross-encoder"):
         try:
             r = CrossEncoderReranker(s.reranker_model)
             log.info("Reranker: cross-encoder %s", s.reranker_model)
             return r
         except Exception as exc:  # noqa: BLE001
-            if s.reranker_backend == "cross-encoder":
+            if s.reranker_backend == "cross-encoder" or not s.allow_model_fallback:
                 raise
-            log.warning("Cross-encoder unavailable (%s); using fallback interaction reranker.", str(exc).splitlines()[0][:160])
-    return InteractionReranker()
+            reason = f"{type(exc).__name__}: {str(exc).splitlines()[0][:200]}" if str(exc) else type(exc).__name__
+            log.warning("FALLBACK: cross-encoder %s unavailable (%s); using the interaction reranker.", s.reranker_model, reason)
+    r = InteractionReranker()
+    r.fallback_reason = reason
+    return r
 
 
 def get_reranker() -> Reranker:
     with _lock:
         return _load()
+
+
+def probe() -> dict:
+    """Run real inference: a passage that answers the query must outscore an
+    unrelated one."""
+    import time
+
+    r = get_reranker()
+    t0 = time.perf_counter()
+    rel, unrel = r.score("How many vacation days do employees get?",
+                         ["Employees receive 20 days of annual leave per year.",
+                          "Production incidents must be escalated to the on-call engineer."])
+    return {"inference_ok": rel > unrel, "relevant_score": round(rel, 3), "unrelated_score": round(unrel, 3),
+            "inference_ms": round((time.perf_counter() - t0) * 1000, 1)}

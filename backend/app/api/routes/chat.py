@@ -1,28 +1,76 @@
 from __future__ import annotations
 
+import json
+import logging
+import queue
+import threading
+
 from fastapi import APIRouter, Depends, Query
 from fastapi.concurrency import run_in_threadpool
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, SophiaError
+from app.core.ratelimit import limit_user
 from app.core.security import User
 from app.database.session import get_db
 from app.models.orm import Feedback, QueryLog
 from app.schemas.api import ChatQuery, FeedbackIn
 from app.services.generation.answerer import AskOptions, answer_question
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["chat"])
+_chat_limit = Depends(limit_user("chat", "rate_limit_chat_per_min"))
 
 
-@router.post("/chat/query", summary="Ask a policy question")
-async def query(body: ChatQuery, user: User = Depends(current_user)):
-    opts = AskOptions(
+def _options(body: ChatQuery) -> AskOptions:
+    return AskOptions(
         department=None if body.department in (None, "All") else body.department,
         version_scope=None if body.version_scope == "auto" else body.version_scope,
     )
-    return await run_in_threadpool(answer_question, body.question, user, opts)
+
+
+@router.post("/chat/query", summary="Ask a policy question", dependencies=[_chat_limit])
+async def query(body: ChatQuery, user: User = Depends(current_user)):
+    return await run_in_threadpool(answer_question, body.question, user, _options(body))
+
+
+@router.post("/chat/stream", summary="Ask a policy question; server-sent progress events, then the answer",
+             dependencies=[_chat_limit])
+def stream(body: ChatQuery, user: User = Depends(current_user)):
+    """Events: ``stage`` (retrieving, selecting, generating, verifying), then one
+    ``answer`` or ``error``. LLM tokens are deliberately not streamed: a draft may
+    still fail citation verification, and unverified text must not reach users."""
+    events: queue.Queue = queue.Queue()
+    opts = _options(body)
+    opts.on_stage = lambda name, info: events.put(("stage", {"stage": name, **info}))
+
+    def work() -> None:
+        try:
+            events.put(("answer", answer_question(body.question, user, opts)))
+        except SophiaError as exc:
+            events.put(("error", {"error": exc.code, "message": exc.message}))
+        except Exception:  # noqa: BLE001 - details go to the log, not to the client
+            log.exception("Streaming answer failed")
+            events.put(("error", {"error": "internal_error", "message": "Unexpected server error"}))
+
+    def generate():
+        threading.Thread(target=work, daemon=True).start()
+        while True:
+            try:
+                name, data = events.get(timeout=10)
+            except queue.Empty:
+                yield ": keep-alive\n\n"  # stops proxies from closing a slow LLM call
+                continue
+            yield f"event: {name}\ndata: {json.dumps(jsonable_encoder(data))}\n\n"
+            if name != "stage":
+                return
+
+    return StreamingResponse(generate(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @router.get("/chat/history", summary="The user's previous questions")

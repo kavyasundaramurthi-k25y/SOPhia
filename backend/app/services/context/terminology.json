@@ -24,5 +24,14 @@
   "raise": ["salary", "merit increase"],
   "buy": ["purchase", "procurement"],
   "freelancer": ["contractor"],
-  "deploy": ["change", "implementation"]
+  "deploy": ["change", "implementation"],
+  "drive": ["mass-storage devices", "storage devices", "removable media"],
+  "drives": ["mass-storage devices", "storage devices", "removable media"],
+  "flash": ["mass-storage devices", "storage devices", "removable media"],
+  "thumbdrive": ["mass-storage devices", "storage devices", "removable media"],
+  "thumbdrives": ["mass-storage devices", "storage devices", "removable media"],
+  "pendrive": ["mass-storage devices", "storage devices", "removable media"],
+  "pendrives": ["mass-storage devices", "storage devices", "removable media"],
+  "stick": ["mass-storage devices", "storage devices", "removable media"],
+  "sticks": ["mass-storage devices", "storage devices", "removable media"]
 }

@@ -55,6 +55,11 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
         {r.generation.mode === 'extractive' && !r.abstained && (
           <Badge color="slate">Quoted from policy text</Badge>
         )}
+        {r.evidence_strength && !r.abstained && (
+          <span title={r.evidence_strength.reason}>
+            <Badge color={r.evidence_strength.level === 'strong' ? 'teal' : 'amber'}>{r.evidence_strength.level.charAt(0).toUpperCase() + r.evidence_strength.level.slice(1)} evidence</Badge>
+          </span>
+        )}
         {r.intent !== 'current' && <Badge color="blue">{r.intent === 'historical' ? 'Historical versions included' : 'Version comparison'}</Badge>}
       </div>
 
@@ -65,6 +70,12 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
           <span className="font-medium text-ink">Why: </span>
           {r.abstain_reason} Try rephrasing with the policy's terminology, or check the Knowledge Base.
         </p>
+      )}
+      {r.version_notes.length > 0 && !r.version_notes.every((n) => r.answer.includes(n)) && (
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-blue-100 bg-brand-soft px-3 py-2 text-[13px] text-ink">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
+          <div className="space-y-1">{r.version_notes.map((n) => <p key={n}>{n}</p>)}</div>
+        </div>
       )}
       {r.conflicts.length > 0 && !r.answer.includes('Conflicting policies') && (
         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
@@ -103,7 +114,7 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
         </div>
       )}
 
-      <SourcesAccordion sources={r.sources} citations={r.citations} onOpen={onCite} />
+      <SourcesAccordion sources={r.sources} citations={r.citations} onOpen={onCite} abstained={r.abstained} />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">

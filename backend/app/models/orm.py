@@ -47,6 +47,21 @@ class Document(Base):
     chunks: Mapped[list[Chunk]] = relationship(back_populates="document", cascade="all, delete-orphan", order_by="Chunk.position")
 
 
+class UserAccount(Base):
+    """Accounts for SOPHIA_AUTH_MODE=password (unused in demo mode)."""
+
+    __tablename__ = "user_accounts"
+
+    username: Mapped[str] = mapped_column(String(64), primary_key=True)
+    display_name: Mapped[str] = mapped_column(String(128))
+    role: Mapped[str] = mapped_column(String(16))  # employee | admin | developer
+    department: Mapped[str] = mapped_column(String(64))
+    departments: Mapped[list] = mapped_column(JSON, default=list)
+    password_hash: Mapped[str] = mapped_column(String(256))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Page(Base):
     __tablename__ = "pages"
 

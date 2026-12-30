@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query
@@ -8,7 +9,8 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.api.deps import require_technical
 from app.core.config import get_settings
-from app.core.errors import NotFoundError
+from app.core.errors import Conflict, NotFoundError
+from app.core.ratelimit import limit_user
 from app.core.security import User
 from app.schemas.api import EvaluateRequest, SearchRequest
 from app.services.context.query_analysis import analyse
@@ -17,6 +19,7 @@ from app.services.retrieval.filters import SearchScope
 from app.services.retrieval.hybrid import get_retriever
 
 router = APIRouter(prefix="/retrieval", tags=["retrieval"])
+_eval_lock = threading.Lock()
 
 
 @router.post("/search", summary="Inspect dense, BM25, RRF and reranked results (admin/developer)")
@@ -41,29 +44,36 @@ def _runs_dir():
     return d
 
 
-@router.post("/evaluate", summary="Run the golden-set evaluation against the live index (admin/developer)")
+@router.post("/evaluate", summary="Run an evaluation against the live index (admin/developer)",
+             dependencies=[Depends(limit_user("evaluate", "rate_limit_evaluate_per_min"))])
 async def evaluate(body: EvaluateRequest, user: User = Depends(require_technical)):
     path = runner.DATASET_PATH if body.split == "golden" else runner.HOLDOUT_PATH
-    res = await run_in_threadpool(runner.run_full, path, body.with_answers)
+    if not _eval_lock.acquire(blocking=False):
+        raise Conflict("An evaluation is already running. Wait for it to finish.")
+    try:
+        res = await run_in_threadpool(runner.run_full, path, body.with_answers)
+    finally:
+        _eval_lock.release()
     res["split"] = body.split
     res["source"] = "live index (API run)"
-    (_runs_dir() / f"{body.split}-{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}.json").write_text(json.dumps(res, default=str))
+    (_runs_dir() / f"{body.split}-{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}.json").write_text(
+        json.dumps(res, default=str), encoding="utf-8")
     return res
 
 
 @router.get("/evaluation", summary="Latest stored evaluation results")
-def latest(split: str = Query(default="golden", pattern="^(golden|holdout)$"),
-           source: str = Query(default="reference", pattern="^(reference|live)$"), user: User = Depends(require_technical)):
+def latest(split: str = Query(default="golden", pattern="^(golden|holdout|holdout_v2|holdout_v3)$"),
+           source: str = Query(default="reference", pattern="^(reference|live|offline)$"), user: User = Depends(require_technical)):
     if source == "live":
         runs = sorted(_runs_dir().glob(f"{split}-*.json"))
         if not runs:
             raise NotFoundError("No live evaluation run yet")
-        res = json.loads(runs[-1].read_text())
+        res = json.loads(runs[-1].read_text(encoding="utf-8"))
     else:
-        res = runner.latest_results(split)
+        res = runner.latest_results(split, offline=source == "offline")
         if res is None:
             raise NotFoundError("No evaluation results found. Run evaluation/scripts/run_evaluation.py")
-        res["source"] = "reference run (evaluation/results)"
+        res["source"] = "offline-model baseline" if source == "offline" else "reference run (evaluation/results)"
     return res
 
 

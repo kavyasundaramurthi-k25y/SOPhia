@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.core.config import get_settings
@@ -22,6 +23,8 @@ from app.services.context.query_analysis import analyse
 from app.services.generation.extractive import generate_extractive
 from app.services.generation.llm import LLMError, get_llm
 from app.services.generation.prompts import ABSTAIN_MESSAGE, SYSTEM_PROMPT, user_prompt
+from app.services.generation.structured import parse_llm_output
+from app.services.ingestion.clauses import clause_fields
 from app.services.retrieval.filters import SearchScope
 from app.services.retrieval.hybrid import get_retriever
 from app.services.versioning.versions import resolve_versions
@@ -34,6 +37,8 @@ class AskOptions:
     department: str | None = None
     version_scope: str | None = None  # None = infer from the question
     persist: bool = True
+    debug: bool = False  # include rejected LLM drafts in the response (evaluation only, never the API)
+    on_stage: Callable[[str, dict], None] | None = None  # progress callback (streaming endpoint)
 
 
 def _source_row(h, n: int | None = None) -> dict:
@@ -68,26 +73,62 @@ def _follow_ups(question: str, evidence, user_q_lower: str) -> list[str]:
     return out
 
 
+def _evidence_strength(status: str, coverage: float | None, n_citations: int) -> dict:
+    """A rule-based label, not a probability: it states which checks passed."""
+    cov = coverage or 0.0
+    if status == "abstained":
+        return {"level": "none", "reason": "No passage supports an answer."}
+    if status == "verified" and cov >= 0.85:
+        return {"level": "strong", "reason": f"Every statement matches its source, and the sources cover {cov:.0%} of the "
+                                             "question's key terms."}
+    if status == "verified":
+        return {"level": "moderate", "reason": f"Every statement matches its source, but the sources cover only {cov:.0%} of "
+                                               "the question's key terms."}
+    return {"level": "limited", "reason": f"Some statements could not be matched to the {n_citations} cited source(s)."}
+
+
+def _reject_llm_answer(answer: str, ctx) -> str | None:
+    """Return why an LLM answer may not be shown, or None if it is acceptable.
+
+    An LLM abstention is always respected. Otherwise, with
+    ``llm_require_verified`` the answer must pass the same citation check as
+    every other answer (all factual sentences cited and supported)."""
+    if is_abstention(answer):
+        return None
+    if not get_settings().llm_require_verified:
+        return None
+    v = validate(answer, ctx.evidence)
+    if v.status == "verified":
+        return None
+    bad = [c.text for c in v.claims if c.factual and not c.supported][:2]
+    return f"LLM answer failed citation verification ({v.status})" + (f": {'; '.join(b[:120] for b in bad)}" if bad else "")
+
+
 def answer_question(question: str, user: User, opts: AskOptions | None = None) -> dict:
     opts = opts or AskOptions()
     s = get_settings()
     t0 = time.perf_counter()
+    stage = opts.on_stage or (lambda name, info: None)
     intent = analyse(question)
     version_scope = opts.version_scope or intent.version_scope
     scope = SearchScope(department=opts.department, version_scope=version_scope)
+    stage("retrieving", {"version_scope": version_scope})
     result = get_retriever().search(question, user=user, scope=scope, mode="hybrid_rerank", inspect=True,
                                     rerank_top_n=max(s.rerank_top_n, s.max_context_chunks + 3))
     retrieval_ms = result.timings_ms.get("total", 0.0)
     candidates = result.reranked or result.final
+    stage("selecting", {"candidates": len(result.fused)})
     resolution_notes: list[str] = []
+    resolved_terms: set[str] = set()
     if version_scope != "active" and candidates:
         with session_scope() as sess:
             targets, resolution_notes = resolve_versions(
-                sess, question, [h.payload.get("policy_id") for h in candidates], change=intent.change)
+                sess, question, [h.payload.get("policy_id") for h in candidates], change=intent.change,
+                resolved_terms=resolved_terms, user=user)
         if targets:
             candidates = [h for h in candidates
                           if h.payload.get("policy_id") not in targets or h.payload.get("version") in targets[h.payload.get("policy_id")]]
-    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes)
+    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes, resolved_terms=resolved_terms)
 
     llm = get_llm()
     gen_meta: dict = {"mode": "extractive", "provider": "none", "model": None, "latency_ms": 0.0}
@@ -97,12 +138,23 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
         abstain_reason = ctx.reason or "Insufficient evidence."
         answer = ABSTAIN_MESSAGE
     else:
+        stage("generating", {"passages": len(ctx.evidence), "mode": "llm" if llm.available else "extractive"})
         if llm.available:
             try:
                 resp = llm.complete(SYSTEM_PROMPT, user_prompt(question, ctx.prompt_block(), ctx.version_notes + [
                     c["description"] for c in ctx.conflicts]))
-                answer = resp.text
                 gen_meta = {"mode": "llm", "provider": resp.provider, "model": resp.model, "latency_ms": round(resp.latency_ms, 1)}
+                answer = parse_llm_output(resp.text)
+                rejected = _reject_llm_answer(answer, ctx)
+                if rejected:
+                    # The LLM may only rephrase verified evidence. If any factual
+                    # sentence fails verification, show the verbatim answer instead.
+                    log.info("LLM answer rejected (%s); using extractive mode", rejected)
+                    gen_meta = {"mode": "extractive", "provider": resp.provider, "model": resp.model,
+                                "latency_ms": round(resp.latency_ms, 1), "fallback_reason": rejected}
+                    if opts.debug:
+                        gen_meta["rejected_llm_answer"] = answer[:2000]
+                    answer = ""
             except LLMError as exc:
                 log.warning("LLM failed, using extractive mode: %s", exc)
                 gen_meta["fallback_reason"] = str(exc)[:300]
@@ -113,6 +165,7 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
         if not answer.strip():
             answer, abstain_reason = ABSTAIN_MESSAGE, "No answerable sentence found in the evidence."
 
+    stage("verifying", {})
     validation = validate(answer, ctx.evidence)
     status = validation.status
     if status == "unverified" and not is_abstention(answer):
@@ -136,6 +189,7 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
             "effective_date": p.get("effective_date"), "department": p.get("department"), "owner": p.get("owner"),
             "page": p.get("page_number"), "page_end": p.get("page_end"), "section": p.get("section"),
             "text": e.hit.text, "highlights": validation.highlights.get(e.n, []),
+            **clause_fields(p.get("section"), e.hit.text, validation.highlights.get(e.n, [])),
             "rerank_score": e.hit.rerank_score, "fused_rank": e.hit.fused_rank,
         })
     n_docs = len({c["document_id"] for c in citations})
@@ -158,6 +212,7 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
         "abstained": abstained,
         "abstain_reason": abstain_reason,
         "verification": verification,
+        "evidence_strength": _evidence_strength(status, ctx.coverage, len(citations)),
         "citations": citations,
         "claims": [c.to_dict() for c in validation.claims],
         "faithfulness": validation.faithfulness,

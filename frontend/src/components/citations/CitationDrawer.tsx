@@ -95,7 +95,7 @@ function DrawerBody() {
         <Meta label="Page">{citation.page}{citation.page_end !== citation.page ? `–${citation.page_end}` : ''}</Meta>
         <div className="col-span-2">
           <dt className="text-subtle">Section</dt>
-          <dd className="mt-0.5 text-ink">{citation.section}</dd>
+          <dd className="mt-0.5 text-ink">{citation.section}{citation.clause_id && <span className="text-subtle"> · clause <span className="policy-id">{citation.clause_id}</span></span>}</dd>
         </div>
       </dl>
 

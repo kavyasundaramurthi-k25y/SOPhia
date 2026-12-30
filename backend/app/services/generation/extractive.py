@@ -16,12 +16,20 @@ from app.services.embeddings.dense import get_dense_encoder
 from app.services.retrieval.corpus_stats import idf
 from app.utils.text import content_terms, extract_numbers, split_sentences
 
-QUANT_RE = re.compile(r"\b(how (many|much|long|soon)|limit|maximum|minimum|within|rate|cap|threshold|what is the)\b", re.I)
+QUANT_RE = re.compile(r"\b(how (many|much|long|soon|quickly|fast)|limit|maximum|minimum|within|rate|cap|threshold|deadline|"
+                      r"what (is|was) the)\b", re.I)
 LIST_RE = re.compile(r"\b(steps?|process|procedure|how (do|does|should|can) (i|we|an?|the)|what (documents|items|are the)|which|list|"
                      r"requirements?|changed?|changes|what'?s new|escalat\w*)\b", re.I)
 CHANGE_Q = re.compile(r"\b(chang\w*|differen\w*|what'?s new|updated?|new version|latest version|compare\w*)\b", re.I)
 CHANGE_U = re.compile(r"\b(increas\w*|decreas\w*|introduc\w*|remov\w*|reduc\w*|chang\w*|replac\w*|no longer|from \S+ to \S+)\b", re.I)
 ITEM_RE = re.compile(r"^(\d+(\.\d+)*[.)]?\s+|•\s*)")
+# A list-trigger word that is part of a document's name ("the incident escalation
+# SOP") says nothing about the shape of the answer; only the rest of the question does.
+LIST_NAME_WORD_RE = re.compile(r"\b(escalat\w*|requirements?|process)\s+(sop|policy|guidelines?|handbook)\b", re.I)
+
+
+def _wants_list(question: str) -> bool:
+    return bool(LIST_RE.search(LIST_NAME_WORD_RE.sub(r"\2", question)))
 
 
 def _is_heading(line: str) -> bool:
@@ -115,8 +123,13 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
                     kt.add(st)
                     allt.add(st)
                     weights[st] = 0.75 * idf(st)
+    # Query words that name the document ("incident escalation SOP") already did
+    # their job in retrieval; within the evidence they say nothing about which
+    # sentence answers, so they count like supporting terms when picking units.
+    title_stems = {_stem(t) for e in ctx.evidence for t in content_terms(str(e.payload.get("title", "")))}
+    answer_kt = (kt - title_stems) or kt
     wants_number = bool(QUANT_RE.search(question))
-    wants_list = bool(LIST_RE.search(question))
+    wants_list = _wants_list(question)
     wants_change = bool(CHANGE_Q.search(question))
     amounts = _amounts(question)
     candidates: list[tuple[float, int, str, bool]] = []
@@ -131,9 +144,13 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
         units_by_n[e.n] = units
         vecs = enc.encode_documents([u for u, _ in units])
         sims = vecs @ q_vec
+        # The section heading describes every unit under it ("6. Security
+        # Requirements" -> its items are security requirements), at half weight.
+        sec_stems = {_stem(t) for t in content_terms(section.split(" > ")[-1])}
         for (u, is_item), sim in zip(units, sims, strict=True):
             st = {_stem(t) for t in content_terms(u)}
-            lex = sum(weights.get(t, 0.0) for t in st & kt) + 0.3 * sum(weights.get(t, 0.0) for t in st & (allt - kt))
+            lex = sum(weights.get(t, 0.0) for t in st & answer_kt) + 0.3 * sum(weights.get(t, 0.0) for t in st & (allt - answer_kt))
+            lex += 0.5 * sum(weights.get(t, 0.0) for t in (sec_stems & answer_kt) - st)
             score = float(sim) * 3 + lex - 0.25 * (e.n - 1)
             if wants_number and extract_numbers(u):
                 score += 1.5
@@ -181,7 +198,7 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
         for c in candidates[1:]:
             if len(chosen) >= max_units or c[0] < best[0] * 0.6:
                 break
-            if any(_overlap(c[2], o[2]) > 0.7 for o in chosen):
+            if any(_redundant(c[2], o[2]) for o in chosen):
                 continue
             chosen.append(c)
         lines.append(f"{_bold_numbers(_clean(best[2]))} [{best[1]}]")
@@ -197,6 +214,14 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
         plain = re.sub(r" ?\[\d+\]", "", note)
         lines += ["", f"**Version note:** {plain} {cites}".rstrip()]
     return "\n".join(lines)
+
+
+def _redundant(a: str, b: str) -> bool:
+    """Near-identical wording is redundant only if it states the same numbers:
+    "entitled to 20 days" and "after five years ... entitled to 22 days" are
+    two different facts."""
+    nums = lambda s: {re.sub(r"[^\d.%]", "", n) for n in extract_numbers(s)}  # noqa: E731
+    return _overlap(a, b) > 0.7 and nums(a) == nums(b)
 
 
 def _overlap(a: str, b: str) -> float:

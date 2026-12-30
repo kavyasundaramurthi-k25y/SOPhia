@@ -49,6 +49,11 @@ class SparseVec:
 class SparseEncoder:
     name: str
     backend: str
+    fallback_reason: str | None = None
+
+    @property
+    def is_fallback(self) -> bool:
+        return self.backend != "fastembed"
 
     def encode_documents(self, texts: list[str]) -> list[SparseVec]:  # pragma: no cover
         raise NotImplementedError
@@ -138,9 +143,13 @@ def _load() -> SparseEncoder:
             log.info("Sparse encoder: fastembed %s", s.sparse_model)
             return enc
         except Exception as exc:  # noqa: BLE001
-            if s.sparse_backend == "fastembed":
+            if s.sparse_backend == "fastembed" or not s.allow_model_fallback:
                 raise
-            log.warning("FastEmbed BM25 unavailable (%s); using built-in BM25 encoder.", str(exc).splitlines()[0][:160])
+            reason = f"{type(exc).__name__}: {str(exc).splitlines()[0][:200]}" if str(exc) else type(exc).__name__
+            log.warning("FALLBACK: FastEmbed %s unavailable (%s); using the built-in BM25 encoder.", s.sparse_model, reason)
+            enc = BuiltinBM25()
+            enc.fallback_reason = reason
+            return enc
     return BuiltinBM25()
 
 

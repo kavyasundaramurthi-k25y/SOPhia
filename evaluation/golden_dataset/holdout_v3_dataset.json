@@ -1,0 +1,700 @@
+{
+  "name": "SOPhia held-out policy QA set v3",
+  "version": "3.0",
+  "description": "40 questions (28 answerable, 12 abstention) written and frozen on 2026-12-30, before the evidence-sufficiency gate was revised in response to the v2 result and before any prediction was made on them. p40 asks for a restricted document as a user without access. Never used for tuning.",
+  "questions": [
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "query": "How long do I get off if my father passes away?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "5 days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "Bereavement leave: up to 5 days"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "| Bereavement leave | 5 days"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "query": "I've been here six years, how much vacation am I owed each year?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "22 days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "entitled to 22 days"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "22 days after 5 years"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "query": "When do I need a doctor's note?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        [
+          "3 consecutive",
+          "more than 3"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "medical certificate is required"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "category": "terminology_variation",
+      "query": "Can I fly business on a 12-hour flight?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        [
+          "VP approval",
+          "10 hours"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "4.0",
+          "must_contain": [
+            "Business class is permitted"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "category": "terminology_variation",
+      "query": "Is it OK to have wine with dinner on expenses?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Alcohol"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "4.0",
+          "must_contain": [
+            "Alcohol, except"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "category": "direct_factual",
+      "query": "How much does the company contribute to home internet?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "$40"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "internet allowance of $40"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "category": "paraphrase",
+      "query": "Can I work from Spain for a month?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "20 working days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "up to 20 working days"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "category": "direct_factual",
+      "query": "During which hours must remote workers be reachable?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "11:00"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "11:00 to 16:00"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "category": "table",
+      "query": "How many days a week can customer support staff work remotely?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "2"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "Customer support | Up to 2"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "category": "terminology_variation",
+      "query": "Who do I tell if I clicked on a suspicious email link?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        [
+          "Security Operations Centre",
+          "Report Phish"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-POL-001",
+          "version": "5.0",
+          "must_contain": [
+            "Security Operations Centre within 1 hour"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "category": "paraphrase",
+      "query": "Do I have to change my password every few months?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        [
+          "not changed on a fixed schedule"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-POL-001",
+          "version": "5.0",
+          "must_contain": [
+            "not changed on a fixed schedule"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "category": "direct_factual",
+      "query": "After how long does my screen have to lock by itself?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "5 minutes"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-POL-001",
+          "version": "5.0",
+          "must_contain": [
+            "lock automatically after 5 minutes"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "category": "terminology_variation",
+      "query": "May I install Spotify from its website on my work laptop?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "self-service catalogue"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-GDL-009",
+          "version": "1.0",
+          "must_contain": [
+            "self-service catalogue"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "category": "table",
+      "query": "How many quotes do I need for a $30,000 purchase?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "3"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "10,001 to 50,000"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "category": "paraphrase",
+      "query": "Can I break a big order into smaller ones to avoid extra sign-off?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "prohibited"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "Splitting a purchase"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "category": "direct_factual",
+      "query": "How often do we get a new laptop?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "4 years"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "refreshed every 4 years"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "category": "paraphrase",
+      "query": "What happens if I accidentally buy something personal on the company card?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "15 days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-HBK-002",
+          "version": "1.1",
+          "must_contain": [
+            "repaid within 15 days"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "category": "direct_factual",
+      "query": "What yearly budget is there for books and courses?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "$300"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-HBK-002",
+          "version": "1.1",
+          "must_contain": [
+            "Books and online learning"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "category": "direct_factual",
+      "query": "When does a new hire's email account have to be ready?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "24 hours"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-SOP-002",
+          "version": "1.4",
+          "must_contain": [
+            "provisioned within 24 hours"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-SOP-002",
+          "version": "1.4",
+          "must_contain": [
+            "Account provisioning"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "category": "paraphrase",
+      "query": "How long do background checks take?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "15 business days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-SOP-002",
+          "version": "1.4",
+          "must_contain": [
+            "completed within 15 business days"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-SOP-002",
+          "version": "1.4",
+          "must_contain": [
+            "Within 15 business days"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "category": "direct_factual",
+      "query": "For how long is temporary production access granted?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "8 hours"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-SOP-005",
+          "version": "2.2",
+          "must_contain": [
+            "maximum of 8 hours"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "category": "table",
+      "query": "How fast must someone pick up a SEV2 page?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "30 minutes"
+      ],
+      "relevant": [
+        {
+          "policy_id": "OPS-SOP-007",
+          "version": "2.0",
+          "must_contain": [
+            "SEV2 | Major feature"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "category": "procedural",
+      "query": "A SEV1 has been going for over an hour with no fix, who gets pulled in next?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "Director of Engineering"
+      ],
+      "relevant": [
+        {
+          "policy_id": "OPS-SOP-007",
+          "version": "2.0",
+          "must_contain": [
+            "Director of Engineering"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "category": "paraphrase",
+      "query": "Can we ship a routine release in the week after Christmas?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        [
+          "last two weeks of December",
+          "change freeze"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "OPS-SOP-012",
+          "version": "3.0",
+          "must_contain": [
+            "last two weeks of December"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p25",
+      "category": "direct_factual",
+      "query": "Do I keep my health cover while on unpaid leave?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "first 3 months"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-GDL-007",
+          "version": "1.2",
+          "must_contain": [
+            "Group health insurance"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p26",
+      "category": "historical",
+      "query": "How many sick days did we get under the 2022 leave policy?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "8"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "1.0",
+          "must_contain": [
+            "8 days of paid sick leave"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "1.0",
+          "must_contain": [
+            "| Sick leave | 8"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_version": "1.0"
+    },
+    {
+      "id": "p27",
+      "category": "historical",
+      "query": "What was the domestic hotel limit on 1 June 2024?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "150"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "3.2",
+          "must_contain": [
+            "$150 per night"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_version": "3.2"
+    },
+    {
+      "id": "p28",
+      "category": "version_change",
+      "query": "Did the time allowed to acknowledge a SEV1 get shorter in the new incident SOP?",
+      "expected_behavior": "answer",
+      "key_facts": [
+        "15 minutes",
+        "30 minutes"
+      ],
+      "relevant": [
+        {
+          "policy_id": "OPS-SOP-007",
+          "version": "2.0",
+          "must_contain": [
+            "SEV1 | Full outage"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "OPS-SOP-007",
+          "version": "1.0",
+          "must_contain": [
+            "SEV1 | 30 minutes"
+          ],
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "p29",
+      "category": "insufficient_evidence",
+      "query": "What is the company's dress code?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p30",
+      "category": "insufficient_evidence",
+      "query": "How much notice must I give when I resign?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p31",
+      "category": "insufficient_evidence",
+      "query": "Does the company match pension contributions?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p32",
+      "category": "insufficient_evidence",
+      "query": "How is overtime paid at weekends?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p33",
+      "category": "insufficient_evidence",
+      "query": "What is the referral bonus for recommending a candidate?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p34",
+      "category": "insufficient_evidence",
+      "query": "Can I bring my dog to the office?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p35",
+      "category": "insufficient_evidence",
+      "query": "How much does the company pay towards relocation costs?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p36",
+      "category": "insufficient_evidence",
+      "query": "What dental treatment does the insurance cover?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p37",
+      "category": "insufficient_evidence",
+      "query": "How many stock options do new engineers receive?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p38",
+      "category": "insufficient_evidence",
+      "query": "What is the maximum size of an email attachment?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p39",
+      "category": "insufficient_evidence",
+      "query": "Where can I park at the headquarters building?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    },
+    {
+      "id": "p40",
+      "category": "insufficient_evidence",
+      "query": "What is the salary range for level L4?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": []
+    }
+  ]
+}

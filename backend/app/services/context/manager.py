@@ -52,6 +52,10 @@ GENERIC_TERMS = {
     "usually", "generally", "large", "big", "small", "often", "previous", "prior", "older", "earlier", "former",
     "newest", "change", "changed", "changes", "between", "under", "during", "since", "before", "after", "today",
     "now", "week", "weeks", "month", "months", "hours", "hour", "minutes", "employee's", "i'm", "someone", "anyone",
+    # verbs that only build the question ("are ... provided", "compared with", "took effect")
+    "provide", "provided", "provides", "offer", "offered", "offers", "receive", "received", "receives",
+    "compare", "compared", "took", "effect", "own", "owns", "come", "comes", "went", "made", "make", "makes",
+    "happened", "work", "works", "mean", "means", "consider", "considered", "exist", "exists", "include", "included",
 }
 
 
@@ -220,7 +224,11 @@ def detect_conflicts(evidence: list[Evidence], query_terms: set[str]) -> tuple[l
 
 
 def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_tokens: int | None = None,
-                  extra_notes: list[str] | None = None) -> ContextResult:
+                  extra_notes: list[str] | None = None, resolved_terms: set[str] | None = None) -> ContextResult:
+    """``resolved_terms``: query terms (e.g. the year in "in the 2023 travel
+    policy") that version resolution already satisfied by selecting the version
+    in effect at that time. They qualify *which* document, not *what* it must
+    say, so the sufficiency check does not require them in the passage text."""
     s = get_settings()
     max_tokens = max_tokens or s.context_max_tokens
     reranker = get_reranker()
@@ -234,7 +242,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     for h in hits:
         sc = h.rerank_score if h.rerank_score is not None else h.score
         if reranker.is_cross_encoder:
-            ok = sc >= reranker.min_score and sc >= top - 6.0
+            ok = sc >= reranker.min_score and sc >= top - s.max_rerank_margin_cross_encoder
         else:
             ok = sc >= reranker.min_score and sc >= s.min_relative_rerank_score * top
         trace.append({"step": "threshold", "chunk_id": h.chunk_id, "score": round(sc, 4), "kept": ok})
@@ -327,7 +335,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     # 7. sufficiency: specific query terms must appear in the evidence. Terms
     # are weighted by corpus IDF so rare, decisive words ("gym", "sabbatical")
     # count more than ubiquitous ones ("leave", "reimbursement").
-    kt = key_terms(query)
+    kt = [t for t in key_terms(query) if t not in (resolved_terms or set())]
     ev_text = " ".join(f"{e.text} {e.payload.get('title')} {e.payload.get('section')} {e.payload.get('policy_id')}"
                        for e in evidence)
     ev_stems = {_stem(t) for t in content_terms(ev_text)}
@@ -339,13 +347,21 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     got_w = sum(weights[t] for t in covered) + 0.75 * sum(weights[t] for t in soft)
     coverage = got_w / total_w if total_w else 1.0
     unknown = [t for t in kt if t not in covered and t not in soft and weights[t] >= max_idf() - 1e-6]
-    sufficient = coverage >= get_settings().min_evidence_coverage
     missing = [t for t in kt if t not in covered and t not in soft]
+    required = s.min_evidence_coverage
+    best = max((e.hit.rerank_score for e in evidence if e.hit.rerank_score is not None), default=None)
+    # A year, amount or identifier missing from the evidence is never offset: a
+    # passage on the right topic but for another year scores just as highly.
+    number_missing = any(re.search(r"\d", t) for t in missing)
+    if (reranker.is_cross_encoder and best is not None and best >= s.strong_rerank_score_cross_encoder
+            and not number_missing):
+        required = min(required, s.min_evidence_coverage_strong)
+    sufficient = coverage >= required
     reason = None if sufficient else (
         "The best matching passages do not cover key terms of the question: " + ", ".join(missing or kt)
     )
     trace.append({"step": "sufficiency", "key_terms": kt, "covered": covered, "soft_matched": soft,
-                  "unknown_terms": unknown, "coverage": round(coverage, 3)})
+                  "unknown_terms": unknown, "coverage": round(coverage, 3), "required_coverage": required})
 
     # 8. conflicts / version differences
     conflicts, notes = detect_conflicts(evidence, qterms)
@@ -366,7 +382,13 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
 
 def _soft_matches(missing: list[str], ev_terms: set[str]) -> list[str]:
     """Synonym tolerance using pretrained word vectors when WordLlama is
-    available (e.g. "vacation" ~ "leave", "abroad" ~ "international")."""
+    available (e.g. "abroad" ~ "international"). Only used with the offline
+    WordLlama models; with the transformer models synonym coverage comes from
+    the terminology map (word-level MiniLM similarity was measured to be too
+    noisy to gate on). Terms containing digits (years, amounts, versions) are
+    never soft-matched: "2019" must not be satisfied by "2023"."""
+    missing = [t for t in missing if not re.search(r"\d", t)]
+    ev_terms = {t for t in ev_terms if not re.search(r"\d", t)}
     if not missing or not ev_terms:
         return []
     try:

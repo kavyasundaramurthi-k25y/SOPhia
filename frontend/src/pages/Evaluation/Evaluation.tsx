@@ -2,7 +2,7 @@ import { FlaskConical, Play, Search } from 'lucide-react'
 import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge, Button, Card, EmptyState, ErrorBanner, PageHeader, ScoreBar, Select, Spinner, cx } from '../../components/shared/ui'
-import { api, errorMessage, type EvalResults } from '../../services/api'
+import { api, errorMessage, type EvalResults, type EvalSource, type EvalSplit } from '../../services/api'
 import type { RetrievedHit, SearchResult } from '../../types'
 
 // Categorical slots 1-4 in fixed order (validated default palette)
@@ -160,9 +160,11 @@ function Stage({ title, hits, score, note, showRanks, highlightTop }: { title: s
 
 // ---------------------------------------------------------------- benchmark
 function Benchmark() {
-  const [split, setSplit] = useState<'golden' | 'holdout'>('golden')
+  const [split, setSplit] = useState<EvalSplit>('golden')
+  const [source, setSource] = useState<EvalSource>('reference')
   const [res, setRes] = useState<EvalResults | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const frozen = split === 'holdout_v2' || split === 'holdout_v3'
   const [running, setRunning] = useState(false)
   const [config, setConfig] = useState('D_hybrid_rerank')
   const [open, setOpen] = useState<string | null>(null)
@@ -170,10 +172,13 @@ function Benchmark() {
   useEffect(() => {
     setRes(null)
     setError(null)
-    api.evaluation(split).then(setRes).catch((e) => setError(errorMessage(e)))
-  }, [split])
+    let current = true // ignore a slow response for a selection that has changed
+    api.evaluation(split, source).then((r) => { if (current) setRes(r) }).catch((e) => { if (current) setError(errorMessage(e)) })
+    return () => { current = false }
+  }, [split, source])
 
   const runLive = async () => {
+    if (split === 'holdout_v2' || split === 'holdout_v3') return
     setRunning(true)
     setError(null)
     try {
@@ -196,9 +201,14 @@ function Benchmark() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select label="Dataset" value={split} onChange={(v) => setSplit(v as 'golden' | 'holdout')} options={[
-          { value: 'golden', label: 'Golden set (45 q, development)' }, { value: 'holdout', label: 'Held-out set (18 q, untuned)' }]} />
-        <Button onClick={runLive} loading={running} icon={<Play className="h-3.5 w-3.5" />}>Run on live index</Button>
+        <Select label="Dataset" value={split} onChange={(v) => { setSplit(v as EvalSplit); setSource('reference') }} options={[
+          { value: 'golden', label: 'Golden set (45 q, development)' }, { value: 'holdout', label: 'Held-out set (18 q, partly tuned)' },
+          { value: 'holdout_v2', label: 'Held-out set v2 (27 q, single run)' },
+          { value: 'holdout_v3', label: 'Held-out set v3 (40 q, single run)' }]} />
+        <Select label="Run" value={source} onChange={(v) => setSource(v as EvalSource)} options={[
+          { value: 'reference', label: 'Published run (transformer models)' },
+          ...(frozen ? [] : [{ value: 'offline', label: 'Baseline (lightweight offline models)' }, { value: 'live', label: 'Latest run on this server' }])]} />
+        <Button onClick={runLive} disabled={frozen} title={frozen ? 'This set is evaluated once and never used for tuning' : undefined} loading={running} icon={<Play className="h-3.5 w-3.5" />}>Run on live index</Button>
         {res && <span className="text-[12px] text-subtle">{res.source ?? 'reference run'} · {new Date(res.run_at).toLocaleString()} · {res.duration_s}s</span>}
       </div>
       {error && <div className="mb-4"><ErrorBanner message={error} /></div>}
@@ -260,6 +270,26 @@ function Benchmark() {
             </Card>
           </div>
 
+          {configs.every((c) => res.retrieval[c].aggregate.latency_ms_rerank_mean != null) && (
+            <Card className="p-3">
+              <div className="mb-1 px-1 text-[13px] font-semibold">Mean latency per question (ms)</div>
+              <div className="h-[190px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart layout="vertical" margin={{ top: 4, right: 24, left: 40, bottom: 0 }}
+                    data={configs.map((c) => ({ name: CONFIG_LABEL[c] ?? c, retrieval: res.retrieval[c].aggregate.latency_ms_retrieval_mean, rerank: res.retrieval[c].aggregate.latency_ms_rerank_mean }))}>
+                    <CartesianGrid horizontal={false} stroke="#E2E8F0" />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                    <Tooltip formatter={(v, name) => [`${Number(v).toFixed(1)} ms`, String(name)]} contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: '#E2E8F0' }} cursor={{ fill: '#F1F5F9' }} />
+                    <Legend iconSize={8} formatter={(v) => <span className="text-[11px] text-muted">{String(v)}</span>} />
+                    <Bar dataKey="retrieval" name="Encoding + search" stackId="t" fill="#257de0" stroke="#fff" strokeWidth={1} maxBarSize={18} />
+                    <Bar dataKey="rerank" name="Reranking" stackId="t" fill="#f47230" stroke="#fff" strokeWidth={1} maxBarSize={18} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
+
           <Card>
             <div className="border-b border-line px-4 py-2 text-[13px] font-semibold">Measured differences</div>
             <div className="grid gap-x-6 px-4 py-2 text-[12.5px] md:grid-cols-2">
@@ -278,10 +308,10 @@ function Benchmark() {
             <Card>
               <div className="border-b border-line px-4 py-2 text-[13px] font-semibold">End-to-end answer quality (configuration D + context management + citation validation)</div>
               <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-5">
-                {Object.entries(res.answers.summary).filter(([k]) => !['n_questions', 'latency_ms_mean'].includes(k)).map(([k, v]) => (
+                {Object.entries(res.answers.summary).filter(([k, v]) => k !== 'n_questions' && (v === null || typeof v === 'number')).map(([k, v]) => (
                   <div key={k} className="bg-white px-3 py-2.5">
                     <div className="text-[11px] text-subtle">{k.replace(/_/g, ' ')}</div>
-                    <div className="score-badge mt-0.5 text-[15px] text-ink">{v == null ? 'n/a' : Number(v).toFixed(3)}</div>
+                    <div className="score-badge mt-0.5 text-[15px] text-ink">{v == null ? 'n/a' : k.startsWith('latency') ? `${Number(v).toFixed(0)} ms` : /_rate$|accuracy|precision|recall|faithfulness/.test(k) ? Number(v).toFixed(3) : String(v)}</div>
                   </div>
                 ))}
               </div>

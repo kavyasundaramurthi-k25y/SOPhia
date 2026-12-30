@@ -16,13 +16,22 @@ from pathlib import Path
 _TMP = Path(tempfile.mkdtemp(prefix="sophia-tests-"))
 os.environ.update({
     "SOPHIA_DATA_DIR": str(_TMP),
-    "SOPHIA_DENSE_BACKEND": "wordllama",
-    "SOPHIA_SPARSE_BACKEND": "builtin",
-    "SOPHIA_RERANKER_BACKEND": "fallback",
     "SOPHIA_LLM_PROVIDER": "none",
+    "SOPHIA_LLM_API_KEY": "",
     "SOPHIA_SEED_SAMPLE_DATA": "true",
     "SOPHIA_SECRET_KEY": "test-secret",
+    "SOPHIA_AUTH_MODE": "demo",
+    "SOPHIA_ENVIRONMENT": "test",
+    "SOPHIA_RATE_LIMIT_ENABLED": "false",  # enabled in the tests that cover it
 })
+if os.environ.get("SOPHIA_TEST_REAL_MODELS"):
+    # opt-in: run the suite (incl. the real-model regression tests) on the
+    # sentence-transformers / FastEmbed / cross-encoder stack, no fallback allowed
+    os.environ.update({"SOPHIA_DENSE_BACKEND": "sentence-transformers", "SOPHIA_SPARSE_BACKEND": "fastembed",
+                       "SOPHIA_RERANKER_BACKEND": "cross-encoder", "SOPHIA_ALLOW_MODEL_FALLBACK": "false"})
+else:
+    os.environ.update({"SOPHIA_DENSE_BACKEND": "wordllama", "SOPHIA_SPARSE_BACKEND": "builtin",
+                       "SOPHIA_RERANKER_BACKEND": "fallback"})
 os.environ.pop("SOPHIA_QDRANT_URL", None)
 
 import pytest  # noqa: E402

@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage/LandingPage'
 import Workspace from './pages/Workspace/Workspace'
 import type { Role } from './types'
 
+const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'))
 const KnowledgeBase = lazy(() => import('./pages/KnowledgeBase/KnowledgeBase'))
 const DocumentExplorer = lazy(() => import('./pages/DocumentExplorer/DocumentExplorer'))
 const VersionCompare = lazy(() => import('./pages/VersionCompare/VersionCompare'))
@@ -33,6 +34,7 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<Workspace />} />
+          <Route path="dashboard" element={page(<Dashboard />)} />
           <Route path="knowledge-base" element={page(<KnowledgeBase />)} />
           <Route path="documents/:id" element={page(<DocumentExplorer />)} />
           <Route path="compare" element={page(<VersionCompare />)} />

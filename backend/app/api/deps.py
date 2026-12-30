@@ -12,6 +12,14 @@ def current_user(authorization: str | None = Header(default=None)) -> User:
     return verify_token(authorization.split(" ", 1)[1].strip())
 
 
+def optional_user(authorization: str | None = Header(default=None)) -> User | None:
+    """For endpoints that are public but show more to signed-in users."""
+    try:
+        return current_user(authorization)
+    except AuthenticationFailed:
+        return None
+
+
 def require_admin(user: User = Depends(current_user)) -> User:
     if not user.is_admin:
         raise PermissionDenied("Administrator role required")

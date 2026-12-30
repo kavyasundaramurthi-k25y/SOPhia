@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +22,16 @@ class Settings(BaseSettings):
         env_file=(str(REPO_ROOT / ".env"), ".env"), env_prefix="SOPHIA_", extra="ignore"
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_comment_values(cls, data):
+        """Docker Compose passes ``KEY=   # note`` in an env file as the value
+        "# note". Treat it as unset: a published comment must never become a
+        password, an API key or a URL."""
+        if not isinstance(data, dict):
+            return data
+        return {k: v for k, v in data.items() if not (isinstance(v, str) and v.lstrip().startswith("#"))}
+
     app_name: str = "SOPhia"
     environment: str = "development"
     log_level: str = "INFO"
@@ -29,15 +39,34 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://localhost:3000", "http://localhost:8080"]
     )
+    # e.g. https://sophia(-[a-z0-9-]+)?\.vercel\.app to allow a Vercel deployment and its previews
+    cors_origin_regex: str = ""
     # Secret used to sign session tokens. MUST be overridden outside development.
     secret_key: str = "dev-only-change-me"
     token_ttl_hours: int = 12
+    # demo     – named accounts without passwords (local evaluation, public demos)
+    # password – accounts in the database, scrypt-hashed passwords
+    # Empty means "demo" in development; production must choose explicitly.
+    auth_mode: str = ""
+    # First administrator, created at start-up in password mode if missing.
+    admin_username: str = "admin"
+    admin_password: str | None = None
+
+    # ---- rate limits (requests per minute; 0 = unlimited) ------------------
+    rate_limit_enabled: bool = True
+    rate_limit_chat_per_min: int = 30
+    rate_limit_upload_per_min: int = 20
+    rate_limit_evaluate_per_min: int = 3
+    rate_limit_login_ip_per_min: int = 60
+    rate_limit_login_user_per_min: int = 8
 
     # ---- storage -----------------------------------------------------------
     data_dir: Path = BACKEND_ROOT / "data"
     database_url: str = ""  # defaults to sqlite in data_dir
     upload_dir: Path | None = None
     max_upload_mb: int = 25
+    max_docx_unpacked_mb: int = 200  # zip-bomb guard
+    max_pdf_pages: int = 1000
 
     # ---- qdrant ------------------------------------------------------------
     # If qdrant_url is set we talk to a Qdrant server; otherwise we use the
@@ -56,6 +85,11 @@ class Settings(BaseSettings):
     reranker_backend: str = "auto"  # auto | cross-encoder | fallback | none
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: Path = REPO_ROOT.parent / ".model_cache"
+    # With "auto" backends, a model that fails to load falls back to the offline
+    # implementation. The fallback is always reported (health, evaluation), but
+    # setting this to false makes a failed load an error instead (recommended in
+    # Docker / production, where the real models are expected).
+    allow_model_fallback: bool = True
 
     # ---- chunking ----------------------------------------------------------
     chunk_max_tokens: int = 220
@@ -76,18 +110,37 @@ class Settings(BaseSettings):
     # evaluation/scripts/run_evaluation.py --tune and are backend specific.
     min_rerank_score_cross_encoder: float = -4.0
     min_rerank_score_fallback: float = 0.34
-    min_relative_rerank_score: float = 0.55
+    min_relative_rerank_score: float = 0.55  # fallback reranker: score >= rel * best score
+    # cross-encoder logits: keep passages within this margin of the best logit
+    max_rerank_margin_cross_encoder: float = 6.0
     min_fused_rank_for_evidence: int = 20
     # IDF-weighted share of specific query terms that must appear in evidence
     min_evidence_coverage: float = 0.6
+    # A cross-encoder judges meaning, so a passage it scores clearly as an answer
+    # needs less word overlap with the question. Chosen on the golden, held-out
+    # and v2 sets (development data); measured on the frozen v3 set.
+    strong_rerank_score_cross_encoder: float = 1.25
+    min_evidence_coverage_strong: float = 0.35
 
     # ---- LLM ---------------------------------------------------------------
-    llm_provider: str = "none"  # none | gemini | openai
+    llm_provider: str = "none"  # none | groq | gemini | openai
     llm_model: str = ""
     llm_api_key: str | None = None
-    llm_base_url: str | None = None  # OpenAI-compatible endpoint (OpenAI, Groq, Ollama, vLLM...)
+    llm_base_url: str | None = None  # OpenAI-compatible endpoint (OpenAI, Ollama, vLLM...); groq has its own default
     llm_temperature: float = 0.0
-    llm_timeout_s: float = 60.0
+    llm_timeout_s: float = 30.0
+    llm_max_retries: int = 2
+    # Output budget. Current Groq/Gemini defaults are reasoning models whose
+    # hidden reasoning counts towards it, so it is larger than the answer needs.
+    llm_max_tokens: int = 2000
+    # An LLM answer is shown only if every factual sentence passes citation
+    # verification; otherwise the verbatim extractive answer is used instead
+    # (the reason is recorded in generation.fallback_reason).
+    llm_require_verified: bool = True
+
+    @property
+    def resolved_auth_mode(self) -> str:
+        return (self.auth_mode or "demo").lower().strip()
 
     @property
     def sqlite_path(self) -> Path:

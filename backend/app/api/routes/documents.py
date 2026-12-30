@@ -3,20 +3,25 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, require_admin
-from app.core.errors import NotFoundError, PermissionDenied, ValidationFailed
+from app.core.config import get_settings
+from app.core.errors import FileTooLarge, NotFoundError, PermissionDenied, ValidationFailed
+from app.core.ratelimit import limit_user
 from app.core.security import User
 from app.database.session import get_db
 from app.models.orm import Chunk, Document
 from app.schemas.api import DocumentOut, DocumentPatch
+from app.services.ingestion.clauses import clause_fields
+from app.services.ingestion.metadata import normalize_date, normalize_department
 from app.services.ingestion.pipeline import delete_document, prepare_document, process_document
 from app.services.retrieval.corpus_stats import invalidate
 from app.services.retrieval.qdrant_store import get_store
-from app.services.versioning.versions import compare_documents, set_active
+from app.services.versioning.versions import compare_documents, recompute_statuses, set_active
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -38,7 +43,8 @@ def _process(doc_id: str) -> None:
     invalidate()
 
 
-@router.post("/upload", response_model=DocumentOut, status_code=202, summary="Upload a policy document (admin)")
+@router.post("/upload", response_model=DocumentOut, status_code=202, summary="Upload a policy document (admin)",
+             dependencies=[Depends(limit_user("upload", "rate_limit_upload_per_min"))])
 async def upload(
     background: BackgroundTasks,
     file: UploadFile = File(...),
@@ -51,12 +57,20 @@ async def upload(
     db: Session = Depends(get_db),
     user: User = Depends(require_admin),
 ):
-    data = await file.read()
+    max_bytes = get_settings().max_upload_mb * 1024 * 1024
+    data = await file.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise FileTooLarge(f"File exceeds the {get_settings().max_upload_mb} MB limit.")
     overrides = {"policy_id": policy_id, "version": version, "department": department,
                  "effective_date": effective_date, "title": title, "visibility": visibility}
     if visibility not in (None, "", "public", "restricted"):
         raise ValidationFailed("visibility must be 'public' or 'restricted'")
-    doc_id = prepare_document(file.filename or "upload", data, user.username, overrides)
+    if department and normalize_department(department) is None:
+        raise ValidationFailed(f"Unknown department '{department}'")
+    if effective_date and normalize_date(effective_date) is None:
+        raise ValidationFailed("effective_date must be a date such as 2025-01-31")
+    # parsing is CPU-bound: keep it off the event loop
+    doc_id = await run_in_threadpool(prepare_document, file.filename or "upload", data, user.username, overrides)
     background.add_task(_process, doc_id)
     db.expire_all()
     return db.get(Document, doc_id)
@@ -107,6 +121,9 @@ def patch_document(document_id: str, body: DocumentPatch, db: Session = Depends(
     if changes:
         get_store().set_document_payload(doc.id, {k: v for k, v in changes.items() if k != "owner"} | (
             {"owner": changes["owner"]} if "owner" in changes else {}))
+    if "effective_date" in changes and doc.processing_status == "ready":
+        db.flush()
+        recompute_statuses(db, doc.policy_id)  # a new date can change which version is active
     return doc
 
 
@@ -121,7 +138,7 @@ def chunks(document_id: str, db: Session = Depends(get_db), user: User = Depends
     doc = _get(db, document_id, user)
     return [{"id": c.id, "position": c.position, "text": c.text, "page_number": c.page_number, "page_end": c.page_end,
              "section": c.section, "token_count": c.token_count, "has_table": c.has_table,
-             "qdrant_point_id": c.qdrant_point_id} for c in doc.chunks]
+             "qdrant_point_id": c.qdrant_point_id, **clause_fields(c.section, c.text)} for c in doc.chunks]
 
 
 @router.get("/{document_id}/versions", summary="All versions of the same policy")
@@ -195,4 +212,4 @@ def chunk(document_id: str, chunk_id: str, db: Session = Depends(get_db), user: 
     c = db.get(Chunk, chunk_id)
     if c is None or c.document_id != doc.id:
         raise NotFoundError("Chunk not found")
-    return {"id": c.id, "text": c.text, "page_number": c.page_number, "section": c.section}
+    return {"id": c.id, "text": c.text, "page_number": c.page_number, "section": c.section, **clause_fields(c.section, c.text)}
