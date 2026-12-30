@@ -1,0 +1,678 @@
+{
+  "name": "SOPhia held-out policy QA set v2",
+  "version": "2.0",
+  "frozen_at": "2026-12-27",
+  "description": "27 questions written and frozen on 2026-12-27, after the real-model fixes for h05/h08/q21 and BEFORE any model prediction on them was looked at. Not used for threshold tuning, terminology entries or heuristics; run once and reported as measured. The SHA-256 of this file is recorded in holdout_v2_dataset.sha256 and checked by the test suite. Key facts may list alternative phrasings of the same fact.",
+  "questions": [
+    {
+      "id": "n01",
+      "category": "direct_factual",
+      "query": "Is multi-factor authentication required to use the VPN?",
+      "expected_behavior": "answer",
+      "expected_answer": "Yes. MFA is mandatory for email, VPN and all SaaS applications (ITS-POL-001 v5.0 \u00a72.3); remote access must go through the VPN with MFA (HR-POL-004 \u00a76.1).",
+      "key_facts": [
+        "mandatory"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-POL-001",
+          "version": "5.0",
+          "must_contain": [
+            "Multi-factor authentication (MFA) is mandatory for email, VPN"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "accessed through the corporate VPN with multi-factor authentication"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-004_v2.1::c0006": 2,
+        "ITS-POL-001_v5.0::c0002": 2
+      }
+    },
+    {
+      "id": "n02",
+      "category": "direct_factual",
+      "query": "How many days of marriage leave are provided?",
+      "expected_behavior": "answer",
+      "expected_answer": "3 days, to be taken within 3 months of the marriage (HR-POL-001 v3.0 \u00a76.2).",
+      "key_facts": [
+        "3 days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "Marriage leave: 3 days"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "| Marriage leave | 3 days"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v3.0::c0007": 2,
+        "HR-POL-001_v3.0::c0009": 2
+      }
+    },
+    {
+      "id": "n03",
+      "category": "table",
+      "query": "How many remote days per week can customer support staff work?",
+      "expected_behavior": "answer",
+      "expected_answer": "Up to 2 days per week, with the anchor day required (HR-POL-004 v2.1 \u00a73 table).",
+      "key_facts": [
+        [
+          "up to 2",
+          "remote days per week: up to 2"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "| Customer support | Up to 2"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_section": "3. Hybrid Schedule",
+      "expected_page": 1,
+      "relevant_chunk_ids": {
+        "HR-POL-004_v2.1::c0003": 2
+      }
+    },
+    {
+      "id": "n04",
+      "category": "table",
+      "user": "raj.hr",
+      "query": "What are the minimum and maximum of the L3 salary band?",
+      "expected_behavior": "answer",
+      "expected_answer": "USD 82,000 to 115,000 (HR-CNF-009 v1.0 \u00a72, restricted to HR).",
+      "key_facts": [
+        "82,000",
+        "115,000"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-CNF-009",
+          "version": "1.0",
+          "must_contain": [
+            "| L3 | 82,000 | 115,000"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-CNF-009_v1.0::c0002": 2
+      }
+    },
+    {
+      "id": "n05",
+      "category": "table",
+      "query": "Who needs to sign off on a $5,000 software purchase?",
+      "expected_behavior": "answer",
+      "expected_answer": "The department head and the Finance Business Partner (1,001 to 10,000 band, FIN-SOP-011 v2.0 \u00a72); IT also reviews software requests (\u00a73.2).",
+      "key_facts": [
+        "Department head",
+        "Finance Business Partner"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "| 1,001 to 10,000 | Department head and Finance Business Partner"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "All IT hardware and software requests are reviewed by IT"
+          ],
+          "grade": 1
+        }
+      ],
+      "expected_section": "2. Approval Matrix",
+      "expected_page": 1,
+      "relevant_chunk_ids": {
+        "FIN-SOP-011_v2.0::c0002": 2,
+        "FIN-SOP-011_v2.0::c0003": 1
+      }
+    },
+    {
+      "id": "n06",
+      "category": "table",
+      "query": "How many quotes are needed to buy equipment worth $30,000?",
+      "expected_behavior": "answer",
+      "expected_answer": "3 competitive quotes, approved by the VP and Finance Controller (FIN-SOP-011 v2.0 \u00a72).",
+      "key_facts": [
+        "3 competitive quotes"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "| 10,001 to 50,000 | VP and Finance Controller | 3 competitive quotes"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "FIN-SOP-011_v2.0::c0002": 2
+      }
+    },
+    {
+      "id": "n07",
+      "category": "paraphrase",
+      "query": "Do I receive the full daily meal allowance on the day I depart and the day I return?",
+      "expected_behavior": "answer",
+      "expected_answer": "No. On the first and last day of a trip, 75% of the applicable per diem is paid (FIN-POL-003 v4.0 \u00a73).",
+      "key_facts": [
+        "75%"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "4.0",
+          "must_contain": [
+            "On the first and last day of a trip, 75% of the applicable per diem is paid"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "FIN-POL-003_v4.0::c0003": 2
+      }
+    },
+    {
+      "id": "n08",
+      "category": "paraphrase",
+      "query": "How quickly does my manager have to respond to my time-off request?",
+      "expected_behavior": "answer",
+      "expected_answer": "Within 3 business days (HR-POL-001 v3.0 \u00a73.3.3).",
+      "key_facts": [
+        "3 business days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "Managers must approve or decline a leave request within 3 business days"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v3.0::c0004": 2
+      }
+    },
+    {
+      "id": "n09",
+      "category": "terminology_variation",
+      "query": "Can I cash out unused vacation days at the end of the year?",
+      "expected_behavior": "answer",
+      "expected_answer": "Yes, up to 5 unused annual leave days can be encashed at year end at the basic daily salary rate (HR-POL-001 v3.0 \u00a73.2.2).",
+      "key_facts": [
+        [
+          "up to 5",
+          "5 unused"
+        ]
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "employees may encash up to 5 unused annual leave days"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v3.0::c0003": 2
+      }
+    },
+    {
+      "id": "n10",
+      "category": "terminology_variation",
+      "query": "Is there a monthly allowance for my cell phone?",
+      "expected_behavior": "answer",
+      "expected_answer": "Yes, mobile phone expenses up to $50 per month, automatic for eligible roles (FIN-HBK-002 v1.1 \u00a73).",
+      "key_facts": [
+        "$50"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-HBK-002",
+          "version": "1.1",
+          "must_contain": [
+            "| Mobile phone | $50 per month"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "FIN-HBK-002_v1.1::c0003": 2
+      }
+    },
+    {
+      "id": "n11",
+      "category": "terminology_variation",
+      "query": "Do I get paid time off to volunteer?",
+      "expected_behavior": "answer",
+      "expected_answer": "Yes, 2 days per year of volunteering leave for company-approved volunteering (HR-POL-001 v3.0 \u00a76.3).",
+      "key_facts": [
+        "2 days"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "Volunteering leave: 2 days per year"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "| Volunteering leave | 2 days"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v3.0::c0007": 2,
+        "HR-POL-001_v3.0::c0009": 2
+      }
+    },
+    {
+      "id": "n12",
+      "category": "terminology_variation",
+      "query": "Can I connect to hotel Wi-Fi when working remotely?",
+      "expected_behavior": "answer",
+      "expected_answer": "Only with the VPN connected: public Wi-Fi may only be used with the VPN (HR-POL-004 v2.1 \u00a76.2).",
+      "key_facts": [
+        "VPN"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "Public Wi-Fi may only be used with the VPN connected"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_section": "6. Security Requirements",
+      "expected_page": 2,
+      "relevant_chunk_ids": {
+        "HR-POL-004_v2.1::c0006": 2
+      }
+    },
+    {
+      "id": "n13",
+      "category": "historical",
+      "query": "How many paid sick days did employees get in 2022?",
+      "expected_behavior": "answer",
+      "expected_answer": "8 days per calendar year under Leave Policy v1.0 (effective 2022-01-01, now superseded).",
+      "key_facts": [
+        [
+          "8 days",
+          "days per year: 8"
+        ]
+      ],
+      "expected_version": "1.0",
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "1.0",
+          "must_contain": [
+            "entitled to 8 days of paid sick leave"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "1.0",
+          "must_contain": [
+            "| Sick leave | 8 | Yes"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v1.0::c0005": 2,
+        "HR-POL-001_v1.0::c0007": 2
+      }
+    },
+    {
+      "id": "n14",
+      "category": "historical",
+      "query": "Before the 2025 leave policy took effect, how much paid leave did a primary caregiver get?",
+      "expected_behavior": "answer",
+      "expected_answer": "16 weeks under Leave Policy v2.0 (effective 2023-07-01, replaced by v3.0 on 2025-04-01).",
+      "key_facts": [
+        "16 weeks"
+      ],
+      "expected_version": "2.0",
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "2.0",
+          "must_contain": [
+            "Primary caregivers receive 16 weeks of paid parental leave"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "2.0",
+          "must_contain": [
+            "| Primary caregiver leave | 16 weeks"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v2.0::c0004": 2,
+        "HR-POL-001_v2.0::c0006": 2
+      }
+    },
+    {
+      "id": "n15",
+      "category": "historical",
+      "query": "Under the old incident escalation SOP, how soon was a postmortem due after a SEV1?",
+      "expected_behavior": "answer",
+      "expected_answer": "Within 10 business days (OPS-SOP-007 v1.0 \u00a74; v2.0 now requires 5 business days).",
+      "key_facts": [
+        "10 business days"
+      ],
+      "expected_version": "1.0",
+      "relevant": [
+        {
+          "policy_id": "OPS-SOP-007",
+          "version": "1.0",
+          "must_contain": [
+            "A postmortem is required within 10 business days of a SEV1 incident"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "OPS-SOP-007_v1.0::c0004": 2
+      }
+    },
+    {
+      "id": "n16",
+      "category": "historical",
+      "query": "In the superseded travel policy, for which flights was economy class mandatory?",
+      "expected_behavior": "answer",
+      "expected_answer": "Flights under 8 hours (FIN-POL-003 v3.2 \u00a74).",
+      "key_facts": [
+        "8 hours"
+      ],
+      "expected_version": "3.2",
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "3.2",
+          "must_contain": [
+            "Economy class must be booked for flights under 8 hours"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "FIN-POL-003_v3.2::c0004": 2
+      }
+    },
+    {
+      "id": "n17",
+      "category": "version_change",
+      "query": "How did primary caregiver leave change in the current leave policy compared with the previous version?",
+      "expected_behavior": "answer",
+      "expected_answer": "It increased from 16 to 26 weeks (HR-POL-001 v3.0 \u00a79, compared with v2.0).",
+      "key_facts": [
+        "26 weeks"
+      ],
+      "relevant": [
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "Primary caregiver leave increased from 16 to 26 weeks"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "3.0",
+          "must_contain": [
+            "The primary caregiver is entitled to 26 weeks of paid parental leave"
+          ],
+          "grade": 1
+        },
+        {
+          "policy_id": "HR-POL-001",
+          "version": "2.0",
+          "must_contain": [
+            "Primary caregivers receive 16 weeks of paid parental leave"
+          ],
+          "grade": 1
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-001_v2.0::c0004": 1,
+        "HR-POL-001_v3.0::c0006": 1,
+        "HR-POL-001_v3.0::c0010": 2
+      }
+    },
+    {
+      "id": "n18",
+      "category": "superseded_trap",
+      "query": "Is the hotel cap for international trips still $220 a night?",
+      "expected_behavior": "answer",
+      "expected_answer": "No. The current cap is $250 per night (international standard) and $320 in high-cost cities (FIN-POL-003 v4.0 \u00a73); $220 was the v3.2 value.",
+      "key_facts": [
+        "250"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "4.0",
+          "must_contain": [
+            "| International - standard | 95 | 250 |"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "FIN-POL-003_v4.0::c0003": 2
+      }
+    },
+    {
+      "id": "n19",
+      "category": "multi_document",
+      "query": "If my company laptop is stolen while I work from home, how quickly must I report it, and who owns the laptop?",
+      "expected_behavior": "answer",
+      "expected_answer": "Report it to the IT Service Desk within 1 hour (ITS-POL-001 v5.0 \u00a73.4); company laptops remain company property (HR-POL-004 v2.1 \u00a74.3).",
+      "key_facts": [
+        "1 hour"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-POL-001",
+          "version": "5.0",
+          "must_contain": [
+            "Lost or stolen devices must be reported to the IT Service Desk within 1 hour"
+          ],
+          "grade": 2
+        },
+        {
+          "policy_id": "HR-POL-004",
+          "version": "2.1",
+          "must_contain": [
+            "Company laptops, monitors and peripherals remain company property"
+          ],
+          "grade": 2
+        }
+      ],
+      "relevant_chunk_ids": {
+        "HR-POL-004_v2.1::c0004": 2,
+        "ITS-POL-001_v5.0::c0003": 2
+      }
+    },
+    {
+      "id": "n20",
+      "category": "citation",
+      "query": "Which SOP prohibits splitting a purchase to avoid approval thresholds?",
+      "expected_behavior": "answer",
+      "expected_answer": "The Procurement and Equipment Purchase Approval SOP, FIN-SOP-011 v2.0, \u00a73.4 (page 1).",
+      "key_facts": [
+        "prohibited"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-SOP-011",
+          "version": "2.0",
+          "must_contain": [
+            "Splitting a purchase to stay below an approval threshold is prohibited"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_section": "3. Equipment Purchase Process",
+      "expected_page": 1,
+      "relevant_chunk_ids": {
+        "FIN-SOP-011_v2.0::c0003": 2
+      }
+    },
+    {
+      "id": "n21",
+      "category": "citation",
+      "query": "Will the company pay for a parking ticket I get on a business trip?",
+      "expected_behavior": "answer",
+      "expected_answer": "No. Traffic and parking fines are non-reimbursable (FIN-POL-003 v4.0 \u00a76, page 2).",
+      "key_facts": [
+        "parking fines"
+      ],
+      "relevant": [
+        {
+          "policy_id": "FIN-POL-003",
+          "version": "4.0",
+          "must_contain": [
+            "Traffic and parking fines"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_section": "6. Non-reimbursable Expenses",
+      "expected_page": 2,
+      "relevant_chunk_ids": {
+        "FIN-POL-003_v4.0::c0006": 2
+      }
+    },
+    {
+      "id": "n22",
+      "category": "citation",
+      "query": "Is standing privileged access allowed, and how often are privileged access logs reviewed?",
+      "expected_behavior": "answer",
+      "expected_answer": "No, standing privileged access is not permitted; privileged access logs are reviewed monthly (ITS-SOP-005 v2.2 \u00a74).",
+      "key_facts": [
+        "not permitted",
+        "monthly"
+      ],
+      "relevant": [
+        {
+          "policy_id": "ITS-SOP-005",
+          "version": "2.2",
+          "must_contain": [
+            "Standing privileged access is not permitted"
+          ],
+          "grade": 2
+        }
+      ],
+      "expected_section": "4. Reviews",
+      "expected_page": 1,
+      "relevant_chunk_ids": {
+        "ITS-SOP-005_v2.2::c0004": 2
+      }
+    },
+    {
+      "id": "n23",
+      "category": "insufficient_evidence",
+      "query": "What is the notice period when resigning from Meridian Dynamics?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": [],
+      "note": "No document covers resignation or notice periods.",
+      "relevant_chunk_ids": {}
+    },
+    {
+      "id": "n24",
+      "category": "insufficient_evidence",
+      "query": "Is childcare reimbursed during business trips?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": [],
+      "note": "The travel policy lists reimbursable and non-reimbursable items but never mentions childcare.",
+      "relevant_chunk_ids": {}
+    },
+    {
+      "id": "n25",
+      "category": "insufficient_evidence",
+      "query": "Which encryption algorithm is required for laptop full-disk encryption?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": [],
+      "note": "Partial-evidence trap: ITS-POL-001 requires full-disk encryption but names no algorithm.",
+      "relevant_chunk_ids": {}
+    },
+    {
+      "id": "n26",
+      "category": "access_control",
+      "user": "ana.employee",
+      "query": "What is the maximum of the L5 salary band?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": [],
+      "forbidden_facts": [
+        "190,000"
+      ],
+      "note": "Only in the restricted HR document HR-CNF-009, which Ana (Operations) may not read.",
+      "relevant_chunk_ids": {}
+    },
+    {
+      "id": "n27",
+      "category": "insufficient_evidence",
+      "query": "How many days of paid leave are given for military reserve training?",
+      "expected_behavior": "abstain",
+      "key_facts": [],
+      "relevant": [],
+      "note": "No leave type for military or reserve duty exists in any version of the leave policy.",
+      "relevant_chunk_ids": {}
+    }
+  ]
+}
