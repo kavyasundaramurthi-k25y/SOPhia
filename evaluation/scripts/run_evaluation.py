@@ -35,6 +35,7 @@ def main() -> None:
                     help="results file prefix (default: '' for golden, '<dataset>_' otherwise), e.g. llm_ for an LLM run")
     ap.add_argument("--render", metavar="RUN_JSON", help="re-render the Markdown report of a saved run JSON and exit")
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # the Windows console default cannot print the report
     if args.render:
         res = json.loads(Path(args.render).read_text(encoding="utf-8"))
         md = Path(args.render).with_suffix(".md")

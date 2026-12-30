@@ -146,7 +146,7 @@ describe('passwords', () => {
 describe('demo access', () => {
   it('is offered only when enabled', async () => {
     signedOut({ demo_access: true })
-    const demo = vi.spyOn(api, 'demoLogin').mockResolvedValue({ token: 't', user: { ...ana, username: 'guest-1', display_name: 'Demo visitor', role: 'demo' } })
+    const demo = vi.spyOn(api, 'demoLogin').mockResolvedValue({ token: 't', user: { ...ana, username: 'guest-1', display_name: 'Demo visitor', role: 'demo', department: 'HR & Benefits' } })
     vi.spyOn(api, 'history').mockResolvedValue([])
     vi.spyOn(api, 'documents').mockResolvedValue([])
     vi.spyOn(api, 'health').mockRejectedValue(new Error('x'))
@@ -155,6 +155,9 @@ describe('demo access', () => {
     expect(demo).toHaveBeenCalled()
     const nav = await screen.findByRole('complementary', { name: 'Sidebar' })
     for (const hidden of ['User Management', 'Analytics', 'System Health', 'Retrieval Evaluation']) expect(within(nav).queryByText(hidden)).not.toBeInTheDocument()
+    // no suggestions a demo visitor may not read
+    expect(screen.getByRole('button', { name: /How many paid leave days/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /international travel per diem/ })).not.toBeInTheDocument()
   })
 })
 

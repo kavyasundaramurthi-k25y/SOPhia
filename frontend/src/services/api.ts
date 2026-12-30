@@ -245,7 +245,7 @@ export interface AuthSettings {
   password_reset: 'email' | 'outbox' | 'admin'
 }
 
-export type EvalSplit = 'golden' | 'holdout' | 'holdout_v2' | 'holdout_v3'
+export type EvalSplit = 'golden' | 'holdout' | 'holdout_v2' | 'holdout_v3' | 'semantic_dev'
 export type EvalSource = 'reference' | 'live' | 'offline'
 
 export interface DailyUsage {

@@ -164,7 +164,7 @@ function Benchmark() {
   const [source, setSource] = useState<EvalSource>('reference')
   const [res, setRes] = useState<EvalResults | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const frozen = split === 'holdout_v2' || split === 'holdout_v3'
+  const frozen = split !== 'golden' && split !== 'holdout' // published results only
   const [running, setRunning] = useState(false)
   const [config, setConfig] = useState('D_hybrid_rerank')
   const [open, setOpen] = useState<string | null>(null)
@@ -178,7 +178,7 @@ function Benchmark() {
   }, [split, source])
 
   const runLive = async () => {
-    if (split === 'holdout_v2' || split === 'holdout_v3') return
+    if (split !== 'golden' && split !== 'holdout') return
     setRunning(true)
     setError(null)
     try {
@@ -203,12 +203,13 @@ function Benchmark() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Select label="Dataset" value={split} onChange={(v) => { setSplit(v as EvalSplit); setSource('reference') }} options={[
           { value: 'golden', label: 'Golden set (45 q, development)' }, { value: 'holdout', label: 'Held-out set (18 q, partly tuned)' },
-          { value: 'holdout_v2', label: 'Held-out set v2 (27 q, single run)' },
-          { value: 'holdout_v3', label: 'Held-out set v3 (40 q, single run)' }]} />
+          { value: 'holdout_v2', label: 'Held-out set v2 (27 q, development since)' },
+          { value: 'holdout_v3', label: 'Held-out set v3 (40 q, never tuned on)' },
+          { value: 'semantic_dev', label: 'Semantic set (88 q, development)' }]} />
         <Select label="Run" value={source} onChange={(v) => setSource(v as EvalSource)} options={[
           { value: 'reference', label: 'Published run (transformer models)' },
           ...(frozen ? [] : [{ value: 'offline', label: 'Baseline (lightweight offline models)' }, { value: 'live', label: 'Latest run on this server' }])]} />
-        <Button onClick={runLive} disabled={frozen} title={frozen ? 'This set is evaluated once and never used for tuning' : undefined} loading={running} icon={<Play className="h-3.5 w-3.5" />}>Run on live index</Button>
+        <Button onClick={runLive} disabled={frozen} title={frozen ? 'Only published results are available for this set' : undefined} loading={running} icon={<Play className="h-3.5 w-3.5" />}>Run on live index</Button>
         {res && <span className="text-[12px] text-subtle">{res.source ?? 'reference run'} · {new Date(res.run_at).toLocaleString()} · {res.duration_s}s</span>}
       </div>
       {error && <div className="mb-4"><ErrorBanner message={error} /></div>}
@@ -219,6 +220,7 @@ function Benchmark() {
             <span className="font-medium text-ink">{res.n_questions} questions</span> ({res.n_retrieval_questions} with answer-bearing passages) ·
             corpus {res.corpus.documents} documents / {res.corpus.chunks} chunks · dense <span className="policy-id">{String(env?.dense_model)}</span> ·
             sparse <span className="policy-id">{String(env?.sparse_model)}</span> · reranker <span className="policy-id">{String(env?.reranker)}</span>
+            {env?.evidence_check != null && <> · evidence check <span className="policy-id">{String(env.evidence_check)}</span></>}
             {env?.reranker_is_cross_encoder === false && <Badge color="amber" className="ml-2">fallback reranker, not a cross-encoder</Badge>}
             {res.label_problems.length > 0 && <div className="mt-1 text-amber-800">Label problems: {res.label_problems.join('; ')}</div>}
           </Card>

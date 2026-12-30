@@ -1,12 +1,14 @@
-# SOPhia evaluation results — holdout_v2 set (2026-12-30T07:14:41Z)
+# SOPhia evaluation results — holdout_v2 set (2026-12-30T10:25:09Z)
 
 Dataset: SOPhia held-out policy QA set v2 v2.0 — 27 questions (22 with answer-bearing passages). Corpus: 17 documents, 108 chunks.
 
 Models: dense `sentence-transformers:sentence-transformers/all-MiniLM-L6-v2:384`, sparse `fastembed:Qdrant/bm25`, reranker `cross-encoder:cross-encoder/ms-marco-MiniLM-L-6-v2` (cross-encoder: True), LLM provider `none` (extractive answers).
 
+Evidence check: `evidence-model:Alibaba-NLP/gte-reranker-modernbert-base`.
+
 Fallback models in use: {'dense': False, 'sparse': False, 'reranker': False}.
 
-Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6}. Duration 32.8 s.
+Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6, 'min_evidence_score': 1.77}. Duration 45.4 s.
 
 Reproduce: `python evaluation/scripts/run_evaluation.py --fresh --dataset holdout_v2`
 
@@ -14,12 +16,12 @@ Reproduce: `python evaluation/scripts/run_evaluation.py --fresh --dataset holdou
 
 | Configuration | Hit@1 | Hit@5 | MRR | Recall@5 | Precision@5 | nDCG@5 | nDCG@10 | Latency mean (ms) | p95 (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| A_vector_only | 0.636 | 0.864 | 0.740 | 0.818 | 0.200 | 0.733 | 0.786 | 22.2 | 30.7 |
-| B_bm25_only | 0.727 | 1.000 | 0.864 | 0.977 | 0.245 | 0.888 | 0.902 | 19.6 | 25.0 |
-| C_hybrid_rrf | 0.773 | 1.000 | 0.860 | 0.932 | 0.227 | 0.863 | 0.892 | 32.9 | 44.5 |
-| D_hybrid_rerank | 0.864 | 1.000 | 0.924 | 0.977 | 0.245 | 0.938 | 0.946 | 407.7 | 524.6 |
+| A_vector_only | 0.636 | 0.864 | 0.740 | 0.818 | 0.200 | 0.733 | 0.786 | 17.0 | 22.7 |
+| B_bm25_only | 0.727 | 1.000 | 0.864 | 0.977 | 0.245 | 0.888 | 0.902 | 14.8 | 20.5 |
+| C_hybrid_rrf | 0.773 | 1.000 | 0.860 | 0.932 | 0.227 | 0.863 | 0.892 | 22.9 | 30.1 |
+| D_hybrid_rerank | 0.864 | 1.000 | 0.924 | 0.977 | 0.245 | 0.938 | 0.946 | 330.4 | 438.4 |
 
-Configuration D latency split: search 33.0 ms + reranking 374.7 ms (means, CPU).
+Configuration D latency split: search 26.7 ms + reranking 303.7 ms (means, CPU).
 
 ## Measured differences
 
@@ -65,12 +67,12 @@ Configuration D latency split: search 33.0 ms + reranking 374.7 ms (means, CPU).
 | Metric | Value |
 |---|---|
 | n_questions | 27 |
-| abstention_accuracy | 0.5556 |
-| answer_rate_on_answerable | 0.5 |
-| correct_abstention_rate | 0.8 |
-| false_answer_rate | 0.2 |
+| abstention_accuracy | 0.8889 |
+| answer_rate_on_answerable | 0.8636 |
+| correct_abstention_rate | 1.0 |
+| false_answer_rate | 0.0 |
 | unsupported_answer_rate | 0.0 |
-| citation_precision | 0.9091 |
+| citation_precision | 0.9035 |
 | citation_answer_hit_rate | 1.0 |
 | key_fact_recall | 1.0 |
 | faithfulness | 1.0 |
@@ -79,33 +81,28 @@ Configuration D latency split: search 33.0 ms + reranking 374.7 ms (means, CPU).
 | citation_location_accuracy | 1.0 |
 | conflict_detection_rate | None |
 | forbidden_content_rate | 0.0 |
-| latency_ms_mean | 490.8 |
-| latency_ms_p50 | 476.8 |
-| latency_ms_p95 | 662.7 |
-| false_answers | 1 |
-| false_abstentions | 11 |
+| latency_ms_mean | 1315.5 |
+| latency_ms_p50 | 1201.3 |
+| latency_ms_p95 | 2379.1 |
+| false_refusal_rate | 0.1364 |
+| evidence_sufficiency_accuracy | 0.8889 |
+| answerability_class_accuracy | None |
+| correct_and_complete_answers | 19 |
+| false_answers | 0 |
+| false_abstentions | 3 |
 | unsupported_answers | 0 |
 | answered_missing_key_facts | 0 |
 | answers_with_forbidden_content | 0 |
 | answers_with_invalid_citations_removed | 0 |
-| generation_modes | {'extractive': 12} |
+| generation_modes | {'extractive': 19} |
 | llm_answers_rejected_by_verification | 0 |
 | llm_call_errors | 0 |
 
 ### Answer-level failures
 
-- **n02** (direct_factual) How many days of marriage leave are provided? — expected answer, answered=False, missing facts=['3 days'], status=abstained
-- **n05** (table) Who needs to sign off on a $5,000 software purchase? — expected answer, answered=False, missing facts=['Department head', 'Finance Business Partner'], status=abstained
-- **n07** (paraphrase) Do I receive the full daily meal allowance on the day I depart and the day I return? — expected answer, answered=False, missing facts=['75%'], status=abstained
-- **n08** (paraphrase) How quickly does my manager have to respond to my time-off request? — expected answer, answered=False, missing facts=['3 business days'], status=abstained
-- **n09** (terminology_variation) Can I cash out unused vacation days at the end of the year? — expected answer, answered=False, missing facts=[['up to 5', '5 unused']], status=abstained
-- **n10** (terminology_variation) Is there a monthly allowance for my cell phone? — expected answer, answered=False, missing facts=['$50'], status=abstained
 - **n11** (terminology_variation) Do I get paid time off to volunteer? — expected answer, answered=False, missing facts=['2 days'], status=abstained
-- **n14** (historical) Before the 2025 leave policy took effect, how much paid leave did a primary caregiver get? — expected answer, answered=False, missing facts=['16 weeks'], status=abstained
-- **n17** (version_change) How did primary caregiver leave change in the current leave policy compared with the previous version? — expected answer, answered=False, missing facts=['26 weeks'], status=abstained
-- **n19** (multi_document) If my company laptop is stolen while I work from home, how quickly must I report it, and who owns the laptop? — expected answer, answered=False, missing facts=['1 hour'], status=abstained
+- **n12** (terminology_variation) Can I connect to hotel Wi-Fi when working remotely? — expected answer, answered=False, missing facts=['VPN'], status=abstained
 - **n21** (citation) Will the company pay for a parking ticket I get on a business trip? — expected answer, answered=False, missing facts=['parking fines'], status=abstained
-- **n25** (insufficient_evidence) Which encryption algorithm is required for laptop full-disk encryption? — expected abstain, answered=True, missing facts=[], status=verified
 
 ## Retrieval failures (no answer-bearing passage in top 5)
 

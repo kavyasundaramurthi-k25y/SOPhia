@@ -1,0 +1,5507 @@
+{
+  "run_at": "2026-12-30T10:32:58.575372+00:00",
+  "dataset": "SOPhia held-out policy QA set",
+  "dataset_version": "1.0",
+  "n_questions": 18,
+  "n_retrieval_questions": 15,
+  "corpus": {
+    "documents": 17,
+    "chunks": 108
+  },
+  "environment": {
+    "dense_model": "sentence-transformers:sentence-transformers/all-MiniLM-L6-v2:384",
+    "sparse_model": "fastembed:Qdrant/bm25",
+    "reranker": "cross-encoder:cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "reranker_is_cross_encoder": true,
+    "llm_provider": "none",
+    "llm_model": null,
+    "llm_available": false,
+    "llm_require_verified": true,
+    "token_counter": "tiktoken:cl100k_base",
+    "chunk_max_tokens": 220,
+    "chunk_overlap_tokens": 40,
+    "dense_top_k": 30,
+    "sparse_top_k": 30,
+    "rrf_k": 60,
+    "fused_candidates": 20,
+    "thresholds": {
+      "min_rerank_score_fallback": 0.34,
+      "min_rerank_score_cross_encoder": -4.0,
+      "min_relative_rerank_score": 0.55,
+      "max_rerank_margin_cross_encoder": 6.0,
+      "min_evidence_coverage": 0.6
+    },
+    "fallback_models": {
+      "dense": false,
+      "sparse": false,
+      "reranker": false
+    }
+  },
+  "label_problems": [],
+  "retrieval": {
+    "A_vector_only": {
+      "mode": "dense",
+      "aggregate": {
+        "mrr": 0.8889,
+        "hit@1": 0.8,
+        "recall@1": 0.7333,
+        "precision@1": 0.8,
+        "ndcg@1": 0.8,
+        "hit@3": 1.0,
+        "recall@3": 0.9667,
+        "precision@3": 0.3556,
+        "ndcg@3": 0.8917,
+        "hit@5": 1.0,
+        "recall@5": 0.9667,
+        "precision@5": 0.2133,
+        "ndcg@5": 0.8917,
+        "hit@10": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1133,
+        "ndcg@10": 0.9062,
+        "latency_ms_mean": 29.64,
+        "latency_ms_p50": 28.78,
+        "latency_ms_p95": 30.51,
+        "latency_ms_rerank_mean": 0.0,
+        "latency_ms_retrieval_mean": 29.64,
+        "n_questions": 15
+      },
+      "per_query": [
+        {
+          "id": "h01",
+          "category": "numeric_limit",
+          "query": "How many days of bereavement leave can I take?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6131471927654584,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6131471927654584,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8315546295836226
+          },
+          "latency_ms": 30.14,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0007",
+              "grade": 2,
+              "section": "6. Other Paid Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.7013
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.575
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0005",
+              "grade": 0,
+              "section": "4. Sick Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.5222
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0006",
+              "grade": 0,
+              "section": "5. Parental Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.4854
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.4825
+            }
+          ],
+          "relevant": [
+            "HR-POL-001_v3.0::c0007",
+            "HR-POL-001_v3.0::c0009"
+          ]
+        },
+        {
+          "id": "h02",
+          "category": "semantic",
+          "query": "Do I need my manager's approval to rent a car on a business trip?",
+          "metrics": {
+            "mrr": 0.5,
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714574,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714574,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714574
+          },
+          "latency_ms": 29.13,
+          "first_relevant_rank": 2,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.4895
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.4193
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0006",
+              "grade": 0,
+              "section": "6. Non-reimbursable Expenses",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.3715
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Approval Matrix",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 0.3087
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting and Approving Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.308
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h03",
+          "category": "numeric_limit",
+          "query": "What is the mileage rate for using my own car?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.19,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.4555
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 0,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.2503
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0006",
+              "grade": 0,
+              "section": "6. Non-reimbursable Expenses",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.2411
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.2082
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0004",
+              "grade": 0,
+              "section": "4. Air Travel",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.2055
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h04",
+          "category": "exact_keyword",
+          "query": "How often must system owners review user access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.78,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 2,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.6854
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0004",
+              "grade": 0,
+              "section": "4. Reviews",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.486
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0004",
+              "grade": 0,
+              "section": "4. MONITORING",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.474
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 0,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.393
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.3656
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0006"
+          ]
+        },
+        {
+          "id": "h05",
+          "category": "synonym",
+          "query": "Are USB drives allowed on company laptops?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.66,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 2,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.5565
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.4536
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0004",
+              "grade": 0,
+              "section": "4. Standard Equipment",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 0.3508
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0002",
+              "grade": 0,
+              "section": "2. SOFTWARE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.3307
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 0,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.3232
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0003"
+          ]
+        },
+        {
+          "id": "h06",
+          "category": "exact_keyword",
+          "query": "When does the Change Advisory Board meet?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 40.61,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 2,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.571
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4984
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4559
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4312
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 0,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4173
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0002"
+          ]
+        },
+        {
+          "id": "h07",
+          "category": "numeric_limit",
+          "query": "How soon must the public status page be updated for a customer-facing outage?",
+          "metrics": {
+            "mrr": 0.3333333333333333,
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.5,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.5,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.5
+          },
+          "latency_ms": 30.51,
+          "first_relevant_rank": 3,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4108
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 0,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.3946
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0003",
+              "grade": 2,
+              "section": "3. Escalation Procedure",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 0.3881
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.3869
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0004",
+              "grade": 0,
+              "section": "4. REQUEST PROCESS",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": 0.3628
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-007_v2.0::c0003"
+          ]
+        },
+        {
+          "id": "h08",
+          "category": "historical",
+          "query": "What was the hotel cap for international travel before the current travel policy?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 29.49,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0003",
+              "grade": 2,
+              "section": "3. Accommodation",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.6747
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.4948
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.4847
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0001",
+              "grade": 0,
+              "section": "1. Purpose and Scope",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.4833
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.474
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v3.2::c0003"
+          ]
+        },
+        {
+          "id": "h09",
+          "category": "semantic",
+          "query": "How long is the probation period before I can work remotely?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 27.77,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 2,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.7202
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0005",
+              "grade": 0,
+              "section": "5. Working from Another Country",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.5415
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0005",
+              "grade": 0,
+              "section": "5. First 90 Days",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": 0.5403
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.5269
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.4515
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0002"
+          ]
+        },
+        {
+          "id": "h10",
+          "category": "semantic",
+          "query": "Can I print confidential documents at home?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.12,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 2,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.4042
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 0,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.3068
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 0,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.2857
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.2736
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.2615
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0006"
+          ]
+        },
+        {
+          "id": "h11",
+          "category": "table",
+          "query": "What is the limit for books and online learning?",
+          "metrics": {
+            "mrr": 0.5,
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714574,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714574,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714574
+          },
+          "latency_ms": 28.16,
+          "first_relevant_rank": 2,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0004",
+              "grade": 0,
+              "section": "4. Air Travel",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.3086
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 2,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 0.2727
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.2709
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.2621
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 0,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.2523
+            }
+          ],
+          "relevant": [
+            "FIN-HBK-002_v1.1::c0003"
+          ]
+        },
+        {
+          "id": "h12",
+          "category": "procedural",
+          "query": "Who approves emergency changes?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.84,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 2,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.6619
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 2,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.4721
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 0,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.3838
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.3748
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0003",
+              "grade": 0,
+              "section": "3. Escalation Procedure",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 0.3631
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0001",
+            "OPS-SOP-012_v3.0::c0003"
+          ]
+        },
+        {
+          "id": "h15",
+          "category": "table",
+          "query": "What is the per diem in Tokyo?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.72,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 2,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.5447
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0009",
+              "grade": 0,
+              "section": "8. Leave Summary",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.1902
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 0.1877
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 0,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.1733
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.1666
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0003"
+          ]
+        },
+        {
+          "id": "h16",
+          "category": "synonym",
+          "query": "Is there a stipend for setting up a home office?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.47,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 2,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.6309
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.3251
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.3251
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 0,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.3229
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 0.3049
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0004"
+          ]
+        },
+        {
+          "id": "h17",
+          "category": "numeric_limit",
+          "query": "What is the maximum duration of break-glass access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.96,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 2,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.6675
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.3068
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 0,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.2992
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.2853
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting and Approving Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.2755
+            }
+          ],
+          "relevant": [
+            "ITS-SOP-005_v2.2::c0003"
+          ]
+        }
+      ],
+      "by_category": {
+        "exact_keyword": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "historical": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "numeric_limit": {
+          "n": 4,
+          "mrr": 0.8333,
+          "hit@5": 1.0,
+          "ndcg@5": 0.7783
+        },
+        "procedural": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "semantic": {
+          "n": 3,
+          "mrr": 0.8333,
+          "hit@5": 1.0,
+          "ndcg@5": 0.877
+        },
+        "synonym": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "table": {
+          "n": 2,
+          "mrr": 0.75,
+          "hit@5": 1.0,
+          "ndcg@5": 0.8155
+        }
+      },
+      "failures": []
+    },
+    "B_bm25_only": {
+      "mode": "sparse",
+      "aggregate": {
+        "mrr": 1.0,
+        "hit@1": 1.0,
+        "recall@1": 0.9333,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "hit@3": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3778,
+        "ndcg@3": 1.0,
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2267,
+        "ndcg@5": 1.0,
+        "hit@10": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1133,
+        "ndcg@10": 1.0,
+        "latency_ms_mean": 30.15,
+        "latency_ms_p50": 29.14,
+        "latency_ms_p95": 33.82,
+        "latency_ms_rerank_mean": 0.0,
+        "latency_ms_retrieval_mean": 30.15,
+        "n_questions": 15
+      },
+      "per_query": [
+        {
+          "id": "h01",
+          "category": "numeric_limit",
+          "query": "How many days of bereavement leave can I take?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 34.89,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0007",
+              "grade": 2,
+              "section": "6. Other Paid Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 9.2466
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0009",
+              "grade": 2,
+              "section": "8. Leave Summary",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 9.1669
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0005",
+              "grade": 0,
+              "section": "5. First 90 Days",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": 7.7975
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 7.736
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 4.4429
+            }
+          ],
+          "relevant": [
+            "HR-POL-001_v3.0::c0007",
+            "HR-POL-001_v3.0::c0009"
+          ]
+        },
+        {
+          "id": "h02",
+          "category": "semantic",
+          "query": "Do I need my manager's approval to rent a car on a business trip?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 32.3,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 11.4921
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 0,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 10.9799
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting and Approving Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 8.0038
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0007",
+              "grade": 0,
+              "section": "7. Submitting Expense Claims",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 7.7596
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Approval Matrix",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 7.6585
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h03",
+          "category": "numeric_limit",
+          "query": "What is the mileage rate for using my own car?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 29.74,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 10.4208
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 7.8494
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 4.1023
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 0,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 3.6577
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 3.2138
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h04",
+          "category": "exact_keyword",
+          "query": "How often must system owners review user access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 26.68,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 2,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 25.2781
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 0,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 10.1511
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0003",
+              "grade": 0,
+              "section": "3. ACCOUNTS",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 9.9284
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 0,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 9.7391
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 8.9622
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0006"
+          ]
+        },
+        {
+          "id": "h05",
+          "category": "synonym",
+          "query": "Are USB drives allowed on company laptops?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 26.82,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 2,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 15.205
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 13.1203
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 5.3382
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 0,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 5.1899
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0004",
+              "grade": 0,
+              "section": "4. Standard Equipment",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 4.6867
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0003"
+          ]
+        },
+        {
+          "id": "h06",
+          "category": "exact_keyword",
+          "query": "When does the Change Advisory Board meet?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.17,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 2,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 23.5895
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 16.5581
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 0,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 5.273
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 5.1918
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 5.1884
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0002"
+          ]
+        },
+        {
+          "id": "h07",
+          "category": "numeric_limit",
+          "query": "How soon must the public status page be updated for a customer-facing outage?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 33.11,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0003",
+              "grade": 2,
+              "section": "3. Escalation Procedure",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 27.3555
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 18.1555
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 10.8557
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0004",
+              "grade": 0,
+              "section": "4. Data Classification",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 8.9901
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v1.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "1.0",
+              "score": 7.9582
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-007_v2.0::c0003"
+          ]
+        },
+        {
+          "id": "h08",
+          "category": "historical",
+          "query": "What was the hotel cap for international travel before the current travel policy?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 33.82,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0003",
+              "grade": 2,
+              "section": "3. Accommodation",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 19.3859
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 0,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 17.8662
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0005",
+              "grade": 0,
+              "section": "5. Claims",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 9.6921
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 7.5282
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 7.2885
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v3.2::c0003"
+          ]
+        },
+        {
+          "id": "h09",
+          "category": "semantic",
+          "query": "How long is the probation period before I can work remotely?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.33,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 2,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 19.6601
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 9.1632
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0005",
+              "grade": 0,
+              "section": "5. Working from Another Country",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 8.3873
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 8.3267
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0006",
+              "grade": 0,
+              "section": "6. Onboarding Checklist",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": 7.9554
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0002"
+          ]
+        },
+        {
+          "id": "h10",
+          "category": "semantic",
+          "query": "Can I print confidential documents at home?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 33.12,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 2,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 18.3073
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 5.7174
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0004",
+              "grade": 0,
+              "section": "4. Data Classification",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 5.6818
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 4.7826
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 4.5059
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0006"
+          ]
+        },
+        {
+          "id": "h11",
+          "category": "table",
+          "query": "What is the limit for books and online learning?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.18,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 2,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 22.1933
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 5.3843
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0004",
+              "grade": 0,
+              "section": "4. Air Travel",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 5.3765
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 4.9766
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 4.7401
+            }
+          ],
+          "relevant": [
+            "FIN-HBK-002_v1.1::c0003"
+          ]
+        },
+        {
+          "id": "h12",
+          "category": "procedural",
+          "query": "Who approves emergency changes?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 31.99,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 2,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 14.2741
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 2,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 13.2818
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 7.3966
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 6.1004
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 0,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 5.246
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0001",
+            "OPS-SOP-012_v3.0::c0003"
+          ]
+        },
+        {
+          "id": "h15",
+          "category": "table",
+          "query": "What is the per diem in Tokyo?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 27.63,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 2,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 17.6778
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 3.8024
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 3.4389
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 3.2991
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 0,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 2.9627
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0003"
+          ]
+        },
+        {
+          "id": "h16",
+          "category": "synonym",
+          "query": "Is there a stipend for setting up a home office?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 28.32,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 2,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 17.948
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 8.657
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 6.092
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 4.7826
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0003",
+              "grade": 0,
+              "section": "3. DURATION",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": 4.6985
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0004"
+          ]
+        },
+        {
+          "id": "h17",
+          "category": "numeric_limit",
+          "query": "What is the maximum duration of break-glass access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 29.14,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 2,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 21.6925
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 10.03
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0003",
+              "grade": 0,
+              "section": "3. DURATION",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": 7.8626
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 0,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 4.7079
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0004",
+              "grade": 0,
+              "section": "4. Reviews",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 4.5967
+            }
+          ],
+          "relevant": [
+            "ITS-SOP-005_v2.2::c0003"
+          ]
+        }
+      ],
+      "by_category": {
+        "exact_keyword": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "historical": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "numeric_limit": {
+          "n": 4,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "procedural": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "semantic": {
+          "n": 3,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "synonym": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "table": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "failures": []
+    },
+    "C_hybrid_rrf": {
+      "mode": "hybrid",
+      "aggregate": {
+        "mrr": 1.0,
+        "hit@1": 1.0,
+        "recall@1": 0.9333,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "hit@3": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3778,
+        "ndcg@3": 0.9946,
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2267,
+        "ndcg@5": 0.9946,
+        "hit@10": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1133,
+        "ndcg@10": 0.9946,
+        "latency_ms_mean": 43.72,
+        "latency_ms_p50": 43.46,
+        "latency_ms_p95": 47.09,
+        "latency_ms_rerank_mean": 0.0,
+        "latency_ms_retrieval_mean": 43.72,
+        "n_questions": 15
+      },
+      "per_query": [
+        {
+          "id": "h01",
+          "category": "numeric_limit",
+          "query": "How many days of bereavement leave can I take?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9197207891481876,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9197207891481876,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9197207891481876
+          },
+          "latency_ms": 42.34,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0007",
+              "grade": 2,
+              "section": "6. Other Paid Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0009",
+              "grade": 2,
+              "section": "8. Leave Summary",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0312
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0005",
+              "grade": 0,
+              "section": "4. Sick Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0311
+            }
+          ],
+          "relevant": [
+            "HR-POL-001_v3.0::c0007",
+            "HR-POL-001_v3.0::c0009"
+          ]
+        },
+        {
+          "id": "h02",
+          "category": "semantic",
+          "query": "Do I need my manager's approval to rent a car on a business trip?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 44.38,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0331
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting and Approving Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Approval Matrix",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0007",
+              "grade": 0,
+              "section": "7. Submitting Expense Claims",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0313
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0006",
+              "grade": 0,
+              "section": "6. Non-reimbursable Expenses",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0311
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h03",
+          "category": "numeric_limit",
+          "query": "What is the mileage rate for using my own car?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 43.72,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.032
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0311
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0002",
+              "grade": 0,
+              "section": "2. SOFTWARE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.0303
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.0286
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h04",
+          "category": "exact_keyword",
+          "query": "How often must system owners review user access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 42.79,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 2,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 0,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0317
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0004",
+              "grade": 0,
+              "section": "4. Reviews",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0003",
+              "grade": 0,
+              "section": "3. ACCOUNTS",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0312
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0006"
+          ]
+        },
+        {
+          "id": "h05",
+          "category": "synonym",
+          "query": "Are USB drives allowed on company laptops?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 39.58,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 2,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0004",
+              "grade": 0,
+              "section": "4. Standard Equipment",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.0311
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0002",
+              "grade": 0,
+              "section": "2. SOFTWARE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.0302
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0003"
+          ]
+        },
+        {
+          "id": "h06",
+          "category": "exact_keyword",
+          "query": "When does the Change Advisory Board meet?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 47.99,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 2,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0323
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0323
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 0,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0318
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0002"
+          ]
+        },
+        {
+          "id": "h07",
+          "category": "numeric_limit",
+          "query": "How soon must the public status page be updated for a customer-facing outage?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 47.09,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0003",
+              "grade": 2,
+              "section": "3. Escalation Procedure",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 0.0328
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v1.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "1.0",
+              "score": 0.031
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v1.0::c0003",
+              "grade": 0,
+              "section": "3. Escalation",
+              "policy_id": "OPS-SOP-007",
+              "version": "1.0",
+              "score": 0.0279
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 0.0276
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-007_v2.0::c0003"
+          ]
+        },
+        {
+          "id": "h08",
+          "category": "historical",
+          "query": "What was the hotel cap for international travel before the current travel policy?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 46.22,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0003",
+              "grade": 2,
+              "section": "3. Accommodation",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.0323
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 0,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0312
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 0.0306
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v3.2::c0003"
+          ]
+        },
+        {
+          "id": "h09",
+          "category": "semantic",
+          "query": "How long is the probation period before I can work remotely?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 43.94,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 2,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0005",
+              "grade": 0,
+              "section": "5. Working from Another Country",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0325
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.032
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0317
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 0,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0308
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0002"
+          ]
+        },
+        {
+          "id": "h10",
+          "category": "semantic",
+          "query": "Can I print confidential documents at home?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 41.85,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 2,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0004",
+              "grade": 0,
+              "section": "4. Data Classification",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.0311
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0002",
+              "grade": 0,
+              "section": "2. Pre-joining Documents",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": 0.0296
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0006"
+          ]
+        },
+        {
+          "id": "h11",
+          "category": "table",
+          "query": "What is the limit for books and online learning?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 42.89,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 2,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 0.0331
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0004",
+              "grade": 0,
+              "section": "4. Air Travel",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0328
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": 0.031
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0278
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0164
+            }
+          ],
+          "relevant": [
+            "FIN-HBK-002_v1.1::c0003"
+          ]
+        },
+        {
+          "id": "h12",
+          "category": "procedural",
+          "query": "Who approves emergency changes?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 45.64,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 2,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 2,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0328
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.032
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 0,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.0303
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0001",
+            "OPS-SOP-012_v3.0::c0003"
+          ]
+        },
+        {
+          "id": "h15",
+          "category": "table",
+          "query": "What is the per diem in Tokyo?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 40.64,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 2,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 0.0325
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0318
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 0,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.0315
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0007",
+              "grade": 0,
+              "section": "6. Other Paid Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 0.0296
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0003"
+          ]
+        },
+        {
+          "id": "h16",
+          "category": "synonym",
+          "query": "Is there a stipend for setting up a home office?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 43.46,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 2,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0328
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0311
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 0,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.031
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 0.0294
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0004"
+          ]
+        },
+        {
+          "id": "h17",
+          "category": "numeric_limit",
+          "query": "What is the maximum duration of break-glass access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 43.18,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 2,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0333
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0328
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0003",
+              "grade": 0,
+              "section": "3. DURATION",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": 0.0313
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 0,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 0.0304
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0004",
+              "grade": 0,
+              "section": "4. Reviews",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 0.0291
+            }
+          ],
+          "relevant": [
+            "ITS-SOP-005_v2.2::c0003"
+          ]
+        }
+      ],
+      "by_category": {
+        "exact_keyword": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "historical": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "numeric_limit": {
+          "n": 4,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 0.9799
+        },
+        "procedural": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "semantic": {
+          "n": 3,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "synonym": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "table": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "failures": []
+    },
+    "D_hybrid_rerank": {
+      "mode": "hybrid_rerank",
+      "aggregate": {
+        "mrr": 1.0,
+        "hit@1": 1.0,
+        "recall@1": 0.9333,
+        "precision@1": 1.0,
+        "ndcg@1": 1.0,
+        "hit@3": 1.0,
+        "recall@3": 1.0,
+        "precision@3": 0.3778,
+        "ndcg@3": 1.0,
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "precision@5": 0.2267,
+        "ndcg@5": 1.0,
+        "hit@10": 1.0,
+        "recall@10": 1.0,
+        "precision@10": 0.1133,
+        "ndcg@10": 1.0,
+        "latency_ms_mean": 587.34,
+        "latency_ms_p50": 577.08,
+        "latency_ms_p95": 694.72,
+        "latency_ms_rerank_mean": 543.25,
+        "latency_ms_retrieval_mean": 44.1,
+        "n_questions": 15
+      },
+      "per_query": [
+        {
+          "id": "h01",
+          "category": "numeric_limit",
+          "query": "How many days of bereavement leave can I take?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 608.72,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0007",
+              "grade": 2,
+              "section": "6. Other Paid Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 5.6673
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0009",
+              "grade": 2,
+              "section": "8. Leave Summary",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": 3.0545
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0004",
+              "grade": 0,
+              "section": "4. REQUEST PROCESS",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": 0.2744
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0003",
+              "grade": 0,
+              "section": "3. DURATION",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": -0.0663
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0006",
+              "grade": 0,
+              "section": "5. Parental Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -0.4992
+            }
+          ],
+          "relevant": [
+            "HR-POL-001_v3.0::c0007",
+            "HR-POL-001_v3.0::c0009"
+          ]
+        },
+        {
+          "id": "h02",
+          "category": "semantic",
+          "query": "Do I need my manager's approval to rent a car on a business trip?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 578.37,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 1.7233
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": -2.5369
+            },
+            {
+              "chunk_id": "FIN-SOP-011_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Approval Matrix",
+              "policy_id": "FIN-SOP-011",
+              "version": "2.0",
+              "score": -7.6875
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": -8.522
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting and Approving Leave",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -8.6913
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h03",
+          "category": "numeric_limit",
+          "query": "What is the mileage rate for using my own car?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 621.14,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 2,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": -0.743
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": -11.1773
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -11.2011
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0004",
+              "grade": 0,
+              "section": "4. REQUEST PROCESS",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": -11.235
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": -11.303
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0005"
+          ]
+        },
+        {
+          "id": "h04",
+          "category": "exact_keyword",
+          "query": "How often must system owners review user access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 460.27,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0006",
+              "grade": 2,
+              "section": "6. Access Reviews",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 8.6258
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 0,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": -1.4096
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0004",
+              "grade": 0,
+              "section": "4. Reviews",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": -2.1675
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": -3.3303
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -4.2595
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0006"
+          ]
+        },
+        {
+          "id": "h05",
+          "category": "synonym",
+          "query": "Are USB drives allowed on company laptops?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 546.46,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0003",
+              "grade": 2,
+              "section": "3. Devices",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": 5.8958
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0001",
+              "grade": 0,
+              "section": "1. PERSONAL USE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": -4.3435
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -6.9796
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0002",
+              "grade": 0,
+              "section": "2. SOFTWARE",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": -8.8221
+            },
+            {
+              "chunk_id": "ITS-GDL-009_v1.0::c0004",
+              "grade": 0,
+              "section": "4. MONITORING",
+              "policy_id": "ITS-GDL-009",
+              "version": "1.0",
+              "score": -8.9024
+            }
+          ],
+          "relevant": [
+            "ITS-POL-001_v5.0::c0003"
+          ]
+        },
+        {
+          "id": "h06",
+          "category": "exact_keyword",
+          "query": "When does the Change Advisory Board meet?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 693.69,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 2,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 6.7682
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0000",
+              "grade": 0,
+              "section": "Document Header",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 0.9109
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -4.4578
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -5.7412
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 0,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -7.8273
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0002"
+          ]
+        },
+        {
+          "id": "h07",
+          "category": "numeric_limit",
+          "query": "How soon must the public status page be updated for a customer-facing outage?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 745.4,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0003",
+              "grade": 2,
+              "section": "3. Escalation Procedure",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": 1.3356
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": -0.7276
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v1.0::c0002",
+              "grade": 0,
+              "section": "2. Severity Levels",
+              "policy_id": "OPS-SOP-007",
+              "version": "1.0",
+              "score": -5.0876
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -5.9655
+            },
+            {
+              "chunk_id": "HR-POL-001_v1.0::c0004",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.3 Requesting Leave",
+              "policy_id": "HR-POL-001",
+              "version": "1.0",
+              "score": -7.3174
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-007_v2.0::c0003"
+          ]
+        },
+        {
+          "id": "h08",
+          "category": "historical",
+          "query": "What was the hotel cap for international travel before the current travel policy?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 546.57,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0003",
+              "grade": 2,
+              "section": "3. Accommodation",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": 1.2929
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 0,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 0.1448
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0002",
+              "grade": 0,
+              "section": "2. Travel Approval",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": -0.8258
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0005",
+              "grade": 0,
+              "section": "5. Claims",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": -5.4787
+            },
+            {
+              "chunk_id": "FIN-POL-003_v3.2::c0002",
+              "grade": 0,
+              "section": "2. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "3.2",
+              "score": -5.516
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v3.2::c0003"
+          ]
+        },
+        {
+          "id": "h09",
+          "category": "semantic",
+          "query": "How long is the probation period before I can work remotely?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 519.83,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 2,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 6.1592
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0005",
+              "grade": 0,
+              "section": "5. First 90 Days",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": -1.6796
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0005",
+              "grade": 0,
+              "section": "5. Working from Another Country",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -3.1518
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0006",
+              "grade": 0,
+              "section": "6. Onboarding Checklist",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": -3.476
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -3.6842
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0002"
+          ]
+        },
+        {
+          "id": "h10",
+          "category": "semantic",
+          "query": "Can I print confidential documents at home?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 492.38,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0006",
+              "grade": 2,
+              "section": "6. Security Requirements",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 4.1109
+            },
+            {
+              "chunk_id": "ITS-POL-001_v5.0::c0004",
+              "grade": 0,
+              "section": "4. Data Classification",
+              "policy_id": "ITS-POL-001",
+              "version": "5.0",
+              "score": -10.5489
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0002",
+              "grade": 0,
+              "section": "2. Pre-joining Documents",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": -10.7138
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -11.0799
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -11.2201
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0006"
+          ]
+        },
+        {
+          "id": "h11",
+          "category": "table",
+          "query": "What is the limit for books and online learning?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 569.34,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 2,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": 5.4191
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -10.7263
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 0,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -11.0689
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0002",
+              "grade": 0,
+              "section": "2. ELIGIBILITY",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": -11.1107
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -11.1161
+            }
+          ],
+          "relevant": [
+            "FIN-HBK-002_v1.1::c0003"
+          ]
+        },
+        {
+          "id": "h12",
+          "category": "procedural",
+          "query": "Who approves emergency changes?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 694.72,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0003",
+              "grade": 2,
+              "section": "3. Emergency Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 8.6176
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0001",
+              "grade": 2,
+              "section": "1. Change Types",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": 3.535
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": -0.9491
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0002",
+              "grade": 0,
+              "section": "2. Normal Changes",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -6.3549
+            },
+            {
+              "chunk_id": "OPS-SOP-012_v3.0::c0004",
+              "grade": 0,
+              "section": "4. Change Freeze",
+              "policy_id": "OPS-SOP-012",
+              "version": "3.0",
+              "score": -7.0244
+            }
+          ],
+          "relevant": [
+            "OPS-SOP-012_v3.0::c0001",
+            "OPS-SOP-012_v3.0::c0003"
+          ]
+        },
+        {
+          "id": "h15",
+          "category": "table",
+          "query": "What is the per diem in Tokyo?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 577.08,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0003",
+              "grade": 2,
+              "section": "3. Per Diem Allowances",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": 2.4606
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -11.221
+            },
+            {
+              "chunk_id": "FIN-POL-003_v4.0::c0005",
+              "grade": 0,
+              "section": "5. Ground Transport",
+              "policy_id": "FIN-POL-003",
+              "version": "4.0",
+              "score": -11.2578
+            },
+            {
+              "chunk_id": "FIN-HBK-002_v1.1::c0003",
+              "grade": 0,
+              "section": "3. Non-travel Allowances",
+              "policy_id": "FIN-HBK-002",
+              "version": "1.1",
+              "score": -11.2786
+            },
+            {
+              "chunk_id": "OPS-SOP-007_v2.0::c0005",
+              "grade": 0,
+              "section": "5. Postmortems",
+              "policy_id": "OPS-SOP-007",
+              "version": "2.0",
+              "score": -11.326
+            }
+          ],
+          "relevant": [
+            "FIN-POL-003_v4.0::c0003"
+          ]
+        },
+        {
+          "id": "h16",
+          "category": "synonym",
+          "query": "Is there a stipend for setting up a home office?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 594.8,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0004",
+              "grade": 2,
+              "section": "4. Home Office Support",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": 3.5536
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0002",
+              "grade": 0,
+              "section": "2. Eligibility",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -10.5741
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0003",
+              "grade": 0,
+              "section": "3. Hybrid Schedule",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -10.8797
+            },
+            {
+              "chunk_id": "HR-POL-004_v2.1::c0001",
+              "grade": 0,
+              "section": "1. Purpose",
+              "policy_id": "HR-POL-004",
+              "version": "2.1",
+              "score": -11.2322
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0003",
+              "grade": 0,
+              "section": "3. Annual Leave > 3.1 Entitlement",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -11.2399
+            }
+          ],
+          "relevant": [
+            "HR-POL-004_v2.1::c0004"
+          ]
+        },
+        {
+          "id": "h17",
+          "category": "numeric_limit",
+          "query": "What is the maximum duration of break-glass access?",
+          "metrics": {
+            "mrr": 1.0,
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0
+          },
+          "latency_ms": 561.38,
+          "first_relevant_rank": 1,
+          "top5": [
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0003",
+              "grade": 2,
+              "section": "3. Break-glass Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": 4.5305
+            },
+            {
+              "chunk_id": "ITS-SOP-005_v2.2::c0002",
+              "grade": 0,
+              "section": "2. Requesting Access",
+              "policy_id": "ITS-SOP-005",
+              "version": "2.2",
+              "score": -5.1926
+            },
+            {
+              "chunk_id": "HR-GDL-007_v1.2::c0003",
+              "grade": 0,
+              "section": "3. DURATION",
+              "policy_id": "HR-GDL-007",
+              "version": "1.2",
+              "score": -8.8891
+            },
+            {
+              "chunk_id": "HR-SOP-002_v1.4::c0005",
+              "grade": 0,
+              "section": "5. First 90 Days",
+              "policy_id": "HR-SOP-002",
+              "version": "1.4",
+              "score": -10.4093
+            },
+            {
+              "chunk_id": "HR-POL-001_v3.0::c0010",
+              "grade": 0,
+              "section": "9. Changes from Version 2.0",
+              "policy_id": "HR-POL-001",
+              "version": "3.0",
+              "score": -10.7612
+            }
+          ],
+          "relevant": [
+            "ITS-SOP-005_v2.2::c0003"
+          ]
+        }
+      ],
+      "by_category": {
+        "exact_keyword": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "historical": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "numeric_limit": {
+          "n": 4,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "procedural": {
+          "n": 1,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "semantic": {
+          "n": 3,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "synonym": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "table": {
+          "n": 2,
+          "mrr": 1.0,
+          "hit@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "failures": []
+    }
+  },
+  "improvements": [
+    {
+      "comparison": "C_hybrid_rrf vs A_vector_only",
+      "metric": "mrr",
+      "new": 1.0,
+      "base": 0.8889,
+      "abs_delta": 0.1111,
+      "rel_delta_pct": 12.5
+    },
+    {
+      "comparison": "C_hybrid_rrf vs A_vector_only",
+      "metric": "hit@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "C_hybrid_rrf vs A_vector_only",
+      "metric": "recall@5",
+      "new": 1.0,
+      "base": 0.9667,
+      "abs_delta": 0.0333,
+      "rel_delta_pct": 3.44
+    },
+    {
+      "comparison": "C_hybrid_rrf vs A_vector_only",
+      "metric": "ndcg@5",
+      "new": 0.9946,
+      "base": 0.8917,
+      "abs_delta": 0.1029,
+      "rel_delta_pct": 11.54
+    },
+    {
+      "comparison": "C_hybrid_rrf vs A_vector_only",
+      "metric": "precision@5",
+      "new": 0.2267,
+      "base": 0.2133,
+      "abs_delta": 0.0134,
+      "rel_delta_pct": 6.28
+    },
+    {
+      "comparison": "C_hybrid_rrf vs B_bm25_only",
+      "metric": "mrr",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "C_hybrid_rrf vs B_bm25_only",
+      "metric": "hit@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "C_hybrid_rrf vs B_bm25_only",
+      "metric": "recall@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "C_hybrid_rrf vs B_bm25_only",
+      "metric": "ndcg@5",
+      "new": 0.9946,
+      "base": 1.0,
+      "abs_delta": -0.0054,
+      "rel_delta_pct": -0.54
+    },
+    {
+      "comparison": "C_hybrid_rrf vs B_bm25_only",
+      "metric": "precision@5",
+      "new": 0.2267,
+      "base": 0.2267,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs C_hybrid_rrf",
+      "metric": "mrr",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs C_hybrid_rrf",
+      "metric": "hit@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs C_hybrid_rrf",
+      "metric": "recall@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs C_hybrid_rrf",
+      "metric": "ndcg@5",
+      "new": 1.0,
+      "base": 0.9946,
+      "abs_delta": 0.0054,
+      "rel_delta_pct": 0.54
+    },
+    {
+      "comparison": "D_hybrid_rerank vs C_hybrid_rrf",
+      "metric": "precision@5",
+      "new": 0.2267,
+      "base": 0.2267,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs A_vector_only",
+      "metric": "mrr",
+      "new": 1.0,
+      "base": 0.8889,
+      "abs_delta": 0.1111,
+      "rel_delta_pct": 12.5
+    },
+    {
+      "comparison": "D_hybrid_rerank vs A_vector_only",
+      "metric": "hit@5",
+      "new": 1.0,
+      "base": 1.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0
+    },
+    {
+      "comparison": "D_hybrid_rerank vs A_vector_only",
+      "metric": "recall@5",
+      "new": 1.0,
+      "base": 0.9667,
+      "abs_delta": 0.0333,
+      "rel_delta_pct": 3.44
+    },
+    {
+      "comparison": "D_hybrid_rerank vs A_vector_only",
+      "metric": "ndcg@5",
+      "new": 1.0,
+      "base": 0.8917,
+      "abs_delta": 0.1083,
+      "rel_delta_pct": 12.15
+    },
+    {
+      "comparison": "D_hybrid_rerank vs A_vector_only",
+      "metric": "precision@5",
+      "new": 0.2267,
+      "base": 0.2133,
+      "abs_delta": 0.0134,
+      "rel_delta_pct": 6.28
+    }
+  ],
+  "answers": {
+    "summary": {
+      "n_questions": 18,
+      "abstention_accuracy": 0.9444,
+      "answer_rate_on_answerable": 0.9333,
+      "correct_abstention_rate": 1.0,
+      "false_answer_rate": 0.0,
+      "unsupported_answer_rate": 0.0,
+      "citation_precision": 0.9643,
+      "citation_answer_hit_rate": 1.0,
+      "key_fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "verified_rate": 1.0,
+      "historical_version_accuracy": 1.0,
+      "citation_location_accuracy": null,
+      "conflict_detection_rate": null,
+      "forbidden_content_rate": 0.0,
+      "latency_ms_mean": 709.5,
+      "latency_ms_p50": 636.3,
+      "latency_ms_p95": 1037.8,
+      "false_answers": 0,
+      "false_abstentions": 1,
+      "unsupported_answers": 0,
+      "answered_missing_key_facts": 0,
+      "answers_with_forbidden_content": 0,
+      "answers_with_invalid_citations_removed": 0,
+      "generation_modes": {
+        "extractive": 14
+      },
+      "llm_answers_rejected_by_verification": 0,
+      "llm_call_errors": 0
+    },
+    "per_query": [
+      {
+        "id": "h01",
+        "category": "numeric_limit",
+        "query": "How many days of bereavement leave can I take?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 2,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1037.8,
+        "answer": "6.1 Bereavement leave: up to **5 days** on the death of an immediate family member. [1]\n\n- Bereavement leave \u2014 Entitlement: 5 days; Paid: Yes; Approver: Manager. [2]",
+        "cited": [
+          "HR-POL-001 v3.0 p2 6. Other Paid Leave",
+          "HR-POL-001 v3.0 p3 8. Leave Summary"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 5.667322158813477,
+        "generation_mode": "extractive",
+        "generation_ms": 162.3,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h02",
+        "category": "semantic",
+        "query": "Do I need my manager's approval to rent a car on a business trip?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 697.5,
+        "answer": "Car rental requires manager approval. [1]",
+        "cited": [
+          "FIN-POL-003 v4.0 p2 5. Ground Transport"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.376,
+        "top_rerank_score": 1.7233325242996216,
+        "generation_mode": "extractive",
+        "generation_ms": 84.1,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h03",
+        "category": "numeric_limit",
+        "query": "What is the mileage rate for using my own car?",
+        "expected": "answer",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage",
+        "abstention_correct": false,
+        "key_fact_recall": 0.0,
+        "missing_facts": [
+          "0.67"
+        ],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 567.0,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.552,
+        "top_rerank_score": -0.7430053353309631,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h04",
+        "category": "exact_keyword",
+        "query": "How often must system owners review user access?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 578.1,
+        "answer": "System owners must review user access to their systems quarterly and remove access that is no longer required. [1]",
+        "cited": [
+          "ITS-POL-001 v5.0 p2 6. Access Reviews"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 8.625812530517578,
+        "generation_mode": "extractive",
+        "generation_ms": 46.1,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h05",
+        "category": "synonym",
+        "query": "Are USB drives allowed on company laptops?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 605.7,
+        "answer": "3.3 USB mass-storage devices are blocked on company laptops. [1]",
+        "cited": [
+          "ITS-POL-001 v5.0 p1 3. Devices"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.894,
+        "top_rerank_score": 5.895831108093262,
+        "generation_mode": "extractive",
+        "generation_ms": 64.2,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h06",
+        "category": "exact_keyword",
+        "query": "When does the Change Advisory Board meet?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 830.6,
+        "answer": "- Normal changes must be submitted to the Change Advisory Board (CAB) at least 2 business days before implementation. [1]\n- The CAB meets every Tuesday and Thursday. [1]\n- Every change must include a tested rollback plan. [1]",
+        "cited": [
+          "OPS-SOP-012 v3.0 p1 2. Normal Changes"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 6.768163681030273,
+        "generation_mode": "extractive",
+        "generation_ms": 57.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h07",
+        "category": "numeric_limit",
+        "query": "How soon must the public status page be updated for a customer-facing outage?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 2,
+        "citation_precision": 0.5,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 892.3,
+        "answer": "3.6 For customer-facing incidents, the Customer Support lead is notified and the public status page is updated within **20 minutes** of declaration. [1]\n\n- SEV1 \u2014 Definition: Full outage, data loss or active security breach; Acknowledge within: 15 minutes; Status updates: Every 30 minutes. [2]",
+        "cited": [
+          "OPS-SOP-007 v2.0 p1 3. Escalation Procedure",
+          "OPS-SOP-007 v2.0 p1 2. Severity Levels"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 1.3356437683105469,
+        "generation_mode": "extractive",
+        "generation_ms": 142.9,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h08",
+        "category": "historical",
+        "query": "What was the hotel cap for international travel before the current travel policy?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": true,
+        "citation_location_correct": null,
+        "latency_ms": 623.1,
+        "answer": "Hotel costs are capped at **$150** per night for domestic travel and **$220** per night for international travel. [1]\n\n**Version note:** Answering from FIN-POL-003 v3.2 (effective 2023-01-01), a superseded version replaced by v4.0 on 2025-01-01. The current policy is v4.0. [1]",
+        "cited": [
+          "FIN-POL-003 v3.2 p1 3. Accommodation"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 1.2929269075393677,
+        "generation_mode": "extractive",
+        "generation_ms": 50.8,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h09",
+        "category": "semantic",
+        "query": "How long is the probation period before I can work remotely?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 630.4,
+        "answer": "2.1 Employees become eligible to work from home after successfully completing their 90-day probation period. [1]",
+        "cited": [
+          "HR-POL-004 v2.1 p1 2. Eligibility"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 6.159213066101074,
+        "generation_mode": "extractive",
+        "generation_ms": 56.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h10",
+        "category": "semantic",
+        "query": "Can I print confidential documents at home?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 570.9,
+        "answer": "6.3 Confidential documents must not be printed at home. [1]",
+        "cited": [
+          "HR-POL-004 v2.1 p2 6. Security Requirements"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 4.110922813415527,
+        "generation_mode": "extractive",
+        "generation_ms": 56.8,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h11",
+        "category": "table",
+        "query": "What is the limit for books and online learning?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 673.4,
+        "answer": "Books and online learning \u2014 Limit: **$300** per year; Approval: Manager. [1]",
+        "cited": [
+          "FIN-HBK-002 v1.1 p1 3. Non-travel Allowances"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 5.419145584106445,
+        "generation_mode": "extractive",
+        "generation_ms": 55.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h12",
+        "category": "procedural",
+        "query": "Who approves emergency changes?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 2,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 770.3,
+        "answer": "- Standard \u2014 Description: Pre-approved, low-risk, repeatable change; Approval: No CAB approval needed. [2]\n- Normal \u2014 Description: Planned change with moderate or high risk; Approval: CAB approval. [2]\n- Emergency \u2014 Description: Urgent change to restore service or fix a security issue; Approval: Incident Commander and service owner. [2]\n- Emergency changes may be approved by the on-call Incident Commander together with the service owner. [1]",
+        "cited": [
+          "OPS-SOP-012 v3.0 p1 3. Emergency Changes",
+          "OPS-SOP-012 v3.0 p1 1. Change Types"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 8.617596626281738,
+        "generation_mode": "extractive",
+        "generation_ms": 77.4,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h13",
+        "category": "insufficient_evidence",
+        "query": "What is the company's policy on bringing pets to the office?",
+        "expected": "abstain",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
+        "abstention_correct": true,
+        "key_fact_recall": null,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 568.5,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.0,
+        "top_rerank_score": -7.33811092376709,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h14",
+        "category": "insufficient_evidence",
+        "query": "How many days of jury duty leave are provided?",
+        "expected": "abstain",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: jury, duty",
+        "abstention_correct": true,
+        "key_fact_recall": null,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 572.7,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.116,
+        "top_rerank_score": -1.5352180004119873,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h15",
+        "category": "table",
+        "query": "What is the per diem in Tokyo?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 731.1,
+        "answer": "High-cost cities are London, New York, Tokyo, Singapore and Zurich. [1]\n\n- International - standard \u2014 Per diem (USD per day): 95; Hotel cap (USD per night): 250. [1]\n- Domestic \u2014 Per diem (USD per day): 60; Hotel cap (USD per night): 175. [1]\n- International - high-cost city \u2014 Per diem (USD per day): 120; Hotel cap (USD per night): 320. [1]",
+        "cited": [
+          "FIN-POL-003 v4.0 p1 3. Per Diem Allowances"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 1.0,
+        "top_rerank_score": 2.4606165885925293,
+        "generation_mode": "extractive",
+        "generation_ms": 79.4,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h16",
+        "category": "synonym",
+        "query": "Is there a stipend for setting up a home office?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 636.3,
+        "answer": "4.1 Eligible employees receive a one-time home office stipend of **$500** for ergonomic equipment. [1]",
+        "cited": [
+          "HR-POL-004 v2.1 p2 4. Home Office Support"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.731,
+        "top_rerank_score": 3.5536317825317383,
+        "generation_mode": "extractive",
+        "generation_ms": 55.2,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h17",
+        "category": "numeric_limit",
+        "query": "What is the maximum duration of break-glass access?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 655.0,
+        "answer": "During a SEV1 incident, the Incident Commander may authorise break-glass access. [1]\n\n- The break-glass account must be used for no more than 4 hours and every use is reviewed by IT Security within 1 business day. [1]",
+        "cited": [
+          "ITS-SOP-005 v2.2 p1 3. Break-glass Access"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.607,
+        "top_rerank_score": 4.530453681945801,
+        "generation_mode": "extractive",
+        "generation_ms": 53.2,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "h18",
+        "category": "insufficient_evidence",
+        "query": "What is the travel insurance coverage limit?",
+        "expected": "abstain",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: travel, insurance, coverage",
+        "abstention_correct": true,
+        "key_fact_recall": null,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1130.6,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.0,
+        "top_rerank_score": -3.71079683303833,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      }
+    ],
+    "failures": [
+      {
+        "id": "h03",
+        "category": "numeric_limit",
+        "query": "What is the mileage rate for using my own car?",
+        "expected": "answer",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage",
+        "abstention_correct": false,
+        "key_fact_recall": 0.0,
+        "missing_facts": [
+          "0.67"
+        ],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 567.0,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.552,
+        "top_rerank_score": -0.7430053353309631,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      }
+    ]
+  },
+  "duration_s": 25.3,
+  "resolved_labels": {
+    "h01": {
+      "HR-POL-001_v3.0::c0007": 2,
+      "HR-POL-001_v3.0::c0009": 2
+    },
+    "h02": {
+      "FIN-POL-003_v4.0::c0005": 2
+    },
+    "h03": {
+      "FIN-POL-003_v4.0::c0005": 2
+    },
+    "h04": {
+      "ITS-POL-001_v5.0::c0006": 2
+    },
+    "h05": {
+      "ITS-POL-001_v5.0::c0003": 2
+    },
+    "h06": {
+      "OPS-SOP-012_v3.0::c0002": 2
+    },
+    "h07": {
+      "OPS-SOP-007_v2.0::c0003": 2
+    },
+    "h08": {
+      "FIN-POL-003_v3.2::c0003": 2
+    },
+    "h09": {
+      "HR-POL-004_v2.1::c0002": 2
+    },
+    "h10": {
+      "HR-POL-004_v2.1::c0006": 2
+    },
+    "h11": {
+      "FIN-HBK-002_v1.1::c0003": 2
+    },
+    "h12": {
+      "OPS-SOP-012_v3.0::c0003": 2,
+      "OPS-SOP-012_v3.0::c0001": 2
+    },
+    "h13": {},
+    "h14": {},
+    "h15": {
+      "FIN-POL-003_v4.0::c0003": 2
+    },
+    "h16": {
+      "HR-POL-004_v2.1::c0004": 2
+    },
+    "h17": {
+      "ITS-SOP-005_v2.2::c0003": 2
+    },
+    "h18": {}
+  },
+  "split": "holdout"
+}
