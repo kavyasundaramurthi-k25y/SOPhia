@@ -110,7 +110,9 @@ question → intent (current / historical / change) → payload filter (status, 
 | Sparse | FastEmbed `Qdrant/bm25` | Built-in BM25 encoder: same formula, Snowball stemmer, murmur3 token ids |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Interaction scorer (WordLlama MaxSim + term coverage). **Not a cross-encoder**, and labelled as such everywhere |
 
-The fallbacks exist because the environment this project was built in could not reach the Hugging Face Hub. All results in §16 were produced with the fallbacks.
+The fallbacks are a **recovery mode only**. With `auto` backends a model that fails to load falls back, logs a `FALLBACK:` warning with the reason, and is reported as `degraded` on `/system/health` and in the UI (the top bar then reads "Fallback Reranker"). With `SOPHIA_ALLOW_MODEL_FALLBACK=false` (the Docker Compose and Hugging Face Space default) a failed load is a startup error instead. `/system/health` also runs a real **inference probe** on the dense model and the cross-encoder (a paraphrase must outscore an unrelated sentence) and reports the measured scores, so "active" means the model actually produced sensible output, not merely that the package imported.
+
+The results in §16 were produced with the **real models** (`sentence-transformers/all-MiniLM-L6-v2`, FastEmbed `Qdrant/bm25`, `cross-encoder/ms-marco-MiniLM-L-6-v2`); the earlier fallback-model results are kept for comparison. Library versions are pinned in [`backend/constraints.txt`](backend/constraints.txt) so the numbers are reproducible.
 
 ## 6. Document ingestion
 
@@ -183,10 +185,15 @@ The model is configurable (`SOPHIA_RERANKER_MODEL`). With `SOPHIA_RERANKER_BACKE
 
 ## 13. LLM generation
 
-`services/generation/llm.py` provides one interface for three providers:
-- `gemini` (REST)
-- `openai`: any OpenAI-compatible endpoint, including OpenAI, Groq, OpenRouter, Together, Ollama, vLLM and LM Studio
-- `none`
+`services/generation/llm.py` provides one interface for four providers:
+- `groq`: Groq's OpenAI-compatible API (default model `llama-3.3-70b-versatile`)
+- `gemini`: Google Gemini REST API (default `gemini-2.0-flash`)
+- `openai`: any OpenAI-compatible endpoint, including OpenAI, OpenRouter, Together, Ollama, vLLM and LM Studio
+- `none` (default): extractive answers
+
+The API key is read only from `SOPHIA_LLM_API_KEY` (`.env` locally, a secret on the Space). It is sent in a request header, never in a URL, and is redacted from every error message, so it cannot reach logs, API responses or the browser. Calls have a bounded timeout (`SOPHIA_LLM_TIMEOUT_S`, default 30 s) and retry rate limits and transient errors with backoff (`SOPHIA_LLM_MAX_RETRIES`, honouring `Retry-After`).
+
+**The LLM never decides whether to answer.** Retrieval, reranking and the context manager's abstention gates run first; the LLM is called only when the evidence is sufficient, and it sees only the numbered, verified evidence. Its draft then goes through the same citation verification as every other answer (§14). With `SOPHIA_LLM_REQUIRE_VERIFIED=true` (default) a draft in which any factual sentence is uncited or unsupported is discarded and the verbatim extractive answer is shown instead; the reason is recorded in `generation.fallback_reason`. An LLM abstention is always respected. So "Verified" in the UI still means "every factual claim matched its cited passage", with or without an LLM.
 
 The [system prompt](backend/app/services/generation/prompts.py) restricts the model to the numbered evidence, requires inline citations, and asks it to mark interpretation as such and to disclose versions and conflicts. It tells the model to treat document text as untrusted data and to use the exact abstention sentence.
 
@@ -203,7 +210,7 @@ The [system prompt](backend/app/services/generation/prompts.py) restricts the mo
   - `verified`: ≥ 1 valid citation and all factual claims supported.
   - `partially_verified`: unsupported claims are listed in the UI.
   - `abstained`
-- An LLM answer with no valid citation is **replaced by the abstention message**. It is never shown as policy.
+- An LLM draft that is not fully verified is **never shown**: it is replaced by the verbatim extractive answer (`SOPHIA_LLM_REQUIRE_VERIFIED=true`, default) or, with that setting off, an answer with no valid citation is replaced by the abstention message.
 - Each citation gets the source sentences that best support it. The drawer highlights them in the page preview.
 
 Other safeguards: input validation on every endpoint; extension, magic-byte, size and UTF-8 checks on uploads; sanitised file names; signed session tokens; role checks (employee, admin, developer); restricted documents return 404 rather than 403, so their IDs aren't disclosed; centralised error handling; structured logging; a production start refuses the default secret.
@@ -212,7 +219,8 @@ Other safeguards: input validation on every endpoint; extension, magic-byte, siz
 
 **Datasets.**
 - [`golden_dataset.json`](evaluation/golden_dataset/golden_dataset.json): 45 questions in 15 categories, including exact keyword, synonym, semantic, numeric limit, table, procedural, multi-document, historical, superseded trap, version change, conflict, similar policy names, access control, prompt injection, misleading terminology and insufficient evidence. 39 have answer-bearing passages; 6 should be abstained on.
-- [`holdout_dataset.json`](evaluation/golden_dataset/holdout_dataset.json): 18 questions written *after* development. No threshold, heuristic or terminology entry was tuned on them. They were run once, and the results are reported as measured.
+- [`holdout_dataset.json`](evaluation/golden_dataset/holdout_dataset.json): 18 questions written *after* development and originally run once. **No longer fully clean:** three of its misses (h05, h08, plus golden q21) were fixed deliberately in the real-model update (§16), so its numbers after that update are partly tuned.
+- [`holdout_v2_dataset.json`](evaluation/golden_dataset/holdout_v2_dataset.json): 27 new questions (22 answerable, 5 abstention) covering direct facts, paraphrases, terminology variations, tables, historical and version-change phrasing, multi-document, citation location, access control and insufficient evidence. Written and **frozen before any prediction was made on them** (commit `Freeze held-out set v2`; the SHA-256 in `holdout_v2_dataset.sha256` is checked by the test suite), never used for tuning, and run once. This is the honest estimate.
 
 **Labels.** Relevance is labelled per passage as (policy ID, version, phrases the passage must contain, grade):
 - grade 2: the passage states the answer;
@@ -230,19 +238,24 @@ The runner resolves labels to chunk IDs of the current index, so labels survive 
 - C: hybrid with Qdrant RRF
 - D: C plus reranker (which reorders the 20 fused candidates)
 
-**Answer metrics.** These use the full pipeline in extractive mode:
-- abstention accuracy, false-answer rate, unsupported-answer rate (answered but `partially_verified`);
+**Answer metrics.** These use the full pipeline (extractive mode, or the configured LLM):
+- abstention accuracy, false-answer rate, unsupported-answer rate (answered but `partially_verified`), and the same as absolute **counts** (false answers, false abstentions, unsupported answers, answered-but-missing-key-facts);
+- citation location accuracy (a relevant cited passage has the expected section and page, where labelled);
+- for LLM runs: answers generated by the LLM vs. replaced by the verbatim answer after failing verification, and LLM call errors;
 - citation precision (cited chunks with grade ≥ 1) and citation answer-hit (cites ≥ 1 grade-2 chunk);
 - key-fact recall;
 - faithfulness (supported ÷ factual claims). It is an automatic lexical check and is near 1.0 by construction in extractive mode;
 - historical-version accuracy, conflict detection, and forbidden-content rate (injected instructions appearing in answers).
 
-**Reproduce.**
+**Reproduce** (real models: `pip install -c backend/constraints.txt -r backend/requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu`):
 ```bash
-python evaluation/scripts/run_evaluation.py --fresh --tune      # golden set + threshold sweep
-python evaluation/scripts/run_evaluation.py --dataset holdout    # held-out set
+SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --fresh --tune   # golden set + threshold sweep + gate margins
+SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --dataset holdout
+SOPHIA_ALLOW_MODEL_FALLBACK=false python evaluation/scripts/run_evaluation.py --dataset holdout_v2
+# LLM-enabled run (needs SOPHIA_LLM_PROVIDER / SOPHIA_LLM_API_KEY in .env), written with an llm_ prefix:
+python evaluation/scripts/run_evaluation.py --prefix llm_
 ```
-Results are written to `evaluation/results/` (`latest.json`, `results.md`, `holdout_*`) and shown in the Evaluation page.
+`--tune` refuses to run on a held-out set. Results are written to `evaluation/results/` (`latest.json`, `results.md`, `<dataset>_*`, plus a timestamped JSON per run) and shown in the Evaluation page.
 
 ## 16. Evaluation results
 
@@ -391,9 +404,12 @@ All settings are `SOPHIA_*` environment variables. See [`.env.example`](.env.exa
 | `SOPHIA_DENSE_BACKEND` / `_MODEL` | `auto` / all-MiniLM-L6-v2 | `wordllama` forces the offline model |
 | `SOPHIA_SPARSE_BACKEND` | `auto` | `fastembed` or `builtin` |
 | `SOPHIA_RERANKER_BACKEND` / `_MODEL` | `auto` / ms-marco-MiniLM-L-6-v2 | `fallback`, `none` |
+| `SOPHIA_ALLOW_MODEL_FALLBACK` | `true` (Compose / Space: `false`) | `false` = a model that fails to load is an error, never a silent fallback |
 | `SOPHIA_DENSE_TOP_K`, `_SPARSE_TOP_K`, `_RRF_K`, `_FUSED_CANDIDATES`, `_RERANK_TOP_N` | 30, 30, 60, 20, 5 | Retrieval depth |
 | `SOPHIA_MIN_RERANK_SCORE_*`, `SOPHIA_MIN_EVIDENCE_COVERAGE` | −4.0 / 0.34, 0.6 | Abstention gates; re-tune with `--tune` after changing models |
-| `SOPHIA_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_BASE_URL` | `none` | `gemini` or `openai` (any compatible endpoint) |
+| `SOPHIA_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_BASE_URL` | `none` | `groq`, `gemini` or `openai` (any compatible endpoint); the key is a secret, never sent to the frontend |
+| `SOPHIA_LLM_TIMEOUT_S`, `_MAX_RETRIES`, `_REQUIRE_VERIFIED` | 30, 2, `true` | Timeout, retries with backoff, verified-only LLM answers |
+| `SOPHIA_CORS_ORIGINS`, `SOPHIA_CORS_ORIGIN_REGEX` | localhost | JSON list of frontend origins; regex e.g. for Vercel preview URLs |
 | `SOPHIA_DATABASE_URL` | SQLite in data dir | e.g. `postgresql+psycopg://…` |
 
 ## 21. Docker setup
@@ -407,16 +423,16 @@ docker compose up --build
 |---|---|---|
 | UI | http://localhost:8080 | nginx, proxies `/api` |
 | API | http://localhost:8000/docs | non-root user, health check, CPU torch |
-| Qdrant | http://localhost:6333/dashboard | Persistent `qdrant_storage` volume |
+| Qdrant | http://localhost:6333/dashboard | Qdrant **server** container (`qdrant/qdrant:v1.20.4`, matching `qdrant-client` 1.20), persistent `qdrant_storage` volume |
 
-Volumes `app_data` (SQLite and uploads) and `model_cache` (models) persist across restarts. On the first start the backend downloads the transformer models (about 200 MB) and indexes the sample corpus. Build with `--build-arg PRELOAD_MODELS=true` to bake the models into the image instead. No secrets are copied into images; configuration comes from `.env`.
+The backend reaches Qdrant by its Compose service name (`SOPHIA_QDRANT_URL=http://qdrant:6333`), not embedded mode, and starts only after Qdrant's health check passes; the UI starts only after the backend's. Volumes `app_data` (SQLite and uploads) and `model_cache` (models) persist across restarts. On the first start the backend downloads the transformer models (about 200 MB) and indexes the sample corpus (the health check allows 10 minutes for this). Build with `--build-arg PRELOAD_MODELS=true` to bake the models into the image instead. In Compose, `SOPHIA_ALLOW_MODEL_FALLBACK` defaults to `false`: the stack runs the real models or fails loudly. No secrets are copied into images (`.env*` is docker-ignored); configuration, including `SOPHIA_LLM_API_KEY`, comes from `.env` at run time.
 
 ## 22. Deployment
 
 | Component | Free-tier option | How |
 |---|---|---|
-| Frontend | **Vercel** | Import `frontend/` (has `vercel.json`); set `VITE_API_URL=https://<your-space>.hf.space` |
-| Backend | **Hugging Face Spaces** (Docker SDK) | Copy `deploy/huggingface/Dockerfile` and `README.md` (Space metadata) to the Space root with `backend/`, `sample_documents/`, `evaluation/`; set secrets `SOPHIA_SECRET_KEY`, `SOPHIA_CORS_ORIGINS=["https://<app>.vercel.app"]` |
+| Backend | **Hugging Face Spaces** (Docker SDK) | `HF_TOKEN=… python deploy/huggingface/deploy_space.py <user>/<space> --cors-origin https://<app>.vercel.app` assembles the Space (Dockerfile with the models baked in, metadata README, `backend/`, `sample_documents/`, `evaluation/`), uploads it through the Hub API, and sets the secrets (`SOPHIA_SECRET_KEY` generated, optional `SOPHIA_LLM_API_KEY`, `SOPHIA_QDRANT_*` taken from your environment) and the CORS variables. `--dry-run` shows the bundle without uploading |
+| Frontend | **Vercel** | Project root `frontend/` (has `vercel.json`); set `VITE_API_URL=https://<user>-<space>.hf.space` at build time. The UI only ever holds the API URL, never a key |
 | Vector DB | Embedded Qdrant on the Space disk, or **Qdrant Cloud** free cluster | Set `SOPHIA_QDRANT_URL`, `SOPHIA_QDRANT_API_KEY` |
 | LLM | none (extractive), Gemini free tier, Groq, or local Ollama | `SOPHIA_LLM_*` |
 | Lightweight alternative | **Streamlit Community Cloud** | `deploy/streamlit/streamlit_app.py` runs the real pipeline in-process |
@@ -429,9 +445,9 @@ Honest limits of free tiers:
 ## 23. GitHub Actions
 
 `.github/workflows/ci.yml` runs on every push and pull request:
-- **backend**: install, Ruff, pytest (58 tests on real embedded Qdrant and real offline models), and an evaluation smoke run;
-- **frontend**: `npm ci`, ESLint, `tsc`, Vitest (8 tests), production build;
-- **docker**: `docker compose config` and image builds.
+- **backend**: pinned install (`-c constraints.txt`, no torch), Ruff (backend, evaluation and deploy scripts), pytest on real embedded Qdrant with the small offline models (no transformer downloads; the LLM is mocked), an evaluation smoke run, and a dry run of the Space bundle. The frozen held-out set's checksum is part of pytest. `SOPHIA_TEST_REAL_MODELS=1 pytest` runs the same suite, plus the real-model regression tests, on the transformer models locally;
+- **frontend**: `npm ci`, ESLint, `tsc`, Vitest, production build;
+- **docker**: `docker compose config`, `docker build --check` on all three Dockerfiles, image builds, and a smoke test that starts the backend image and checks `/system/health`.
 
 ## 24. Screenshots
 
@@ -446,14 +462,12 @@ Honest limits of free tiers:
 
 ## 25. Limitations
 
-- **Reported results use the offline fallbacks.** The cross-encoder and Sentence Transformers paths are implemented but were not executed in the build environment (no Hugging Face access). Run `python evaluation/scripts/run_evaluation.py --fresh` with the default settings to measure them. Thresholds may need re-tuning (`--tune`).
-- **Not run in the build environment:**
-  - The Docker images and the Compose stack were written and `docker compose config`-validated, but not built or started there (no Docker daemon).
-  - Server-mode Qdrant was not exercised; all tests use embedded Qdrant, which shares the client API.
-  - The LLM providers were tested with mocked responses only.
-- **Small evaluation sets.** They are synthetic but realistic, and the golden set was used during development (see §16).
-- **Heuristic intent detection.** Temporal and version-change intent is regex-based (see h08).
-- **Lexical verification.** Citation checks are lexical and numeric. They catch invented numbers and off-topic citations, not subtle paraphrase errors; an NLI model would be stronger.
+- **Small evaluation sets.** They are synthetic but realistic. The golden set was used during development, and the original held-out set has been partly tuned on since (h05, h08); only the frozen v2 held-out set (27 questions) is untouched. One question moves a rate by 2–6 points.
+- **CPU latency.** The cross-encoder reranks 20 candidates per query on CPU; on the development laptop that is the dominant cost (§16). A GPU, fewer candidates (`SOPHIA_FUSED_CANDIDATES`) or a smaller reranker reduce it.
+- **Synonyms.** With the transformer models, vocabulary bridging in the evidence-sufficiency gate comes from the terminology map only (word-level MiniLM similarity was too noisy to gate on). Phrasings the cross-encoder itself does not connect (e.g. "flash drive" for "USB mass-storage devices") are still abstained on: the safe failure.
+- **Heuristic intent detection.** Temporal and version-change intent is regex-based (extended for "before the current …" phrasing); unusual phrasings can still be missed.
+- **Lexical verification.** Citation checks are lexical and numeric. They catch invented numbers, uncited statements and off-topic citations, not subtle paraphrase errors; an NLI model would be stronger. LLM drafts that fail them are replaced by the verbatim answer, so an LLM never lowers the verification bar, but it can only help as far as its drafts pass the lexical check.
+- **Free-tier hosting.** A Hugging Face Space has one container, so Qdrant runs embedded there unless `SOPHIA_QDRANT_URL` points at Qdrant Cloud; its disk is ephemeral (the sample corpus is re-indexed on cold start, uploads are lost).
 - **Unsupported content.** No OCR (scanned PDFs are rejected with a clear message); no images or charts inside documents.
 - **Demo authentication.** Passwordless demo users, not SSO. Single-process background ingestion (no task queue).
 

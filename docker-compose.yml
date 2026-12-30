@@ -1,15 +1,20 @@
 # Full SOPhia stack:  docker compose up --build
-#   UI       http://localhost:8080
+#   UI       http://localhost:8080   (nginx; proxies /api to the backend service)
 #   API      http://localhost:8000/docs
-#   Qdrant   http://localhost:6333/dashboard
+#   Qdrant   http://localhost:6333/dashboard   (separate server container, persistent volume)
+#
+# Configuration comes from .env (copy .env.example). Secrets such as
+# SOPHIA_LLM_API_KEY stay in .env, which is git- and docker-ignored.
 name: sophia
 
 services:
   qdrant:
-    image: qdrant/qdrant:v1.15.4
+    image: qdrant/qdrant:v1.20.4   # matches qdrant-client 1.20 (backend/constraints.txt)
     restart: unless-stopped
     ports: ["6333:6333"]
     volumes: ["qdrant_storage:/qdrant/storage"]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
     healthcheck:
       test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
       interval: 10s
@@ -28,9 +33,13 @@ services:
       - path: .env
         required: false
     environment:
+      # Qdrant server, addressed by its compose service name (not embedded mode)
       SOPHIA_QDRANT_URL: http://qdrant:6333
       SOPHIA_DATA_DIR: /data
       SOPHIA_CORS_ORIGINS: '["http://localhost:8080","http://localhost:5173"]'
+      # The image ships the real models: a failed model load is an error, not a
+      # silent fallback. Set to true in .env only as an explicit recovery mode.
+      SOPHIA_ALLOW_MODEL_FALLBACK: ${SOPHIA_ALLOW_MODEL_FALLBACK:-false}
     ports: ["8000:8000"]
     volumes:
       - app_data:/data          # SQLite metadata + uploaded documents
@@ -38,6 +47,13 @@ services:
     depends_on:
       qdrant:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/system/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      # first start downloads the models (~200 MB) and indexes the sample corpus
+      start_period: 600s
 
   frontend:
     build:

@@ -15,3 +15,11 @@ coverage/
 .model_cache/
 *.log
 .DS_Store
+
+# evaluation scratch output (CI smoke runs)
+evaluation/results/ci_smoke_*
+# deployment / secrets
+.env.*
+!.env.example
+.vercel/
+*.pem

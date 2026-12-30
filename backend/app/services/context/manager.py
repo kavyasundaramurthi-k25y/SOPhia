@@ -220,7 +220,11 @@ def detect_conflicts(evidence: list[Evidence], query_terms: set[str]) -> tuple[l
 
 
 def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_tokens: int | None = None,
-                  extra_notes: list[str] | None = None) -> ContextResult:
+                  extra_notes: list[str] | None = None, resolved_terms: set[str] | None = None) -> ContextResult:
+    """``resolved_terms``: query terms (e.g. the year in "in the 2023 travel
+    policy") that version resolution already satisfied by selecting the version
+    in effect at that time. They qualify *which* document, not *what* it must
+    say, so the sufficiency check does not require them in the passage text."""
     s = get_settings()
     max_tokens = max_tokens or s.context_max_tokens
     reranker = get_reranker()
@@ -234,7 +238,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     for h in hits:
         sc = h.rerank_score if h.rerank_score is not None else h.score
         if reranker.is_cross_encoder:
-            ok = sc >= reranker.min_score and sc >= top - 6.0
+            ok = sc >= reranker.min_score and sc >= top - s.max_rerank_margin_cross_encoder
         else:
             ok = sc >= reranker.min_score and sc >= s.min_relative_rerank_score * top
         trace.append({"step": "threshold", "chunk_id": h.chunk_id, "score": round(sc, 4), "kept": ok})
@@ -327,7 +331,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     # 7. sufficiency: specific query terms must appear in the evidence. Terms
     # are weighted by corpus IDF so rare, decisive words ("gym", "sabbatical")
     # count more than ubiquitous ones ("leave", "reimbursement").
-    kt = key_terms(query)
+    kt = [t for t in key_terms(query) if t not in (resolved_terms or set())]
     ev_text = " ".join(f"{e.text} {e.payload.get('title')} {e.payload.get('section')} {e.payload.get('policy_id')}"
                        for e in evidence)
     ev_stems = {_stem(t) for t in content_terms(ev_text)}
@@ -366,7 +370,13 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
 
 def _soft_matches(missing: list[str], ev_terms: set[str]) -> list[str]:
     """Synonym tolerance using pretrained word vectors when WordLlama is
-    available (e.g. "vacation" ~ "leave", "abroad" ~ "international")."""
+    available (e.g. "abroad" ~ "international"). Only used with the offline
+    WordLlama models; with the transformer models synonym coverage comes from
+    the terminology map (word-level MiniLM similarity was measured to be too
+    noisy to gate on). Terms containing digits (years, amounts, versions) are
+    never soft-matched: "2019" must not be satisfied by "2023"."""
+    missing = [t for t in missing if not re.search(r"\d", t)]
+    ev_terms = {t for t in ev_terms if not re.search(r"\d", t)}
     if not missing or not ev_terms:
         return []
     try:

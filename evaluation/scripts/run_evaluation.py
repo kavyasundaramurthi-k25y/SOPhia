@@ -28,9 +28,19 @@ def main() -> None:
     ap.add_argument("--tune", action="store_true", help="sweep abstention thresholds (reported, not auto-applied)")
     ap.add_argument("--no-answers", action="store_true", help="retrieval metrics only")
     ap.add_argument("--data-dir", default=str(REPO / "evaluation" / ".eval_data"))
-    ap.add_argument("--dataset", choices=["golden", "holdout"], default="golden",
-                    help="golden = development set (45 q), holdout = 18 untuned questions")
+    ap.add_argument("--dataset", default="golden",
+                    help="golden = development set (45 q), holdout = 18 untuned questions, or NAME for "
+                         "evaluation/golden_dataset/NAME_dataset.json (e.g. holdout_v2)")
+    ap.add_argument("--prefix", default=None,
+                    help="results file prefix (default: '' for golden, '<dataset>_' otherwise), e.g. llm_ for an LLM run")
+    ap.add_argument("--render", metavar="RUN_JSON", help="re-render the Markdown report of a saved run JSON and exit")
     args = ap.parse_args()
+    if args.render:
+        res = json.loads(Path(args.render).read_text(encoding="utf-8"))
+        md = Path(args.render).with_suffix(".md")
+        md.write_text(to_markdown(res), encoding="utf-8")
+        print(f"wrote {md}")
+        return
 
     os.environ.setdefault("SOPHIA_DATA_DIR", args.data_dir)
     os.environ.setdefault("SOPHIA_QDRANT_URL", "")
@@ -52,23 +62,29 @@ def main() -> None:
         reindex_all()
     seed_sample_documents(REPO / "sample_documents")
 
-    ds_path = runner.DATASET_PATH if args.dataset == "golden" else runner.HOLDOUT_PATH
+    ds_path = {"golden": runner.DATASET_PATH, "holdout": runner.HOLDOUT_PATH}.get(
+        args.dataset, runner.DATASET_PATH.parent / f"{args.dataset}_dataset.json")
+    if not ds_path.exists():
+        sys.exit(f"dataset not found: {ds_path}")
     res = runner.run_full(ds_path, with_answers=not args.no_answers)
     res["split"] = args.dataset
     if args.tune:
+        if args.dataset != "golden":
+            sys.exit("--tune is only allowed on the golden (development) set; held-out sets are never tuned on")
         res["threshold_sweep"] = sweep()
+        res["threshold_margins"] = margins(res["answers"]["per_query"]) if res.get("answers") else None
 
     out = runner.RESULTS_DIR
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    prefix = "" if args.dataset == "golden" else "holdout_"
-    (out / f"{prefix}latest.json").write_text(json.dumps(res, indent=2))
-    (out / f"{prefix}run-{stamp}.json").write_text(json.dumps(res, indent=2))
-    (out / f"{prefix}results.md").write_text(to_markdown(res))
+    prefix = args.prefix if args.prefix is not None else ("" if args.dataset == "golden" else f"{args.dataset}_")
+    (out / f"{prefix}latest.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (out / f"{prefix}run-{stamp}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (out / f"{prefix}results.md").write_text(to_markdown(res), encoding="utf-8")
     ds = runner.load_dataset(ds_path)
     for q in ds["questions"]:
         q["relevant_chunk_ids"] = {c: g for c, g in sorted(res["resolved_labels"][q["id"]].items())}
-    (ds_path.parent / f"{ds_path.stem}.resolved.json").write_text(json.dumps(ds, indent=2))
+    (ds_path.parent / f"{ds_path.stem}.resolved.json").write_text(json.dumps(ds, indent=2), encoding="utf-8")
     print(to_markdown(res))
     if res["label_problems"]:
         print("LABEL PROBLEMS:", *res["label_problems"], sep="\n  ")
@@ -83,24 +99,61 @@ def sweep() -> list[dict]:
     from app.services.reranking.reranker import get_reranker
 
     s = get_settings()
-    ds = runner.load_dataset()
+    ds = runner.load_dataset()  # always the golden (development) set: never tune on a held-out set
     labels, _ = runner.resolve_labels(ds)
     rows = []
     is_ce = get_reranker().is_cross_encoder
-    grid_abs = [-8.0, -6.0, -4.0, -2.0, 0.0] if is_ce else [0.25, 0.30, 0.34, 0.38, 0.42]
-    orig = (s.min_rerank_score_cross_encoder, s.min_rerank_score_fallback, s.min_relative_rerank_score)
-    for a in grid_abs:
-        for rel in (0.45, 0.55, 0.65):
-            if is_ce:
-                s.min_rerank_score_cross_encoder = a
-            else:
-                s.min_rerank_score_fallback = a
-            s.min_relative_rerank_score = rel
-            r = runner.run_answers(ds, labels)["summary"]
-            rows.append({"min_abs": a, "min_rel": rel, **{k: r[k] for k in (
-                "abstention_accuracy", "false_answer_rate", "answer_rate_on_answerable", "key_fact_recall")}})
-    s.min_rerank_score_cross_encoder, s.min_rerank_score_fallback, s.min_relative_rerank_score = orig
+    # absolute score gate, relative gate (margin below the best logit for the
+    # cross-encoder, fraction of the best score for the fallback) and the
+    # evidence-coverage gate
+    grid_abs = [-10.0, -8.0, -6.0, -4.0, -2.0, 0.0] if is_ce else [0.25, 0.30, 0.34, 0.38, 0.42]
+    grid_rel = [4.0, 6.0, 8.0] if is_ce else [0.45, 0.55, 0.65]
+    grid_cov = [0.5, 0.6, 0.7]
+    orig = (s.min_rerank_score_cross_encoder, s.min_rerank_score_fallback, s.min_relative_rerank_score,
+            s.max_rerank_margin_cross_encoder, s.min_evidence_coverage)
+    try:
+        for a in grid_abs:
+            for rel in grid_rel:
+                for cov in grid_cov:
+                    if is_ce:
+                        s.min_rerank_score_cross_encoder, s.max_rerank_margin_cross_encoder = a, rel
+                    else:
+                        s.min_rerank_score_fallback, s.min_relative_rerank_score = a, rel
+                    s.min_evidence_coverage = cov
+                    r = runner.run_answers(ds, labels)["summary"]
+                    rows.append({"min_abs": a, "min_rel": rel, "min_coverage": cov, **{k: r[k] for k in (
+                        "abstention_accuracy", "false_answer_rate", "false_answers", "false_abstentions",
+                        "unsupported_answers", "answer_rate_on_answerable", "key_fact_recall",
+                        "answered_missing_key_facts")}})
+                    print(f"  sweep abs={a} rel={rel} cov={cov}: acc={r['abstention_accuracy']:.3f} "
+                          f"false={r['false_answers']} false_abst={r['false_abstentions']} unsup={r['unsupported_answers']}",
+                          flush=True)
+    finally:
+        (s.min_rerank_score_cross_encoder, s.min_rerank_score_fallback, s.min_relative_rerank_score,
+         s.max_rerank_margin_cross_encoder, s.min_evidence_coverage) = orig
     return rows
+
+
+def margins(rows: list[dict]) -> dict:
+    """How far the abstention gates are from the nearest cases on each side,
+    measured at the configured thresholds: the evidence coverage and top
+    reranker score of every should-abstain question vs. the lowest values among
+    correctly answered questions."""
+    abst = [r for r in rows if r["expected"] == "abstain"]
+    ans = [r for r in rows if r["expected"] == "answer" and r["answered"]]
+
+    def vals(rs, k):
+        return [r[k] for r in rs if r.get(k) is not None]
+
+    return {
+        "should_abstain": [{"id": r["id"], "query": r["query"], "coverage": r.get("coverage"),
+                            "top_rerank_score": None if r.get("top_rerank_score") is None else round(r["top_rerank_score"], 3),
+                            "abstain_reason": r.get("abstain_reason")} for r in abst],
+        "answered_min_coverage": min(vals(ans, "coverage"), default=None),
+        "answered_min_top_rerank": round(min(vals(ans, "top_rerank_score"), default=0.0), 3) if vals(ans, "top_rerank_score") else None,
+        "abstain_max_coverage": max(vals(abst, "coverage"), default=None),
+        "abstain_max_top_rerank": round(max(vals(abst, "top_rerank_score"), default=0.0), 3) if vals(abst, "top_rerank_score") else None,
+    }
 
 
 def to_markdown(res: dict) -> str:
@@ -113,7 +166,21 @@ def to_markdown(res: dict) -> str:
         f"{res['corpus']['chunks']} chunks.",
         "",
         f"Models: dense `{env['dense_model']}`, sparse `{env['sparse_model']}`, reranker `{env['reranker']}` "
-        f"(cross-encoder: {env['reranker_is_cross_encoder']}), LLM provider `{env['llm_provider']}`.",
+        f"(cross-encoder: {env['reranker_is_cross_encoder']}), LLM provider `{env['llm_provider']}`"
+        + (f" model `{env.get('llm_model')}` (available: {env.get('llm_available')}, "
+           f"verified-only: {env.get('llm_require_verified')})" if env['llm_provider'] != 'none' else " (extractive answers)")
+        + ".",
+        "",
+        f"Fallback models in use: {env.get('fallback_models', 'n/a')}.",
+        "",
+        f"Configuration: chunk {env['chunk_max_tokens']}/{env['chunk_overlap_tokens']} tokens, dense_top_k {env['dense_top_k']}, "
+        f"sparse_top_k {env['sparse_top_k']}, rrf_k {env['rrf_k']}, fused candidates {env['fused_candidates']}, "
+        f"thresholds {env['thresholds']}. Duration {res.get('duration_s')} s.",
+        "",
+        "Reproduce: `python evaluation/scripts/run_evaluation.py --fresh"
+        + ("" if res.get("split", "golden") == "golden" else f" --dataset {res['split']}")
+        + (" --tune" if res.get("threshold_sweep") else "") + "`"
+        + (f" with `SOPHIA_LLM_PROVIDER={env['llm_provider']}`" if env["llm_provider"] != "none" else ""),
         "",
         "## Retrieval (mean over questions)",
         "",
@@ -153,11 +220,26 @@ def to_markdown(res: dict) -> str:
         ids = [f"{p['id']}" for p in r["failures"]]
         lines.append(f"- {name}: {', '.join(ids) if ids else 'none'}")
     if res.get("threshold_sweep"):
-        lines += ["", "## Abstention threshold sweep", "", "| min_abs | min_rel | abstention acc. | false answers | answer rate | key-fact recall |",
-                  "|---|---|---|---|---|---|"]
+        rel_name = "max margin" if env["reranker_is_cross_encoder"] else "min_rel"
+        lines += ["", "## Abstention threshold sweep (golden set)", "",
+                  f"| min_abs | {rel_name} | min_coverage | abstention acc. | false answers | false abstentions | "
+                  "unsupported | answer rate | key-fact recall | answered, facts missing |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
         for r in res["threshold_sweep"]:
-            lines.append(f"| {r['min_abs']} | {r['min_rel']} | {r['abstention_accuracy']:.3f} | {r['false_answer_rate']:.3f} | "
-                         f"{r['answer_rate_on_answerable']:.3f} | {r['key_fact_recall']:.3f} |")
+            lines.append(f"| {r['min_abs']} | {r['min_rel']} | {r.get('min_coverage', '')} | {r['abstention_accuracy']:.3f} | "
+                         f"{r.get('false_answers', r['false_answer_rate'])} | {r.get('false_abstentions', '')} | "
+                         f"{r.get('unsupported_answers', '')} | {r['answer_rate_on_answerable']:.3f} | "
+                         f"{r['key_fact_recall']:.3f} | {r.get('answered_missing_key_facts', '')} |")
+    m = res.get("threshold_margins")
+    if m:
+        lines += ["", "## Gate margins at the configured thresholds (golden set)", "",
+                  f"Correctly answered questions: lowest evidence coverage {m['answered_min_coverage']}, "
+                  f"lowest top reranker score {m['answered_min_top_rerank']}. "
+                  f"Should-abstain questions: highest coverage {m['abstain_max_coverage']}, "
+                  f"highest top reranker score {m['abstain_max_top_rerank']}.", "",
+                  "| id | should-abstain question | coverage | top reranker score | abstain reason |", "|---|---|---|---|---|"]
+        for r in m["should_abstain"]:
+            lines.append(f"| {r['id']} | {r['query']} | {r['coverage']} | {r['top_rerank_score']} | {r['abstain_reason'] or 'ANSWERED'} |")
     return "\n".join(lines) + "\n"
 
 

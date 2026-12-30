@@ -115,6 +115,22 @@ describe('SOPhia UI', () => {
     expect(await screen.findByText('NEW-POL-001 v4.0')).toBeInTheDocument()
   })
 
+  it('shows "Hybrid Search + Reranker Active" only for a real cross-encoder', async () => {
+    signedInAs(ana)
+    renderApp()
+    expect(await screen.findByText('Hybrid Search + Reranker Active')).toBeInTheDocument()
+    expect(screen.queryByText(/Fallback/)).not.toBeInTheDocument()
+  })
+
+  it('reports the fallback reranker when real models are not loaded', async () => {
+    signedInAs(ana)
+    vi.spyOn(api, 'health').mockResolvedValue({ status: 'degraded', version: '1', token_counter: 'heuristic', models: 'fallback', components: {
+      qdrant: { status: 'ok', detail: 'embedded', latency_ms: 1 },
+      reranker: { status: 'degraded', detail: { backend: 'fallback-interaction', is_cross_encoder: false, fallback: true }, latency_ms: 0 } } })
+    renderApp()
+    expect(await screen.findByText('Hybrid Search + Fallback Reranker Active')).toBeInTheDocument()
+  })
+
   it('rejects unsupported file types before uploading', async () => {
     signedInAs(admin)
     const upload = vi.spyOn(api, 'upload')

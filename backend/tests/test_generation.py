@@ -64,9 +64,71 @@ def test_answer_without_any_citation_is_replaced_by_abstention(monkeypatch):
             return LLMResponse("Employees get unlimited vacation.", "fake", "fake-1", 1.0)
 
     monkeypatch.setattr("app.services.generation.answerer.get_llm", lambda: Hallucinating())
+    # verified-only mode (default): the unverifiable LLM text is never shown;
+    # the verbatim, verified extractive answer is used and the reason recorded
+    r = ask("How many paid leave days are available annually?")
+    assert "unlimited" not in r["answer"].lower()
+    assert r["status"] == "verified" and r["generation"]["mode"] == "extractive"
+    assert r["generation"]["fallback_reason"].startswith("LLM answer failed citation verification")
+    assert "rejected_llm_answer" not in r["generation"]  # drafts are never returned by the API
+
+    # without verified-only mode, an answer with no valid citation is replaced by the abstention message
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "llm_require_verified", False)
     r = ask("How many paid leave days are available annually?")
     assert r["abstained"] and r["answer"] == ABSTAIN_MESSAGE
     assert "could not be linked" in r["abstain_reason"]
+
+
+def test_llm_answer_with_wrong_number_is_never_shown(monkeypatch):
+    class WrongNumber(LLMProvider):
+        name, model = "fake", "fake-1"
+
+        @property
+        def available(self):
+            return True
+
+        def complete(self, system, user):
+            return LLMResponse("Full-time employees get **35 days** of paid annual leave [1].", "fake", "fake-1", 1.0)
+
+    monkeypatch.setattr("app.services.generation.answerer.get_llm", lambda: WrongNumber())
+    r = ask("How many paid annual leave days do full-time employees get?")
+    assert "35" not in r["answer"]
+    assert r["status"] == "verified" and r["generation"]["mode"] == "extractive"
+    assert "20" in r["answer"]
+
+
+def test_llm_abstention_is_respected(monkeypatch):
+    class Abstaining(LLMProvider):
+        name, model = "fake", "fake-1"
+
+        @property
+        def available(self):
+            return True
+
+        def complete(self, system, user):
+            return LLMResponse(ABSTAIN_MESSAGE, "fake", "fake-1", 1.0)
+
+    monkeypatch.setattr("app.services.generation.answerer.get_llm", lambda: Abstaining())
+    r = ask("How many paid annual leave days do full-time employees get?")
+    assert r["abstained"] and r["status"] == "abstained" and r["citations"] == []
+
+
+def test_llm_is_not_called_when_evidence_is_insufficient(monkeypatch):
+    class MustNotBeCalled(LLMProvider):
+        name, model = "fake", "fake-1"
+
+        @property
+        def available(self):
+            return True
+
+        def complete(self, system, user):
+            raise AssertionError("LLM called although the context manager decided to abstain")
+
+    monkeypatch.setattr("app.services.generation.answerer.get_llm", lambda: MustNotBeCalled())
+    r = ask("What is the pet insurance reimbursement limit?")
+    assert r["abstained"] and r["answer"] == ABSTAIN_MESSAGE
 
 
 def test_llm_answer_with_valid_citations_is_verified(monkeypatch):

@@ -19,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.orm import Document
+from app.services.context.query_analysis import EARLIER_THAN_CURRENT
 from app.services.ingestion.metadata import version_key
 from app.services.retrieval.qdrant_store import get_store
 
@@ -164,13 +165,18 @@ def _sections_text(d: Document) -> list[dict]:
 # ------------------------------------------------------- temporal resolution
 _VERSION_Q = re.compile(r"\b(?:v|version\s*)(\d+(?:\.\d+)?)\b", re.I)
 _YEAR_Q = re.compile(r"\b(in|during|before|until|as of|from)?\s*((?:19|20)\d{2})\b", re.I)
-_PREVIOUS_Q = re.compile(r"\b(previous(ly)?|prior|old(er)?|earlier|former(ly)?|used to|original(ly)?|last version|superseded)\b", re.I)
+_PREVIOUS_Q = re.compile(r"\b(previous(ly)?|prior|old(er)?|earlier|former(ly)?|used to|original(ly)?|last version|superseded|"
+                         + EARLIER_THAN_CURRENT + r")\b", re.I)
 
 
-def resolve_versions(session: Session, question: str, policy_ids: list[str], *, change: bool) -> tuple[dict[str, set[str]], list[str]]:
+def resolve_versions(session: Session, question: str, policy_ids: list[str], *, change: bool,
+                     resolved_terms: set[str] | None = None) -> tuple[dict[str, set[str]], list[str]]:
     """Decide which version(s) of each policy a historical/change question is
     about. Returns ({policy_id: {versions}}, notes). Policies with a single
-    version are left out (no filtering needed)."""
+    version are left out (no filtering needed). If ``resolved_terms`` is given,
+    a year that selected at least one version in effect at that time is added
+    to it (a year that matches no version is not, so the question can still
+    abstain)."""
     from app.services.ingestion.metadata import normalize_version
 
     targets: dict[str, set[str]] = {}
@@ -202,6 +208,8 @@ def resolve_versions(session: Session, question: str, policy_ids: list[str], *, 
                     chosen.append(d)
             if prep in ("before", "until") and chosen:
                 chosen = chosen[-1:]
+            if chosen and resolved_terms is not None:
+                resolved_terms.add(ym.group(2))
             if len(chosen) > 1:
                 notes.append(
                     f"More than one version of {pid} was in effect in {year}: "

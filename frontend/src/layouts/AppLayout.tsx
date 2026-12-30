@@ -40,8 +40,13 @@ export function AppLayout() {
   }, [location.pathname, openCitation])
 
   const section = location.pathname.startsWith('/documents/') ? 'Document Explorer' : TITLES[location.pathname] ?? 'SOPhia'
-  const reranker = health?.components.reranker?.detail as { backend?: string; is_cross_encoder?: boolean } | undefined
+  const reranker = health?.components.reranker?.detail as
+    | { backend?: string; model?: string; is_cross_encoder?: boolean; fallback?: boolean }
+    | undefined
   const qdrantOk = health?.components.qdrant?.status === 'ok'
+  // "Reranker Active" only when a real cross-encoder is loaded and passed its inference probe.
+  const realReranker = !!reranker?.is_cross_encoder && !reranker?.fallback && health?.components.reranker?.status === 'ok'
+  const modelLabel = realReranker ? 'Reranker' : reranker?.backend === 'none' ? 'No Reranker' : 'Fallback Reranker'
   const scope = department === 'All' ? 'All Verified Policies' : `${department} Policies`
 
   return (
@@ -62,15 +67,17 @@ export function AppLayout() {
             )}
             {health && (
               <span
-                title={qdrantOk ? `Dense + BM25 hybrid search in Qdrant with RRF; reranker: ${reranker?.backend}` : 'Search index unavailable'}
+                title={qdrantOk ? `Dense + BM25 hybrid search in Qdrant with RRF; reranker: ${reranker?.backend} ${reranker?.model ?? ''}` : 'Search index unavailable'}
                 className={
-                  qdrantOk
+                  qdrantOk && !realReranker
+                    ? 'hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800'
+                    : qdrantOk
                     ? 'hidden sm:inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-verify-soft px-2.5 py-1 text-[11px] font-medium text-verify'
                     : 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-700'
                 }
               >
                 <Layers className="h-3 w-3" />
-                {qdrantOk ? `Hybrid Search + ${reranker?.is_cross_encoder ? 'Reranker' : 'Fallback Reranker'} Active` : 'Search index offline'}
+                {qdrantOk ? `Hybrid Search + ${modelLabel} Active` : 'Search index offline'}
               </span>
             )}
           </div>

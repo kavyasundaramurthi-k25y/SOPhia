@@ -1,0 +1,35 @@
+# Exact versions the published evaluation results were produced with.
+# Used by Docker images and CI so retrieval/reranking numbers are reproducible:
+#   pip install -c constraints.txt -r requirements.txt [-r requirements-ml.txt]
+# Update deliberately (and re-run the evaluation) when bumping a model library.
+
+# models / ML
+torch==2.16.0
+sentence-transformers==5.7.0
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+safetensors==0.8.0
+fastembed==0.9.1
+onnxruntime==1.32.0
+wordllama==0.4.0.post1
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+mmh3==5.3.2
+tiktoken==0.14.0
+
+# retrieval / documents
+qdrant-client==1.20.0
+pymupdf==2.2
+pymupdf-layout==2.2
+pymupdf4llm==2.2
+python-docx==1.2.0
+
+# API
+fastapi==0.165.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+uvicorn==0.55.0
+SQLAlchemy==2.1.10
+httpx==0.29.0

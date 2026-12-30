@@ -175,5 +175,7 @@ export interface Health {
   status: string
   version: string
   token_counter: string
+  /** "real" when the transformer embedding model and cross-encoder are loaded and passed an inference probe */
+  models?: 'real' | 'fallback'
   components: Record<string, { status: string; detail: unknown; latency_ms: number }>
 }

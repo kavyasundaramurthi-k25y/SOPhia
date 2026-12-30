@@ -50,12 +50,47 @@ def analytics_retrieval(db: Session = Depends(get_db), user: User = Depends(requ
 
 # ---------------------------------------------------------------- system
 def _component(fn) -> dict:
+    """Run one health check. A check may report ``status`` itself (e.g.
+    "degraded" for a model that runs in fallback mode); exceptions are errors."""
     t0 = time.perf_counter()
     try:
         detail = fn()
-        return {"status": "ok", "detail": detail, "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
+        status = detail.pop("_status", "ok") if isinstance(detail, dict) else "ok"
+        return {"status": status, "detail": detail, "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
     except Exception as exc:  # noqa: BLE001
         return {"status": "error", "detail": str(exc)[:300], "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
+
+
+_PROBE_CACHE: dict[str, tuple[float, dict]] = {}
+_PROBE_TTL_S = 60.0
+
+
+def _cached_probe(key: str, fn) -> dict:
+    """Inference probes run real model calls; cache them briefly so frequent
+    health polling (Docker healthcheck, UI) stays cheap."""
+    now = time.monotonic()
+    hit = _PROBE_CACHE.get(key)
+    if hit and now - hit[0] < _PROBE_TTL_S:
+        return hit[1]
+    res = fn()
+    _PROBE_CACHE[key] = (now, res)
+    return res
+
+
+def _model_detail(model, probe_fn, key: str) -> dict:
+    fallback = bool(getattr(model, "is_fallback", False))
+    detail = {"backend": model.backend, "model": model.name, "active": True, "fallback": fallback}
+    if getattr(model, "fallback_reason", None):
+        detail["fallback_reason"] = model.fallback_reason
+    if probe_fn is not None:
+        probe = _cached_probe(key, probe_fn)
+        detail.update(probe)
+        if not probe.get("inference_ok"):
+            detail["_status"] = "error"
+            return detail
+    if fallback:
+        detail["_status"] = "degraded"
+    return detail
 
 
 @router.get("/system/health", tags=["system"], summary="Liveness and component health")
@@ -76,17 +111,21 @@ def health(db: Session = Depends(get_db)):
         return get_settings().resolved_database_url.split("://")[0]
 
     def dense():
+        from app.services.embeddings.dense import probe
+
         e = get_dense_encoder()
-        return {"backend": e.backend, "model": e.name, "dim": e.dim,
-                "fallback": e.backend != "sentence-transformers"}
+        return {**_model_detail(e, probe, "dense"), "dim": e.dim}
 
     def sparse():
-        e = get_sparse_encoder()
-        return {"backend": e.backend, "model": e.name}
+        return _model_detail(get_sparse_encoder(), None, "sparse")
 
     def reranker():
+        from app.services.reranking.reranker import probe
+
         r = get_reranker()
-        return {"backend": r.backend, "model": r.name, "is_cross_encoder": r.is_cross_encoder}
+        d = _model_detail(r, probe if r.backend != "none" else None, "reranker")
+        d["is_cross_encoder"] = r.is_cross_encoder
+        return d
 
     def llm():
         p = get_llm()
@@ -103,7 +142,10 @@ def health(db: Session = Depends(get_db)):
              "sparse_model": _component(sparse), "reranker": _component(reranker), "llm": _component(llm),
              "indexing": _component(indexing)}
     overall = "ok" if all(c["status"] == "ok" for c in comps.values()) else "degraded"
-    return {"status": overall, "version": "1.0.0", "token_counter": token_counter_name(), "components": comps}
+    real = (comps["embedding_model"]["status"] == "ok" and comps["reranker"]["status"] == "ok"
+            and isinstance(comps["reranker"]["detail"], dict) and comps["reranker"]["detail"].get("is_cross_encoder"))
+    return {"status": overall, "version": "1.0.0", "token_counter": token_counter_name(),
+            "models": "real" if real else "fallback", "components": comps}
 
 
 @router.get("/system/metrics", tags=["system"], summary="Request latency measured by this process")

@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://localhost:3000", "http://localhost:8080"]
     )
+    # e.g. https://sophia(-[a-z0-9-]+)?\.vercel\.app to allow a Vercel deployment and its previews
+    cors_origin_regex: str = ""
     # Secret used to sign session tokens. MUST be overridden outside development.
     secret_key: str = "dev-only-change-me"
     token_ttl_hours: int = 12
@@ -56,6 +58,11 @@ class Settings(BaseSettings):
     reranker_backend: str = "auto"  # auto | cross-encoder | fallback | none
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     model_cache_dir: Path = REPO_ROOT.parent / ".model_cache"
+    # With "auto" backends, a model that fails to load falls back to the offline
+    # implementation. The fallback is always reported (health, evaluation), but
+    # setting this to false makes a failed load an error instead (recommended in
+    # Docker / production, where the real models are expected).
+    allow_model_fallback: bool = True
 
     # ---- chunking ----------------------------------------------------------
     chunk_max_tokens: int = 220
@@ -76,18 +83,26 @@ class Settings(BaseSettings):
     # evaluation/scripts/run_evaluation.py --tune and are backend specific.
     min_rerank_score_cross_encoder: float = -4.0
     min_rerank_score_fallback: float = 0.34
-    min_relative_rerank_score: float = 0.55
+    min_relative_rerank_score: float = 0.55  # fallback reranker: score >= rel * best score
+    # cross-encoder logits: keep passages within this margin of the best logit
+    max_rerank_margin_cross_encoder: float = 6.0
     min_fused_rank_for_evidence: int = 20
     # IDF-weighted share of specific query terms that must appear in evidence
     min_evidence_coverage: float = 0.6
 
     # ---- LLM ---------------------------------------------------------------
-    llm_provider: str = "none"  # none | gemini | openai
+    llm_provider: str = "none"  # none | groq | gemini | openai
     llm_model: str = ""
     llm_api_key: str | None = None
-    llm_base_url: str | None = None  # OpenAI-compatible endpoint (OpenAI, Groq, Ollama, vLLM...)
+    llm_base_url: str | None = None  # OpenAI-compatible endpoint (OpenAI, Ollama, vLLM...); groq has its own default
     llm_temperature: float = 0.0
-    llm_timeout_s: float = 60.0
+    llm_timeout_s: float = 30.0
+    llm_max_retries: int = 2
+    llm_max_tokens: int = 700
+    # An LLM answer is shown only if every factual sentence passes citation
+    # verification; otherwise the verbatim extractive answer is used instead
+    # (the reason is recorded in generation.fallback_reason).
+    llm_require_verified: bool = True
 
     @property
     def sqlite_path(self) -> Path:

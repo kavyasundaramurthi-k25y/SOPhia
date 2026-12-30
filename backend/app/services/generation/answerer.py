@@ -34,6 +34,7 @@ class AskOptions:
     department: str | None = None
     version_scope: str | None = None  # None = infer from the question
     persist: bool = True
+    debug: bool = False  # include rejected LLM drafts in the response (evaluation only, never the API)
 
 
 def _source_row(h, n: int | None = None) -> dict:
@@ -68,6 +69,23 @@ def _follow_ups(question: str, evidence, user_q_lower: str) -> list[str]:
     return out
 
 
+def _reject_llm_answer(answer: str, ctx) -> str | None:
+    """Return why an LLM answer may not be shown, or None if it is acceptable.
+
+    An LLM abstention is always respected. Otherwise, with
+    ``llm_require_verified`` the answer must pass the same citation check as
+    every other answer (all factual sentences cited and supported)."""
+    if is_abstention(answer):
+        return None
+    if not get_settings().llm_require_verified:
+        return None
+    v = validate(answer, ctx.evidence)
+    if v.status == "verified":
+        return None
+    bad = [c.text for c in v.claims if c.factual and not c.supported][:2]
+    return f"LLM answer failed citation verification ({v.status})" + (f": {'; '.join(b[:120] for b in bad)}" if bad else "")
+
+
 def answer_question(question: str, user: User, opts: AskOptions | None = None) -> dict:
     opts = opts or AskOptions()
     s = get_settings()
@@ -80,14 +98,16 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
     retrieval_ms = result.timings_ms.get("total", 0.0)
     candidates = result.reranked or result.final
     resolution_notes: list[str] = []
+    resolved_terms: set[str] = set()
     if version_scope != "active" and candidates:
         with session_scope() as sess:
             targets, resolution_notes = resolve_versions(
-                sess, question, [h.payload.get("policy_id") for h in candidates], change=intent.change)
+                sess, question, [h.payload.get("policy_id") for h in candidates], change=intent.change,
+                resolved_terms=resolved_terms)
         if targets:
             candidates = [h for h in candidates
                           if h.payload.get("policy_id") not in targets or h.payload.get("version") in targets[h.payload.get("policy_id")]]
-    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes)
+    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes, resolved_terms=resolved_terms)
 
     llm = get_llm()
     gen_meta: dict = {"mode": "extractive", "provider": "none", "model": None, "latency_ms": 0.0}
@@ -101,8 +121,18 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
             try:
                 resp = llm.complete(SYSTEM_PROMPT, user_prompt(question, ctx.prompt_block(), ctx.version_notes + [
                     c["description"] for c in ctx.conflicts]))
-                answer = resp.text
                 gen_meta = {"mode": "llm", "provider": resp.provider, "model": resp.model, "latency_ms": round(resp.latency_ms, 1)}
+                answer = resp.text
+                rejected = _reject_llm_answer(answer, ctx)
+                if rejected:
+                    # The LLM may only rephrase verified evidence. If any factual
+                    # sentence fails verification, show the verbatim answer instead.
+                    log.info("LLM answer rejected (%s); using extractive mode", rejected)
+                    gen_meta = {"mode": "extractive", "provider": resp.provider, "model": resp.model,
+                                "latency_ms": round(resp.latency_ms, 1), "fallback_reason": rejected}
+                    if opts.debug:
+                        gen_meta["rejected_llm_answer"] = answer[:2000]
+                    answer = ""
             except LLMError as exc:
                 log.warning("LLM failed, using extractive mode: %s", exc)
                 gen_meta["fallback_reason"] = str(exc)[:300]

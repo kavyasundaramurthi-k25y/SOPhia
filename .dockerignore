@@ -7,3 +7,5 @@ evaluation/.eval_data
 frontend/dist
 .git
 .env
+.env.*
+!.env.example

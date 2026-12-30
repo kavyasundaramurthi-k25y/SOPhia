@@ -1,4 +1,4 @@
-import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, RefreshCw, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Card, ErrorBanner, PageHeader, Spinner, Stat } from '../../components/shared/ui'
 import { api, errorMessage, type RetrievalActivity, type SystemMetrics } from '../../services/api'
@@ -39,12 +39,13 @@ export default function System() {
         <>
           <div className="mb-4 flex items-center gap-2 text-sm">
             <Badge color={health.status === 'ok' ? 'teal' : 'amber'}>{health.status === 'ok' ? 'All components operational' : 'Degraded'}</Badge>
+            {health.models && <Badge color={health.models === 'real' ? 'teal' : 'amber'}>{health.models === 'real' ? 'sentence-transformers + cross-encoder active' : 'Offline fallback models in use'}</Badge>}
             <span className="text-xs text-subtle">checked {checkedAt?.toLocaleTimeString()} · API v{health.version} · token counter {health.token_counter}</span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {Object.entries(health.components).map(([k, c]) => (
               <Card key={k} className="flex items-start gap-3 px-4 py-3">
-                {c.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-verify" /> : <XCircle className="mt-0.5 h-4 w-4 text-red-600" />}
+                {c.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-verify" /> : c.status === 'degraded' ? <AlertTriangle aria-label="fallback mode" className="mt-0.5 h-4 w-4 text-amber-600" /> : <XCircle className="mt-0.5 h-4 w-4 text-red-600" />}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-[13px] font-semibold">{LABELS[k] ?? k}</div>

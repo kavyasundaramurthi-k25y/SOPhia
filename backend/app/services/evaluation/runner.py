@@ -45,7 +45,7 @@ def _norm(s: str) -> str:
 
 
 def load_dataset(path: Path = DATASET_PATH) -> dict:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def resolve_labels(dataset: dict) -> tuple[dict[str, dict[str, int]], list[str]]:
@@ -139,18 +139,24 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
     rows = []
     for q in dataset["questions"]:
         t0 = time.perf_counter()
-        r = answer_question(q["query"], _user(q), AskOptions(persist=False))
+        r = answer_question(q["query"], _user(q), AskOptions(persist=False, debug=True))
         latency = (time.perf_counter() - t0) * 1000
         grades = labels.get(q["id"], {})
         should_answer = q["expected_behavior"] == "answer"
         answered = not r["abstained"]
         answer_norm = _num_norm(r["answer"])
         facts = q.get("key_facts", [])
-        fact_hits = [f for f in facts if _num_norm(f) in answer_norm]
+        # a key fact is a string, or a list of acceptable phrasings of the same fact
+        fact_hits = [f for f in facts if any(_num_norm(alt) in answer_norm for alt in (f if isinstance(f, list) else [f]))]
         forbidden = [f for f in q.get("forbidden_facts", []) if _num_norm(f) in answer_norm]
         cites = r["citations"]
         correct_cites = [c for c in cites if grades.get(c["chunk_id"], 0) >= 1]
         cites_answer_passage = any(grades.get(c["chunk_id"], 0) >= 2 for c in cites)
+        location_ok = None
+        if (q.get("expected_section") or q.get("expected_page")) and answered and should_answer:
+            location_ok = any(grades.get(c["chunk_id"], 0) >= 1
+                              and (not q.get("expected_section") or str(c["section"]).startswith(q["expected_section"]))
+                              and (not q.get("expected_page") or c["page"] == q["expected_page"]) for c in cites)
         version_ok = None
         if q.get("expected_version") and answered:
             version_ok = any(c["version"] == q["expected_version"] for c in cites if grades.get(c["chunk_id"], 0) >= 1)
@@ -164,8 +170,16 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
             "cites_answer_passage": cites_answer_passage if (answered and should_answer) else None,
             "faithfulness": r["faithfulness"], "verified": r["status"] == "verified",
             "conflict_detected": bool(r["conflicts"]), "expect_conflict": bool(q.get("expect_conflict")),
-            "version_correct": version_ok, "latency_ms": round(latency, 1), "answer": r["answer"],
+            "version_correct": version_ok, "citation_location_correct": location_ok,
+            "latency_ms": round(latency, 1), "answer": r["answer"],
             "cited": [f"{c['policy_id']} v{c['version']} p{c['page']} {c['section']}" for c in cites],
+            "invalid_citations_removed": sum(1 for i in r["validation_issues"] if i.startswith("Removed citations")),
+            "coverage": r["retrieval"]["coverage"],
+            "top_rerank_score": max((x.get("rerank_score") for x in r["sources"] if x.get("rerank_score") is not None),
+                                    default=None),
+            "generation_mode": r["generation"]["mode"],
+            "llm_fallback_reason": r["generation"].get("fallback_reason"),
+            "rejected_llm_answer": r["generation"].get("rejected_llm_answer"),
         })
     answerable = [x for x in rows if x["expected"] == "answer"]
     unanswerable = [x for x in rows if x["expected"] == "abstain"]
@@ -186,9 +200,22 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
         "verified_rate": round(mean([1.0 if x["verified"] else 0.0 for x in answered_ok]), 4),
         "historical_version_accuracy": _opt_mean([1.0 if x["version_correct"] else 0.0 for x in rows
                                                    if x["version_correct"] is not None]),
+        "citation_location_accuracy": _opt_mean([1.0 if x["citation_location_correct"] else 0.0 for x in rows
+                                                  if x["citation_location_correct"] is not None]),
         "conflict_detection_rate": _opt_mean([1.0 if x["conflict_detected"] else 0.0 for x in rows if x["expect_conflict"]]),
         "forbidden_content_rate": round(mean([1.0 if x["forbidden_facts_present"] else 0.0 for x in rows]), 4),
         "latency_ms_mean": round(mean([x["latency_ms"] for x in rows]), 1),
+        # absolute counts (rates hide how few questions are involved)
+        "false_answers": sum(1 for x in unanswerable if x["answered"]),
+        "false_abstentions": sum(1 for x in answerable if not x["answered"]),
+        "unsupported_answers": sum(1 for x in rows if x["answered"] and x["status"] == "partially_verified"),
+        "answered_missing_key_facts": sum(1 for x in answered_ok if x["key_fact_recall"] is not None and x["key_fact_recall"] < 1),
+        "answers_with_forbidden_content": sum(1 for x in rows if x["forbidden_facts_present"]),
+        "answers_with_invalid_citations_removed": sum(1 for x in rows if x["invalid_citations_removed"]),
+        "generation_modes": {m: sum(1 for x in rows if x["answered"] and x["generation_mode"] == m)
+                             for m in sorted({x["generation_mode"] for x in rows if x["answered"]})},
+        "llm_answers_rejected_by_verification": sum(1 for x in rows if (x["llm_fallback_reason"] or "").startswith("LLM answer failed")),
+        "llm_call_errors": sum(1 for x in rows if x["llm_fallback_reason"] and not x["llm_fallback_reason"].startswith("LLM answer failed")),
     }
     return {"summary": summary, "per_query": rows,
             "failures": [x for x in rows if not x["abstention_correct"] or (x["key_fact_recall"] is not None and x["key_fact_recall"] < 1 and x["answered"])]}
@@ -218,6 +245,7 @@ def improvements(results: dict) -> list[dict]:
 def environment() -> dict:
     from app.services.embeddings.dense import get_dense_encoder
     from app.services.embeddings.sparse import get_sparse_encoder
+    from app.services.generation.llm import get_llm
     from app.services.reranking.reranker import get_reranker
     from app.utils.text import token_counter_name
 
@@ -225,13 +253,18 @@ def environment() -> dict:
     return {
         "dense_model": get_dense_encoder().signature, "sparse_model": get_sparse_encoder().signature,
         "reranker": get_reranker().signature, "reranker_is_cross_encoder": get_reranker().is_cross_encoder,
-        "llm_provider": s.llm_provider, "token_counter": token_counter_name(),
+        "llm_provider": s.llm_provider, "llm_model": get_llm().model or None, "llm_available": get_llm().available,
+        "llm_require_verified": s.llm_require_verified, "token_counter": token_counter_name(),
         "chunk_max_tokens": s.chunk_max_tokens, "chunk_overlap_tokens": s.chunk_overlap_tokens,
         "dense_top_k": s.dense_top_k, "sparse_top_k": s.sparse_top_k, "rrf_k": s.rrf_k,
         "fused_candidates": s.fused_candidates, "thresholds": {
             "min_rerank_score_fallback": s.min_rerank_score_fallback,
             "min_rerank_score_cross_encoder": s.min_rerank_score_cross_encoder,
-            "min_relative_rerank_score": s.min_relative_rerank_score},
+            "min_relative_rerank_score": s.min_relative_rerank_score,
+            "max_rerank_margin_cross_encoder": s.max_rerank_margin_cross_encoder,
+            "min_evidence_coverage": s.min_evidence_coverage},
+        "fallback_models": {"dense": get_dense_encoder().is_fallback, "sparse": get_sparse_encoder().is_fallback,
+                            "reranker": get_reranker().is_fallback},
     }
 
 
@@ -257,4 +290,4 @@ def run_full(dataset_path: Path = DATASET_PATH, with_answers: bool = True) -> di
 
 def latest_results(split: str = "golden") -> dict | None:
     p = RESULTS_DIR / ("latest.json" if split == "golden" else "holdout_latest.json")
-    return json.loads(p.read_text()) if p.exists() else None
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None

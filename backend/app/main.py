@@ -77,7 +77,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.add_middleware(
-        CORSMiddleware, allow_origins=s.cors_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
+        CORSMiddleware, allow_origins=s.cors_origins, allow_origin_regex=s.cors_origin_regex or None,
+        allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
     )
 
     @app.middleware("http")
