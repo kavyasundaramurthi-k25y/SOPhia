@@ -1,4 +1,4 @@
-export type Role = 'employee' | 'admin' | 'developer'
+export type Role = 'employee' | 'admin' | 'developer' | 'demo'
 export type Department = 'HR & Benefits' | 'IT Security' | 'Finance' | 'Operations'
 export type DepartmentScope = 'All' | Department
 export type VersionScope = 'auto' | 'active' | 'all' | 'historical'
@@ -9,6 +9,8 @@ export interface User {
   role: Role
   department: Department
   departments: Department[]
+  email?: string | null
+  must_change_password?: boolean | null
 }
 
 export interface DocumentInfo {

@@ -16,6 +16,7 @@ const TITLES: Record<string, string> = {
   '/analytics': 'Analytics',
   '/system': 'System Health',
   '/settings': 'Settings',
+  '/users': 'User Management',
 }
 
 export function AppLayout() {

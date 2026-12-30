@@ -66,7 +66,7 @@ describe('pages', () => {
     vi.spyOn(api, 'users').mockResolvedValue([])
     const login = vi.spyOn(api, 'login').mockRejectedValue(new Error('Incorrect username or password'))
     renderApp()
-    await userEvent.type(await screen.findByLabelText('Username'), 'maria')
+    await userEvent.type(await screen.findByLabelText('Email or username'), 'maria')
     await userEvent.type(screen.getByLabelText('Password'), 'not-the-password')
     await userEvent.click(screen.getByRole('button', { name: /Sign in/ }))
     expect(login).toHaveBeenCalledWith('maria', 'not-the-password')
