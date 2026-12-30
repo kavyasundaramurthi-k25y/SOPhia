@@ -192,6 +192,10 @@ def to_markdown(res: dict) -> str:
         lines.append(f"| {name} | {a['hit@1']:.3f} | {a['hit@5']:.3f} | {a['mrr']:.3f} | {a['recall@5']:.3f} | "
                      f"{a['precision@5']:.3f} | {a['ndcg@5']:.3f} | {a['ndcg@10']:.3f} | {a['latency_ms_mean']:.1f} | "
                      f"{a['latency_ms_p95']:.1f} |")
+    d = res["retrieval"].get("D_hybrid_rerank", {}).get("aggregate", {})
+    if d.get("latency_ms_rerank_mean") is not None:
+        lines += ["", f"Configuration D latency split: search {d['latency_ms_retrieval_mean']:.1f} ms + "
+                  f"reranking {d['latency_ms_rerank_mean']:.1f} ms (means, CPU)."]
     lines += ["", "## Measured differences", "", "| Comparison | Metric | New | Base | Δ abs | Δ rel |", "|---|---|---|---|---|---|"]
     for d in res["improvements"]:
         rel = f"{d['rel_delta_pct']:+.1f}%" if d["rel_delta_pct"] is not None else "n/a"

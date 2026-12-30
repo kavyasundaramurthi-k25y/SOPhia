@@ -19,6 +19,8 @@ Reproduce: `python evaluation/scripts/run_evaluation.py --fresh --dataset holdou
 | C_hybrid_rrf | 0.821 | 1.000 | 0.893 | 0.946 | 0.221 | 0.878 | 0.885 | 25.3 | 29.3 |
 | D_hybrid_rerank | 0.786 | 1.000 | 0.866 | 0.964 | 0.229 | 0.879 | 0.887 | 363.5 | 429.0 |
 
+Configuration D latency split: search 26.7 ms + reranking 336.9 ms (means, CPU).
+
 ## Measured differences
 
 | Comparison | Metric | New | Base | Δ abs | Δ rel |
