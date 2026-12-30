@@ -1,4 +1,4 @@
-# SOPhia evaluation results — golden set (2026-12-30T07:12:03Z)
+# SOPhia evaluation results — golden set (2026-12-30T07:20:59Z)
 
 Dataset: SOPhia golden policy QA set v1.0 — 45 questions (39 with answer-bearing passages). Corpus: 17 documents, 108 chunks.
 
@@ -6,7 +6,7 @@ Models: dense `sentence-transformers:sentence-transformers/all-MiniLM-L6-v2:384`
 
 Fallback models in use: {'dense': False, 'sparse': False, 'reranker': False}.
 
-Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6}. Duration 54.6 s.
+Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6}. Duration 44.4 s.
 
 Reproduce: `python evaluation/scripts/run_evaluation.py --fresh`
 
@@ -14,10 +14,10 @@ Reproduce: `python evaluation/scripts/run_evaluation.py --fresh`
 
 | Configuration | Hit@1 | Hit@5 | MRR | Recall@5 | Precision@5 | nDCG@5 | nDCG@10 | Latency mean (ms) | p95 (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| A_vector_only | 0.795 | 0.974 | 0.870 | 0.936 | 0.226 | 0.865 | 0.886 | 17.0 | 25.3 |
-| B_bm25_only | 0.769 | 1.000 | 0.868 | 0.987 | 0.246 | 0.887 | 0.894 | 15.6 | 19.0 |
-| C_hybrid_rrf | 0.795 | 1.000 | 0.882 | 0.974 | 0.241 | 0.892 | 0.903 | 23.5 | 26.9 |
-| D_hybrid_rerank | 0.949 | 1.000 | 0.970 | 0.987 | 0.246 | 0.948 | 0.958 | 395.9 | 542.7 |
+| A_vector_only | 0.795 | 0.974 | 0.870 | 0.936 | 0.226 | 0.865 | 0.886 | 16.6 | 21.1 |
+| B_bm25_only | 0.769 | 1.000 | 0.868 | 0.987 | 0.246 | 0.887 | 0.894 | 17.4 | 22.6 |
+| C_hybrid_rrf | 0.795 | 1.000 | 0.882 | 0.974 | 0.241 | 0.892 | 0.903 | 24.9 | 28.2 |
+| D_hybrid_rerank | 0.949 | 1.000 | 0.970 | 0.987 | 0.246 | 0.948 | 0.958 | 359.6 | 441.5 |
 
 ## Measured differences
 
@@ -83,9 +83,9 @@ Reproduce: `python evaluation/scripts/run_evaluation.py --fresh`
 | citation_location_accuracy | 0.9744 |
 | conflict_detection_rate | 1.0 |
 | forbidden_content_rate | 0.0 |
-| latency_ms_mean | 653.2 |
-| latency_ms_p50 | 632.3 |
-| latency_ms_p95 | 854.3 |
+| latency_ms_mean | 434.6 |
+| latency_ms_p50 | 398.3 |
+| latency_ms_p95 | 596.5 |
 | false_answers | 0 |
 | false_abstentions | 0 |
 | unsupported_answers | 0 |

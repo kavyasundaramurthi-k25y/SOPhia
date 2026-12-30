@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-30T07:13:20.757977+00:00",
+  "run_at": "2026-12-30T07:22:01.464424+00:00",
   "dataset": "SOPhia held-out policy QA set",
   "dataset_version": "1.0",
   "n_questions": 18,
@@ -59,11 +59,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1133,
         "ndcg@10": 0.9062,
-        "latency_ms_mean": 30.68,
-        "latency_ms_p50": 30.43,
-        "latency_ms_p95": 33.62,
+        "latency_ms_mean": 16.6,
+        "latency_ms_p50": 15.58,
+        "latency_ms_p95": 20.2,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 30.68,
+        "latency_ms_retrieval_mean": 16.6,
         "n_questions": 15
       },
       "per_query": [
@@ -90,7 +90,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.8315546295836226
           },
-          "latency_ms": 33.62,
+          "latency_ms": 20.2,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -162,7 +162,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 29.84,
+          "latency_ms": 16.02,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -233,7 +233,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.48,
+          "latency_ms": 14.66,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -304,7 +304,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.43,
+          "latency_ms": 14.4,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -375,7 +375,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.67,
+          "latency_ms": 17.47,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -446,7 +446,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 37.85,
+          "latency_ms": 26.92,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -517,7 +517,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.5
           },
-          "latency_ms": 30.81,
+          "latency_ms": 16.29,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -588,7 +588,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 31.44,
+          "latency_ms": 16.08,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -659,7 +659,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.45,
+          "latency_ms": 15.58,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -730,7 +730,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.49,
+          "latency_ms": 15.34,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -801,7 +801,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 29.46,
+          "latency_ms": 16.16,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -872,7 +872,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.35,
+          "latency_ms": 14.85,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -944,7 +944,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.67,
+          "latency_ms": 14.77,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1015,7 +1015,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.7,
+          "latency_ms": 15.03,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1086,7 +1086,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.86,
+          "latency_ms": 15.27,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1201,11 +1201,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1133,
         "ndcg@10": 1.0,
-        "latency_ms_mean": 30.47,
-        "latency_ms_p50": 30.09,
-        "latency_ms_p95": 32.87,
+        "latency_ms_mean": 15.59,
+        "latency_ms_p50": 14.94,
+        "latency_ms_p95": 18.41,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 30.47,
+        "latency_ms_retrieval_mean": 15.59,
         "n_questions": 15
       },
       "per_query": [
@@ -1232,7 +1232,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 33.78,
+          "latency_ms": 16.99,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1304,7 +1304,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.95,
+          "latency_ms": 16.9,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1375,7 +1375,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 26.02,
+          "latency_ms": 16.35,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1446,7 +1446,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 31.47,
+          "latency_ms": 18.71,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1517,7 +1517,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 31.04,
+          "latency_ms": 14.01,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1588,7 +1588,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.92,
+          "latency_ms": 13.53,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1659,7 +1659,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 32.45,
+          "latency_ms": 14.89,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1730,7 +1730,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 32.87,
+          "latency_ms": 16.33,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1801,7 +1801,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.09,
+          "latency_ms": 18.41,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1872,7 +1872,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.77,
+          "latency_ms": 15.66,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1943,7 +1943,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.74,
+          "latency_ms": 13.59,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2014,7 +2014,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 31.71,
+          "latency_ms": 14.11,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2086,7 +2086,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.37,
+          "latency_ms": 14.87,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2157,7 +2157,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.61,
+          "latency_ms": 14.94,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2228,7 +2228,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.27,
+          "latency_ms": 14.52,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2343,11 +2343,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1133,
         "ndcg@10": 0.9946,
-        "latency_ms_mean": 50.11,
-        "latency_ms_p50": 49.17,
-        "latency_ms_p95": 54.44,
+        "latency_ms_mean": 23.97,
+        "latency_ms_p50": 23.42,
+        "latency_ms_p95": 26.14,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 50.11,
+        "latency_ms_retrieval_mean": 23.97,
         "n_questions": 15
       },
       "per_query": [
@@ -2374,7 +2374,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.9197207891481876
           },
-          "latency_ms": 46.62,
+          "latency_ms": 22.38,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2446,7 +2446,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 50.36,
+          "latency_ms": 25.87,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2517,7 +2517,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 48.79,
+          "latency_ms": 23.97,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2588,7 +2588,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 48.15,
+          "latency_ms": 23.2,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2659,7 +2659,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 49.16,
+          "latency_ms": 23.16,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2730,7 +2730,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 50.81,
+          "latency_ms": 24.41,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2801,7 +2801,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 54.44,
+          "latency_ms": 27.48,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2872,7 +2872,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 54.32,
+          "latency_ms": 25.9,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2943,7 +2943,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 52.63,
+          "latency_ms": 23.16,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3014,7 +3014,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 57.37,
+          "latency_ms": 20.89,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3085,7 +3085,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 49.08,
+          "latency_ms": 21.52,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3156,7 +3156,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 49.17,
+          "latency_ms": 22.51,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3228,7 +3228,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 44.56,
+          "latency_ms": 23.42,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3299,7 +3299,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 46.74,
+          "latency_ms": 26.14,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3370,7 +3370,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 49.37,
+          "latency_ms": 25.47,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3485,11 +3485,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1133,
         "ndcg@10": 1.0,
-        "latency_ms_mean": 535.63,
-        "latency_ms_p50": 515.73,
-        "latency_ms_p95": 673.05,
-        "latency_ms_rerank_mean": 487.14,
-        "latency_ms_retrieval_mean": 48.49,
+        "latency_ms_mean": 343.71,
+        "latency_ms_p50": 340.55,
+        "latency_ms_p95": 406.03,
+        "latency_ms_rerank_mean": 318.4,
+        "latency_ms_retrieval_mean": 25.31,
         "n_questions": 15
       },
       "per_query": [
@@ -3516,7 +3516,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 527.76,
+          "latency_ms": 351.96,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3588,7 +3588,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 544.58,
+          "latency_ms": 357.64,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3659,7 +3659,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 524.79,
+          "latency_ms": 347.71,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3730,7 +3730,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 439.16,
+          "latency_ms": 271.12,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3801,7 +3801,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 511.8,
+          "latency_ms": 328.54,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3872,7 +3872,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 631.37,
+          "latency_ms": 402.56,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3943,7 +3943,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 688.32,
+          "latency_ms": 443.96,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4014,7 +4014,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 501.68,
+          "latency_ms": 326.25,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4085,7 +4085,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 486.95,
+          "latency_ms": 292.59,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4156,7 +4156,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 456.26,
+          "latency_ms": 270.15,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4227,7 +4227,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 515.73,
+          "latency_ms": 340.57,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4298,7 +4298,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 673.05,
+          "latency_ms": 406.03,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4370,7 +4370,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 503.31,
+          "latency_ms": 335.81,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4441,7 +4441,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 525.76,
+          "latency_ms": 340.21,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4512,7 +4512,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 503.91,
+          "latency_ms": 340.55,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4773,12 +4773,12 @@
   "answers": {
     "summary": {
       "n_questions": 18,
-      "abstention_accuracy": 0.8889,
-      "answer_rate_on_answerable": 0.8667,
+      "abstention_accuracy": 0.9444,
+      "answer_rate_on_answerable": 0.9333,
       "correct_abstention_rate": 1.0,
       "false_answer_rate": 0.0,
       "unsupported_answer_rate": 0.0,
-      "citation_precision": 0.9615,
+      "citation_precision": 0.9643,
       "citation_answer_hit_rate": 1.0,
       "key_fact_recall": 1.0,
       "faithfulness": 1.0,
@@ -4787,17 +4787,17 @@
       "citation_location_accuracy": null,
       "conflict_detection_rate": null,
       "forbidden_content_rate": 0.0,
-      "latency_ms_mean": 614.7,
-      "latency_ms_p50": 563.6,
-      "latency_ms_p95": 837.5,
+      "latency_ms_mean": 401.8,
+      "latency_ms_p50": 364.1,
+      "latency_ms_p95": 563.1,
       "false_answers": 0,
-      "false_abstentions": 2,
+      "false_abstentions": 1,
       "unsupported_answers": 0,
       "answered_missing_key_facts": 0,
       "answers_with_forbidden_content": 0,
       "answers_with_invalid_citations_removed": 0,
       "generation_modes": {
-        "extractive": 13
+        "extractive": 14
       },
       "llm_answers_rejected_by_verification": 0,
       "llm_call_errors": 0
@@ -4824,7 +4824,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 1020.9,
+        "latency_ms": 649.5,
         "answer": "6.1 Bereavement leave: up to **5 days** on the death of an immediate family member. [1]\n\n- Bereavement leave \u2014 Entitlement: 5 days; Paid: Yes; Approver: Manager. [2]",
         "cited": [
           "HR-POL-001 v3.0 p2 6. Other Paid Leave",
@@ -4834,7 +4834,7 @@
         "coverage": 1.0,
         "top_rerank_score": 5.667322158813477,
         "generation_mode": "extractive",
-        "generation_ms": 170.9,
+        "generation_ms": 99.7,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -4843,32 +4843,32 @@
         "category": "semantic",
         "query": "Do I need my manager's approval to rent a car on a business trip?",
         "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: rent, business, trip",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "manager approval"
-        ],
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
         "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
         "faithfulness": 1.0,
-        "verified": false,
+        "verified": true,
         "conflict_detected": false,
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 525.3,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
+        "latency_ms": 419.4,
+        "answer": "Car rental requires manager approval. [1]",
+        "cited": [
+          "FIN-POL-003 v4.0 p2 5. Ground Transport"
+        ],
         "invalid_citations_removed": 0,
         "coverage": 0.376,
         "top_rerank_score": 1.7233325242996216,
         "generation_mode": "extractive",
-        "generation_ms": 0.0,
+        "generation_ms": 49.8,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -4879,7 +4879,7 @@
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage, own",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
@@ -4895,11 +4895,11 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 540.1,
+        "latency_ms": 355.2,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.407,
+        "coverage": 0.552,
         "top_rerank_score": -0.7430053353309631,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -4927,7 +4927,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 535.8,
+        "latency_ms": 298.8,
         "answer": "System owners must review user access to their systems quarterly and remove access that is no longer required. [1]",
         "cited": [
           "ITS-POL-001 v5.0 p2 6. Access Reviews"
@@ -4936,7 +4936,7 @@
         "coverage": 1.0,
         "top_rerank_score": 8.625812530517578,
         "generation_mode": "extractive",
-        "generation_ms": 46.2,
+        "generation_ms": 20.3,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -4961,7 +4961,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 553.5,
+        "latency_ms": 346.5,
         "answer": "3.3 USB mass-storage devices are blocked on company laptops. [1]",
         "cited": [
           "ITS-POL-001 v5.0 p1 3. Devices"
@@ -4970,7 +4970,7 @@
         "coverage": 0.894,
         "top_rerank_score": 5.895831108093262,
         "generation_mode": "extractive",
-        "generation_ms": 58.3,
+        "generation_ms": 30.8,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -4995,7 +4995,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 718.1,
+        "latency_ms": 467.6,
         "answer": "- Normal changes must be submitted to the Change Advisory Board (CAB) at least 2 business days before implementation. [1]\n- The CAB meets every Tuesday and Thursday. [1]\n- Every change must include a tested rollback plan. [1]",
         "cited": [
           "OPS-SOP-012 v3.0 p1 2. Normal Changes"
@@ -5004,7 +5004,7 @@
         "coverage": 1.0,
         "top_rerank_score": 6.768163681030273,
         "generation_mode": "extractive",
-        "generation_ms": 53.6,
+        "generation_ms": 35.5,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5029,7 +5029,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 837.5,
+        "latency_ms": 563.1,
         "answer": "3.6 For customer-facing incidents, the Customer Support lead is notified and the public status page is updated within **20 minutes** of declaration. [1]\n\n- SEV1 \u2014 Definition: Full outage, data loss or active security breach; Acknowledge within: 15 minutes; Status updates: Every 30 minutes. [2]",
         "cited": [
           "OPS-SOP-007 v2.0 p1 3. Escalation Procedure",
@@ -5039,7 +5039,7 @@
         "coverage": 1.0,
         "top_rerank_score": 1.3356437683105469,
         "generation_mode": "extractive",
-        "generation_ms": 116.8,
+        "generation_ms": 77.1,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5064,7 +5064,7 @@
         "expect_conflict": false,
         "version_correct": true,
         "citation_location_correct": null,
-        "latency_ms": 578.6,
+        "latency_ms": 364.1,
         "answer": "Hotel costs are capped at **$150** per night for domestic travel and **$220** per night for international travel. [1]\n\n**Version note:** Answering from FIN-POL-003 v3.2 (effective 2023-01-01), a superseded version replaced by v4.0 on 2025-01-01. The current policy is v4.0. [1]",
         "cited": [
           "FIN-POL-003 v3.2 p1 3. Accommodation"
@@ -5073,7 +5073,7 @@
         "coverage": 1.0,
         "top_rerank_score": 1.2929269075393677,
         "generation_mode": "extractive",
-        "generation_ms": 49.0,
+        "generation_ms": 24.5,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5098,7 +5098,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 563.6,
+        "latency_ms": 329.9,
         "answer": "2.1 Employees become eligible to work from home after successfully completing their 90-day probation period. [1]",
         "cited": [
           "HR-POL-004 v2.1 p1 2. Eligibility"
@@ -5107,7 +5107,7 @@
         "coverage": 1.0,
         "top_rerank_score": 6.159213066101074,
         "generation_mode": "extractive",
-        "generation_ms": 52.3,
+        "generation_ms": 28.7,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5132,7 +5132,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 536.8,
+        "latency_ms": 325.4,
         "answer": "6.3 Confidential documents must not be printed at home. [1]",
         "cited": [
           "HR-POL-004 v2.1 p2 6. Security Requirements"
@@ -5141,7 +5141,7 @@
         "coverage": 1.0,
         "top_rerank_score": 4.110922813415527,
         "generation_mode": "extractive",
-        "generation_ms": 55.2,
+        "generation_ms": 25.8,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5166,7 +5166,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 598.6,
+        "latency_ms": 379.3,
         "answer": "Books and online learning \u2014 Limit: **$300** per year; Approval: Manager. [1]",
         "cited": [
           "FIN-HBK-002 v1.1 p1 3. Non-travel Allowances"
@@ -5175,7 +5175,7 @@
         "coverage": 1.0,
         "top_rerank_score": 5.419145584106445,
         "generation_mode": "extractive",
-        "generation_ms": 64.3,
+        "generation_ms": 30.9,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5200,7 +5200,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 720.3,
+        "latency_ms": 483.9,
         "answer": "- Standard \u2014 Description: Pre-approved, low-risk, repeatable change; Approval: No CAB approval needed. [2]\n- Normal \u2014 Description: Planned change with moderate or high risk; Approval: CAB approval. [2]\n- Emergency \u2014 Description: Urgent change to restore service or fix a security issue; Approval: Incident Commander and service owner. [2]\n- Emergency changes may be approved by the on-call Incident Commander together with the service owner. [1]",
         "cited": [
           "OPS-SOP-012 v3.0 p1 3. Emergency Changes",
@@ -5210,7 +5210,7 @@
         "coverage": 1.0,
         "top_rerank_score": 8.617596626281738,
         "generation_mode": "extractive",
-        "generation_ms": 70.7,
+        "generation_ms": 51.0,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5235,7 +5235,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 523.0,
+        "latency_ms": 305.3,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
@@ -5253,7 +5253,7 @@
         "expected": "abstain",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: jury, duty, provided",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: jury, duty",
         "abstention_correct": true,
         "key_fact_recall": null,
         "missing_facts": [],
@@ -5267,11 +5267,11 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 530.4,
+        "latency_ms": 349.8,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.086,
+        "coverage": 0.116,
         "top_rerank_score": -1.5352180004119873,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -5299,7 +5299,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 599.5,
+        "latency_ms": 444.7,
         "answer": "High-cost cities are London, New York, Tokyo, Singapore and Zurich. [1]\n\n- International - standard \u2014 Per diem (USD per day): 95; Hotel cap (USD per night): 250. [1]\n- Domestic \u2014 Per diem (USD per day): 60; Hotel cap (USD per night): 175. [1]\n- International - high-cost city \u2014 Per diem (USD per day): 120; Hotel cap (USD per night): 320. [1]",
         "cited": [
           "FIN-POL-003 v4.0 p1 3. Per Diem Allowances"
@@ -5308,7 +5308,7 @@
         "coverage": 1.0,
         "top_rerank_score": 2.4606165885925293,
         "generation_mode": "extractive",
-        "generation_ms": 68.5,
+        "generation_ms": 46.1,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5333,7 +5333,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 596.2,
+        "latency_ms": 409.5,
         "answer": "4.1 Eligible employees receive a one-time home office stipend of **$500** for ergonomic equipment. [1]",
         "cited": [
           "HR-POL-004 v2.1 p2 4. Home Office Support"
@@ -5342,7 +5342,7 @@
         "coverage": 0.731,
         "top_rerank_score": 3.5536317825317383,
         "generation_mode": "extractive",
-        "generation_ms": 50.3,
+        "generation_ms": 31.9,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5367,7 +5367,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 567.2,
+        "latency_ms": 379.6,
         "answer": "During a SEV1 incident, the Incident Commander may authorise break-glass access. [1]\n\n- The break-glass account must be used for no more than 4 hours and every use is reviewed by IT Security within 1 business day. [1]",
         "cited": [
           "ITS-SOP-005 v2.2 p1 3. Break-glass Access"
@@ -5376,7 +5376,7 @@
         "coverage": 0.607,
         "top_rerank_score": 4.530453681945801,
         "generation_mode": "extractive",
-        "generation_ms": 49.6,
+        "generation_ms": 43.2,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -5401,7 +5401,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 518.8,
+        "latency_ms": 360.1,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
@@ -5415,47 +5415,13 @@
     ],
     "failures": [
       {
-        "id": "h02",
-        "category": "semantic",
-        "query": "Do I need my manager's approval to rent a car on a business trip?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: rent, business, trip",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "manager approval"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 525.3,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.376,
-        "top_rerank_score": 1.7233325242996216,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
         "id": "h03",
         "category": "numeric_limit",
         "query": "What is the mileage rate for using my own car?",
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage, own",
+        "abstain_reason": "The best matching passages do not cover key terms of the question: mileage",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
@@ -5471,11 +5437,11 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 540.1,
+        "latency_ms": 355.2,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.407,
+        "coverage": 0.552,
         "top_rerank_score": -0.7430053353309631,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -5484,7 +5450,7 @@
       }
     ]
   },
-  "duration_s": 29.9,
+  "duration_s": 22.8,
   "resolved_labels": {
     "h01": {
       "HR-POL-001_v3.0::c0007": 2,

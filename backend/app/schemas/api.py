@@ -75,7 +75,7 @@ class SearchRequest(BaseModel):
 
 
 class EvaluateRequest(BaseModel):
-    split: Literal["golden", "holdout"] = "golden"  # holdout_v2 is frozen: reference results only
+    split: Literal["golden", "holdout"] = "golden"  # v2 and v3 are frozen: reference results only
     with_answers: bool = True
 
 

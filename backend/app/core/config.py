@@ -106,6 +106,11 @@ class Settings(BaseSettings):
     min_fused_rank_for_evidence: int = 20
     # IDF-weighted share of specific query terms that must appear in evidence
     min_evidence_coverage: float = 0.6
+    # A cross-encoder judges meaning, so a passage it scores clearly as an answer
+    # needs less word overlap with the question. Chosen on the golden, held-out
+    # and v2 sets (development data); measured on the frozen v3 set.
+    strong_rerank_score_cross_encoder: float = 1.25
+    min_evidence_coverage_strong: float = 0.35
 
     # ---- LLM ---------------------------------------------------------------
     llm_provider: str = "none"  # none | groq | gemini | openai

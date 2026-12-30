@@ -52,6 +52,10 @@ GENERIC_TERMS = {
     "usually", "generally", "large", "big", "small", "often", "previous", "prior", "older", "earlier", "former",
     "newest", "change", "changed", "changes", "between", "under", "during", "since", "before", "after", "today",
     "now", "week", "weeks", "month", "months", "hours", "hour", "minutes", "employee's", "i'm", "someone", "anyone",
+    # verbs that only build the question ("are ... provided", "compared with", "took effect")
+    "provide", "provided", "provides", "offer", "offered", "offers", "receive", "received", "receives",
+    "compare", "compared", "took", "effect", "own", "owns", "come", "comes", "went", "made", "make", "makes",
+    "happened", "work", "works", "mean", "means", "consider", "considered", "exist", "exists", "include", "included",
 }
 
 
@@ -343,13 +347,17 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     got_w = sum(weights[t] for t in covered) + 0.75 * sum(weights[t] for t in soft)
     coverage = got_w / total_w if total_w else 1.0
     unknown = [t for t in kt if t not in covered and t not in soft and weights[t] >= max_idf() - 1e-6]
-    sufficient = coverage >= get_settings().min_evidence_coverage
+    required = s.min_evidence_coverage
+    best = max((e.hit.rerank_score for e in evidence if e.hit.rerank_score is not None), default=None)
+    if reranker.is_cross_encoder and best is not None and best >= s.strong_rerank_score_cross_encoder:
+        required = min(required, s.min_evidence_coverage_strong)
+    sufficient = coverage >= required
     missing = [t for t in kt if t not in covered and t not in soft]
     reason = None if sufficient else (
         "The best matching passages do not cover key terms of the question: " + ", ".join(missing or kt)
     )
     trace.append({"step": "sufficiency", "key_terms": kt, "covered": covered, "soft_matched": soft,
-                  "unknown_terms": unknown, "coverage": round(coverage, 3)})
+                  "unknown_terms": unknown, "coverage": round(coverage, 3), "required_coverage": required})
 
     # 8. conflicts / version differences
     conflicts, notes = detect_conflicts(evidence, qterms)
