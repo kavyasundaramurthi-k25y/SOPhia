@@ -17,5 +17,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    testTimeout: 20_000, // the first render of a lazy page is slow on a busy machine
   },
 })

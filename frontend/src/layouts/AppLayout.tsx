@@ -1,4 +1,4 @@
-import { ChevronRight, Layers } from 'lucide-react'
+import { ChevronRight, Layers, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { CitationDrawer } from '../components/citations/CitationDrawer'
@@ -9,6 +9,7 @@ import type { Health } from '../types'
 
 const TITLES: Record<string, string> = {
   '/': 'Ask SOPhia',
+  '/dashboard': 'Dashboard',
   '/knowledge-base': 'Knowledge Base',
   '/compare': 'Version Comparison',
   '/evaluation': 'Retrieval Evaluation',
@@ -19,6 +20,7 @@ const TITLES: Record<string, string> = {
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const { department, openCitation } = useWorkspace()
   const location = useLocation()
   const [health, setHealth] = useState<Health | null>(null)
@@ -51,9 +53,16 @@ export function AppLayout() {
 
   return (
     <div className="flex h-full overflow-hidden bg-canvas">
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <div className="hidden md:flex"><Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} /></div>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-label="Navigation menu">
+          <Sidebar collapsed={false} onToggle={() => setMobileOpen(false)} onNavigate={() => setMobileOpen(false)} />
+          <button aria-label="Close menu" className="flex-1 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
+        </div>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white/80 px-5 backdrop-blur">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white/80 px-4 backdrop-blur sm:px-5">
+          <button aria-label="Open menu" onClick={() => setMobileOpen(true)} className="rounded-md p-1.5 text-muted hover:bg-slate-100 md:hidden"><Menu className="h-5 w-5" /></button>
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
             <span className="text-subtle">Knowledge Base</span>
             <ChevronRight className="h-3.5 w-3.5 text-slate-300" />

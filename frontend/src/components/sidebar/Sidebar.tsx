@@ -6,6 +6,7 @@ import {
   ChevronsRight,
   FlaskConical,
   GitCompare,
+  LayoutDashboard,
   MessageSquare,
   Plus,
   Settings,
@@ -19,7 +20,7 @@ import type { HistoryItem } from '../../types'
 import { DEPARTMENTS } from '../chat/QuestionBox'
 import { Logo, cx } from '../shared/ui'
 
-export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggle: () => void; onNavigate?: () => void }) {
   const { user } = useAuth()
   const { department, setDepartment, newQuery, setTurns, historyVersion } = useWorkspace()
   const navigate = useNavigate()
@@ -40,6 +41,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const groups = useMemo(() => groupHistory(history, loadedAt), [history, loadedAt])
 
   const openHistory = async (h: HistoryItem) => {
+    onNavigate?.()
     navigate('/')
     setTurns([{ id: h.id, question: h.question, pending: true }])
     try {
@@ -52,6 +54,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
   const nav = [
     { to: '/', label: 'Ask SOPhia', icon: MessageSquare, show: true },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
     { to: '/knowledge-base', label: 'Knowledge Base', icon: BookOpen, show: true },
     { to: '/compare', label: 'Version Comparison', icon: GitCompare, show: true },
     { to: '/evaluation', label: 'Retrieval Evaluation', icon: FlaskConical, show: user?.role !== 'employee' },
@@ -77,6 +80,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         <button
           onClick={() => {
             newQuery()
+            onNavigate?.()
             navigate('/')
           }}
           className={cx('flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand text-sm font-medium text-white hover:bg-brand-hover')}
@@ -94,6 +98,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             to={n.to}
             end={n.to === '/'}
             title={n.label}
+            onClick={onNavigate}
             className={({ isActive }) =>
               cx('flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium', collapsed && 'justify-center',
                 isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-slate-50 hover:text-ink')
@@ -181,10 +186,12 @@ function groupHistory(history: HistoryItem[], now: number) {
   startToday.setHours(0, 0, 0, 0)
   const today: HistoryItem[] = []
   const week: HistoryItem[] = []
+  const older: HistoryItem[] = []
   history.forEach((h) => {
     const t = new Date(h.created_at.endsWith('Z') || h.created_at.includes('+') ? h.created_at : `${h.created_at}Z`).getTime()
     if (t >= startToday.getTime()) today.push(h)
     else if (now - t < 7 * 86400_000) week.push(h)
+    else older.push(h)
   })
-  return [{ label: 'Today', items: today }, { label: 'Previous 7 Days', items: week }]
+  return [{ label: 'Today', items: today }, { label: 'Previous 7 Days', items: week }, { label: 'Older', items: older }]
 }

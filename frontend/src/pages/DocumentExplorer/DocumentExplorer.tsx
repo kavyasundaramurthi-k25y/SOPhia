@@ -1,8 +1,8 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, GitCompare, Table2 } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, GitCompare, Table2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PageView } from '../../components/documents/PageView'
-import { Badge, Card, ErrorBanner, Spinner, StatusBadge, cx } from '../../components/shared/ui'
+import { Badge, Button, Card, ErrorBanner, Spinner, StatusBadge, cx } from '../../components/shared/ui'
 import { api, errorMessage } from '../../services/api'
 import type { ChunkData, DocumentInfo, PageData } from '../../types'
 
@@ -43,6 +43,25 @@ export default function DocumentExplorer() {
     return out
   }, [pages])
 
+  const openOriginal = async () => {
+    // opened before the request so that pop-up blockers allow it
+    const tab = doc?.file_type === 'pdf' ? window.open('', '_blank') : null
+    try {
+      const url = URL.createObjectURL(await api.downloadFile(id))
+      if (tab) tab.location.href = url
+      else {
+        const a = document.createElement('a')
+        a.href = url
+        a.download = doc?.filename ?? id
+        a.click()
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (e) {
+      tab?.close()
+      setError(errorMessage(e))
+    }
+  }
+
   const focusChunk = chunks.find((c) => c.id === chunkId)
   const setPage = (n: number) => setParams((p) => { p.set('page', String(n)); return p })
   const current = pages?.find((p) => p.page_number === page)
@@ -69,11 +88,14 @@ export default function DocumentExplorer() {
             <span>{doc.department}</span>
           </div>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Button icon={<ExternalLink className="h-4 w-4" />} onClick={openOriginal}>{doc.file_type === 'pdf' ? 'Open original' : 'Download original'}</Button>
         {versions.length > 1 && (
           <Link to={`/compare?policy=${encodeURIComponent(doc.policy_id)}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-medium hover:bg-slate-50">
             <GitCompare className="h-4 w-4" /> Compare versions
           </Link>
         )}
+        </div>
       </div>
       {doc.status === 'superseded' && (
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
@@ -131,6 +153,7 @@ export default function DocumentExplorer() {
                       <span className="policy-id text-ink">#{c.position}</span>
                       <span>p.{c.page_number}{c.page_end !== c.page_number && `–${c.page_end}`}</span>
                       <span className="truncate">{c.section}</span>
+                      {!!c.clause_ids?.length && <span>clause {c.clause_ids.join(', ')}</span>}
                       <span className="score-badge">{c.token_count} tokens</span>
                       {c.has_table && <span className="inline-flex items-center gap-0.5"><Table2 className="h-3 w-3" /> table</span>}
                       <span className="policy-id ml-auto hidden text-[10px] md:inline" title="Qdrant point ID">{c.qdrant_point_id.slice(0, 8)}</span>
@@ -153,7 +176,7 @@ export default function DocumentExplorer() {
                 ['Header/footer lines removed', stats.header_footer_lines_removed as number],
                 ['Indexed', doc.indexed_at ? new Date(doc.indexed_at.endsWith('Z') || doc.indexed_at.includes('+') ? doc.indexed_at : `${doc.indexed_at}Z`).toLocaleString() : '—'],
               ] as [string, unknown][]).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3"><dt className="text-subtle">{k}</dt><dd className="text-right text-ink">{String(v)}</dd></div>
+                <div key={k} className="flex justify-between gap-3"><dt className="shrink-0 text-subtle">{k}</dt><dd className="min-w-0 break-words text-right text-ink">{String(v)}</dd></div>
               ))}
             </dl>
             {warnings.length > 0 && (

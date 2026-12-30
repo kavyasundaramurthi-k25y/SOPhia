@@ -6,15 +6,18 @@ import { useAuth } from '../../hooks/useAuth'
 import { useWorkspace } from '../../hooks/useWorkspace'
 import { api, errorMessage } from '../../services/api'
 import type { User } from '../../types'
+import { Accounts } from './Accounts'
 
 export default function Settings() {
   const { user, signIn, signOut } = useAuth()
   const { newQuery } = useWorkspace()
   const navigate = useNavigate()
   const [users, setUsers] = useState<User[]>([])
+  const [mode, setMode] = useState<'demo' | 'password' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    api.authConfig().then((c) => setMode(c.mode)).catch((e) => setError(errorMessage(e)))
     api.users().then(setUsers).catch((e) => setError(errorMessage(e)))
   }, [])
 
@@ -44,7 +47,8 @@ export default function Settings() {
         </dl>
         <Button className="mt-4" variant="secondary" icon={<LogOut className="h-3.5 w-3.5" />} onClick={signOut}>Sign out</Button>
       </Card>
-      <Card className="mt-4 p-5">
+      {mode === 'password' && user?.role === 'admin' && <Accounts />}
+      {mode === 'demo' && <Card className="mt-4 p-5">
         <div className="text-[13px] font-semibold">Switch demo account</div>
         <p className="mt-1 text-[12.5px] text-muted">Each account sees different restricted documents and different admin tools.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -56,7 +60,7 @@ export default function Settings() {
             </button>
           ))}
         </div>
-      </Card>
+      </Card>}
     </div>
   )
 }

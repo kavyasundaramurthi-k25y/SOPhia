@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, getToken, setToken } from '../services/api'
+import { api, getToken, SESSION_ENDED, setToken } from '../services/api'
 import type { User } from '../types'
 
 interface AuthState {
   user: User | null
   loading: boolean
-  signIn: (username: string) => Promise<void>
+  signIn: (username: string, password?: string) => Promise<void>
   signOut: () => void
 }
 
@@ -24,8 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [])
 
-  const signIn = useCallback(async (username: string) => {
-    const res = await api.login(username)
+  useEffect(() => {
+    const ended = () => setUser(null)
+    window.addEventListener(SESSION_ENDED, ended)
+    return () => window.removeEventListener(SESSION_ENDED, ended)
+  }, [])
+
+  const signIn = useCallback(async (username: string, password?: string) => {
+    const res = await api.login(username, password)
     setToken(res.token)
     setUser(res.user)
   }, [])

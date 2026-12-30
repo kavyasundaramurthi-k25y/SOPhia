@@ -9,8 +9,9 @@ import { Badge, ScoreBar, cx } from '../shared/ui'
  * (RRF) rank next to the reranked order, with both scores labelled as
  * ranking scores (not probabilities).
  */
-export function SourcesAccordion({ sources, citations, onOpen }: { sources: RetrievedHit[]; citations: Citation[]; onOpen: (c: Citation) => void }) {
-  const [open, setOpen] = useState(false)
+export function SourcesAccordion({ sources, citations, onOpen, abstained = false }: { sources: RetrievedHit[]; citations: Citation[]; onOpen: (c: Citation) => void; abstained?: boolean }) {
+  // With no answer, the closest passages are the useful part: show them straight away
+  const [open, setOpen] = useState(abstained)
   const top = sources.slice(0, 3)
   if (!top.length) return null
   const maxRerank = Math.max(...sources.map((s) => s.rerank_score ?? 0))
@@ -25,7 +26,7 @@ export function SourcesAccordion({ sources, citations, onOpen }: { sources: Retr
         aria-expanded={open}
         className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[13px] font-medium text-muted hover:text-ink"
       >
-        <span>Retrieved Sources &amp; Rerank Score</span>
+        <span>{abstained ? 'Closest passages found (not a confirmed answer)' : 'Retrieved Sources & Rerank Score'}</span>
         <span className="flex items-center gap-2 text-xs font-normal text-subtle">
           top {top.length} of {sources.length}
           <ChevronDown className={cx('h-4 w-4 transition-transform', open && 'rotate-180')} />

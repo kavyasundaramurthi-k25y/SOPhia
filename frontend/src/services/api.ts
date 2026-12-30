@@ -2,11 +2,13 @@ import axios, { AxiosError } from 'axios'
 import type {
   ChatResponse,
   ChunkData,
+  Department,
   DepartmentScope,
   DocumentInfo,
   Health,
   HistoryItem,
   PageData,
+  Role,
   SearchResult,
   User,
   VersionScope,
@@ -43,6 +45,59 @@ http.interceptors.request.use((cfg) => {
   return cfg
 })
 
+/** Raised when a session ends on the server (expired token, deactivated account). */
+export const SESSION_ENDED = 'sophia:session-ended'
+function endSession() {
+  if (!token) return
+  setToken(null)
+  window.dispatchEvent(new Event(SESSION_ENDED))
+}
+http.interceptors.response.use(undefined, (err) => {
+  if (err instanceof AxiosError && err.response?.status === 401 && !err.config?.url?.startsWith('/auth/login')) endSession()
+  return Promise.reject(err)
+})
+
+export type AskStage = 'retrieving' | 'selecting' | 'generating' | 'verifying'
+
+/** Ask over server-sent events: progress stages first, then the verified answer. */
+async function askStream(question: string, department: DepartmentScope, version_scope: VersionScope, onStage?: (s: AskStage) => void): Promise<ChatResponse> {
+  let res: Response
+  try {
+    res = await fetch(`${http.defaults.baseURL}/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ question, department, version_scope }),
+    })
+  } catch {
+    throw new Error('Cannot reach the SOPhia server.')
+  }
+  if (!res.ok || !res.body) {
+    if (res.status === 401) endSession()
+    const body = (await res.json().catch(() => null)) as { message?: string } | null
+    throw new Error(body?.message ?? `Request failed (${res.status})`)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    let end: number
+    while ((end = buffer.indexOf('\n\n')) >= 0) {
+      const lines = buffer.slice(0, end).split('\n')
+      buffer = buffer.slice(end + 2)
+      const event = lines.find((l) => l.startsWith('event: '))?.slice(7)
+      const data = lines.find((l) => l.startsWith('data: '))?.slice(6)
+      if (!event || !data) continue
+      const parsed = JSON.parse(data)
+      if (event === 'stage') onStage?.(parsed.stage)
+      else if (event === 'answer') return parsed as ChatResponse
+      else if (event === 'error') throw new Error(parsed.message)
+    }
+    if (done) throw new Error('The connection closed before the answer was complete.')
+  }
+}
+
 export function errorMessage(err: unknown): string {
   if (err instanceof AxiosError) {
     const data = err.response?.data as { message?: string; details?: { field: string; message: string }[] } | undefined
@@ -57,12 +112,18 @@ export function errorMessage(err: unknown): string {
 }
 
 export const api = {
-  login: (username: string) => http.post<{ token: string; user: User }>('/auth/login', { username }).then((r) => r.data),
+  authConfig: () => http.get<{ mode: 'demo' | 'password' }>('/auth/config').then((r) => r.data),
+  login: (username: string, password?: string) => http.post<{ token: string; user: User }>('/auth/login', { username, password }).then((r) => r.data),
   me: () => http.get<User>('/auth/me').then((r) => r.data),
   users: () => http.get<User[]>('/auth/users').then((r) => r.data),
 
-  ask: (question: string, department: DepartmentScope, version_scope: VersionScope) =>
-    http.post<ChatResponse>('/chat/query', { question, department, version_scope }).then((r) => r.data),
+  accounts: () => http.get<Account[]>('/auth/accounts').then((r) => r.data),
+  createAccount: (body: { username: string; display_name: string; password: string; role: Role; department: Department; departments: Department[] }) =>
+    http.post<Account>('/auth/accounts', body).then((r) => r.data),
+  updateAccount: (username: string, body: { active?: boolean; password?: string }) =>
+    http.patch<Account>(`/auth/accounts/${encodeURIComponent(username)}`, body).then((r) => r.data),
+
+  ask: askStream,
   history: () => http.get<HistoryItem[]>('/chat/history').then((r) => r.data),
   historyItem: (id: string) => http.get<ChatResponse>(`/chat/history/${id}`).then((r) => r.data),
   feedback: (query_id: string, rating: 'up' | 'down', comment?: string) =>
@@ -105,15 +166,38 @@ export const api = {
     http.get('/documents/compare', { params: { old: oldId, new: newId } }).then((r) => r.data as CompareResult),
 
   search: (body: Record<string, unknown>) => http.post<SearchResult>('/retrieval/search', body).then((r) => r.data),
-  evaluation: (split: 'golden' | 'holdout', source: 'reference' | 'live' = 'reference') =>
+  evaluation: (split: EvalSplit, source: EvalSource = 'reference') =>
     http.get<EvalResults>('/retrieval/evaluation', { params: { split, source } }).then((r) => r.data),
   runEvaluation: (split: 'golden' | 'holdout') =>
     http.post<EvalResults>('/retrieval/evaluate', { split, with_answers: true }, { timeout: 600_000 }).then((r) => r.data),
 
+  dashboard: () => http.get<DashboardData>('/analytics/dashboard').then((r) => r.data),
   analytics: () => http.get<AnalyticsOverview>('/analytics/overview').then((r) => r.data),
   retrievalActivity: () => http.get<RetrievalActivity>('/analytics/retrieval').then((r) => r.data),
   health: () => http.get<Health>('/system/health').then((r) => r.data),
   metrics: () => http.get<SystemMetrics>('/system/metrics').then((r) => r.data),
+}
+
+export interface Account extends User {
+  active: boolean
+}
+
+export type EvalSplit = 'golden' | 'holdout' | 'holdout_v2' | 'holdout_v3'
+export type EvalSource = 'reference' | 'live' | 'offline'
+
+export interface DailyUsage {
+  date: string
+  queries: number
+  answered: number
+  abstained: number
+  avg_latency_ms: number | null
+}
+
+export interface DashboardData {
+  scope: 'system' | 'personal'
+  documents: { total: number; active: number; superseded: number; scheduled: number; failed: number; chunks: number; by_department: Record<string, number> }
+  queries: { total: number; answered: number; verified: number; answer_rate: number | null; avg_latency_ms: number | null; p95_latency_ms: number | null; daily: DailyUsage[] }
+  recent_activity: { type: 'query' | 'document'; id: string; title: string; at: string; status: string }[]
 }
 
 export interface CompareChange {
@@ -196,10 +280,12 @@ export interface AnalyticsOverview {
     with_conflicts: number
     abstention_rate: number | null
     avg_latency_ms: number | null
-    daily: { date: string; queries: number; abstained: number }[]
+    daily: DailyUsage[]
   }
   top_policies: { policy_id: string; title: string; count: number }[]
   departments: { department: string; count: number }[]
+  asking_departments: { department: string; count: number }[]
+  citations: { answers: number; fully_verified_rate: number | null; claims_checked: number; claims_supported_rate: number | null; answers_with_invalid_citations_removed: number }
   categories: { category: string; count: number }[]
   insufficient_evidence: { question: string; created_at: string; reason: string | null }[]
   feedback: { up: number; down: number; recent_negative: { query_id: string; comment: string | null; created_at: string }[] }

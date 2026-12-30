@@ -1,8 +1,9 @@
 import { BarChart3 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge, Card, EmptyState, ErrorBanner, PageHeader, Spinner, Stat } from '../../components/shared/ui'
 import { api, errorMessage, type AnalyticsOverview, type RetrievalActivity } from '../../services/api'
+import { formatMs } from '../../utils/format'
 
 export default function Analytics() {
   const [ov, setOv] = useState<AnalyticsOverview | null>(null)
@@ -27,6 +28,10 @@ export default function Analytics() {
         <Stat label="Indexed documents" value={ov.documents.total} hint={`${ov.documents.active} active · ${ov.documents.superseded} superseded · ${ov.documents.chunks} chunks`} />
         <Stat label="Total queries" value={q.total} hint={`${q.last_7_days} in the last 7 days`} />
         <Stat label="Insufficient evidence" value={q.abstention_rate == null ? '—' : `${Math.round(q.abstention_rate * 100)}%`} hint={`${q.abstained} questions abstained`} />
+        <Stat label="Fully verified answers" value={ov.citations.fully_verified_rate == null ? '—' : `${Math.round(ov.citations.fully_verified_rate * 100)}%`} hint={`${ov.citations.claims_checked} statements checked${ov.citations.claims_supported_rate == null ? '' : `, ${Math.round(ov.citations.claims_supported_rate * 100)}% supported`}`} />
+        <Stat label="Average response time" value={formatMs(q.avg_latency_ms)} hint={`retrieval ${formatMs(act.retrieval_latency_ms.mean)}`} />
+        <Stat label="Invalid citations removed" value={ov.citations.answers_with_invalid_citations_removed} hint="answers corrected before display" />
+        <Stat label="Conflicts disclosed" value={q.with_conflicts} hint="answers citing contradictory policies" />
         <Stat label="Feedback" value={`${ov.feedback.up} / ${ov.feedback.down}`} hint="helpful / not helpful" />
       </div>
 
@@ -65,6 +70,11 @@ export default function Analytics() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="p-4">
+          <div className="text-[13px] font-semibold">Questions by asker's department</div>
+          <ul className="mb-4 mt-2 space-y-1 text-[12.5px]">
+            {ov.asking_departments.map((d) => <li key={d.department} className="flex justify-between"><span className="text-muted">{d.department}</span><span className="score-badge">{d.count}</span></li>)}
+            {ov.asking_departments.length === 0 && <li className="text-subtle">—</li>}
+          </ul>
           <div className="text-[13px] font-semibold">Departments asked about</div>
           <ul className="mt-2 space-y-1 text-[12.5px]">
             {ov.departments.map((d) => <li key={d.department} className="flex justify-between"><span className="text-muted">{d.department}</span><span className="score-badge">{d.count}</span></li>)}
@@ -89,6 +99,23 @@ export default function Analytics() {
           </ul>
         </Card>
       </div>
+
+      {q.total > 0 && (
+        <Card className="mt-4 p-4">
+          <div className="text-[13px] font-semibold">Average response time per day (ms)</div>
+          <div className="mt-2 h-[180px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={q.daily} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="#E2E8F0" />
+                <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, borderColor: '#E2E8F0' }} formatter={(v) => [`${Math.round(Number(v))} ms`, 'Average']} />
+                <Line dataKey="avg_latency_ms" stroke="#257de0" strokeWidth={2} dot={{ r: 4, fill: '#257de0', stroke: '#fff', strokeWidth: 2 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      )}
 
       <Card className="mt-4">
         <div className="flex items-center justify-between border-b border-line px-4 py-2">

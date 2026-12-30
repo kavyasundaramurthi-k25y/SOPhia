@@ -1,6 +1,6 @@
 import { ArrowRight, GitCompare, Minus, PenLine, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Card, EmptyState, ErrorBanner, PageHeader, Select, Spinner, StatusBadge, cx } from '../../components/shared/ui'
 import { api, errorMessage, type CompareResult } from '../../services/api'
 import type { DocumentInfo } from '../../types'
@@ -12,6 +12,8 @@ export default function VersionCompare() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [view, setView] = useState<'changes' | 'side'>('changes')
+  const [onDate, setOnDate] = useState('')
+  const [filter, setFilter] = useState('')
   const policy = params.get('policy') ?? ''
 
   useEffect(() => {
@@ -39,6 +41,11 @@ export default function VersionCompare() {
     api.compare(oldId, newId).then(setResult).catch((e) => setError(errorMessage(e))).finally(() => setLoading(false))
   }, [oldId, newId])
 
+  // the version in effect on a day: the newest one whose effective date is not later
+  const inEffect = onDate ? versions.filter((v) => ['active', 'superseded', 'scheduled'].includes(v.status) && (v.effective_date ?? '') <= onDate).pop() : undefined
+  const needle = filter.trim().toLowerCase()
+  const changes = (result?.changes ?? []).filter((c) => !needle || `${c.section} ${c.old_text ?? ''} ${c.new_text ?? ''}`.toLowerCase().includes(needle))
+
   const set = (k: string, v: string) => setParams((p) => { p.set(k, v); return p })
 
   return (
@@ -63,6 +70,26 @@ export default function VersionCompare() {
           </div>
         </Card>
       )}
+      {versions.length > 0 && (
+        <Card className="mb-4 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[13px] font-semibold">Version history</h2>
+            <label className="flex items-center gap-2 text-[12.5px] text-muted">Which version applied on
+              <input type="date" value={onDate} onChange={(e) => setOnDate(e.target.value)} className="h-8 rounded-lg border border-line px-2 text-[12.5px] text-ink" />
+            </label>
+          </div>
+          <ol className="mt-3 flex flex-wrap gap-2">
+            {versions.map((v) => (
+              <li key={v.id}>
+                <Link to={`/documents/${encodeURIComponent(v.id)}`} className={cx('flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[12.5px] hover:border-brand/50', inEffect?.id === v.id ? 'border-brand bg-brand-soft' : 'border-line')}>
+                  <span className="policy-id font-medium">v{v.version}</span><span className="text-subtle">from {v.effective_date ?? 'unknown'}</span><StatusBadge status={v.status} />
+                </Link>
+              </li>
+            ))}
+          </ol>
+          {onDate && <p className="mt-2 text-[12.5px] text-muted" aria-live="polite">{inEffect ? `Version ${inEffect.version} was in effect on ${onDate}.` : `No version of this policy was in effect on ${onDate}.`}</p>}
+        </Card>
+      )}
       {loading && <Spinner label="Comparing…" />}
       {result && !loading && (
         <>
@@ -75,15 +102,17 @@ export default function VersionCompare() {
               </Card>
             ))}
           </div>
-          <div className="mb-3 flex gap-2">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
             <Badge color="teal"><Plus className="h-3 w-3" /> {result.summary.added} added</Badge>
             <Badge color="red"><Minus className="h-3 w-3" /> {result.summary.removed} removed</Badge>
             <Badge color="amber"><PenLine className="h-3 w-3" /> {result.summary.modified} modified</Badge>
+            {view === 'changes' && <input value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Search changes" placeholder="Search changed clauses" className="ml-auto h-8 w-full rounded-lg border border-line px-2.5 text-[13px] sm:w-60" />}
           </div>
           {view === 'changes' ? (
             <Card>
               <ul className="divide-y divide-line">
-                {result.changes.map((c, i) => (
+                {changes.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-subtle">{needle ? 'No changed clause matches this search.' : 'These versions have the same clauses.'}</li>}
+                {changes.map((c, i) => (
                   <li key={i} className="px-4 py-3">
                     <div className="mb-1 flex items-center gap-2 text-[11px] text-subtle">
                       <Badge color={c.type === 'added' ? 'teal' : c.type === 'removed' ? 'red' : 'amber'}>{c.type}</Badge>

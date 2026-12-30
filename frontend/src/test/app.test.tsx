@@ -59,7 +59,7 @@ describe('SOPhia UI', () => {
     renderApp()
     const box = await screen.findByLabelText('Ask a question')
     await userEvent.type(box, 'What is the international travel per diem limit?{Enter}')
-    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'All', 'auto')
+    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'All', 'auto', expect.any(Function))
     expect(await screen.findByText('Verified from 1 official policy')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Open source 1/ })).toBeInTheDocument()
   })
@@ -70,7 +70,7 @@ describe('SOPhia UI', () => {
     renderApp()
     await userEvent.click(await screen.findByRole('button', { name: 'Finance' }))
     await userEvent.click(screen.getByRole('button', { name: /What is the international travel per diem limit\?/ }))
-    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'Finance', 'auto')
+    expect(ask).toHaveBeenCalledWith('What is the international travel per diem limit?', 'Finance', 'auto', expect.any(Function))
   })
 
   it('opens the citation drawer with metadata and highlighted evidence', async () => {
