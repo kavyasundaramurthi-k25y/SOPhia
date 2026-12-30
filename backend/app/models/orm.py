@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
@@ -48,18 +49,60 @@ class Document(Base):
 
 
 class UserAccount(Base):
-    """Accounts for SOPHIA_AUTH_MODE=password (unused in demo mode)."""
+    """Accounts for SOPHIA_AUTH_MODE=password (unused in demo mode).
+
+    ``username`` never changes: it owns the question history."""
 
     __tablename__ = "user_accounts"
 
+    uid: Mapped[str | None] = mapped_column(String(32), unique=True, default=lambda: uuid.uuid4().hex)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True, nullable=True)
     username: Mapped[str] = mapped_column(String(64), primary_key=True)
     display_name: Mapped[str] = mapped_column(String(128))
-    role: Mapped[str] = mapped_column(String(16))  # employee | admin | developer
+    role: Mapped[str] = mapped_column(String(16))  # employee | admin | developer | demo
     department: Mapped[str] = mapped_column(String(64))
     departments: Mapped[list] = mapped_column(JSON, default=list)
     password_hash: Mapped[str] = mapped_column(String(256))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    must_change_password: Mapped[bool | None] = mapped_column(Boolean, default=False)
+    failed_logins: Mapped[int | None] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class AuthSession(Base):
+    """A signed-in browser. Only hashes of its refresh tokens are stored."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), index=True)
+    previous_hash: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    rotated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AppSetting(Base):
+    """Settings changed by an administrator at run time."""
+
+    __tablename__ = "app_settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Page(Base):
@@ -105,6 +148,8 @@ class QueryLog(Base):
     category: Mapped[str | None] = mapped_column(String(64), nullable=True)
     cited_documents: Mapped[list] = mapped_column(JSON, default=list)
     response: Mapped[dict] = mapped_column(JSON, default=dict)
+    # internal classification for administrators; may say more than the user was told
+    answerability: Mapped[str | None] = mapped_column(String(32), nullable=True)
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
     retrieval_ms: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

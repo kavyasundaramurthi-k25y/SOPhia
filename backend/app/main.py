@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import chat, documents, retrieval, system
+from app.api.routes import auth, chat, documents, retrieval, system
 from app.core.config import REPO_ROOT, get_settings
 from app.core.errors import SophiaError
 from app.core.logging import configure_logging
@@ -135,7 +135,7 @@ def create_app() -> FastAPI:
         log.exception("Unhandled error")
         return JSONResponse(status_code=500, content={"error": "internal_error", "message": "Unexpected server error"})
 
-    for r in (system.router, documents.router, chat.router, retrieval.router):
+    for r in (auth.router, system.router, documents.router, chat.router, retrieval.router):
         app.include_router(r, prefix=s.api_prefix)
 
     @app.get("/", include_in_schema=False)

@@ -1,17 +1,20 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 DepartmentScope = Literal["All", "HR & Benefits", "IT Security", "Finance", "Operations"]
 Department = Literal["HR & Benefits", "IT Security", "Finance", "Operations"]
-Role = Literal["employee", "admin", "developer"]
+Role = Literal["employee", "admin", "developer", "demo"]
+Email = Annotated[str, AfterValidator(lambda v: v.strip().lower()),
+                  Field(max_length=254, pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")]
+Password = Annotated[str, Field(min_length=12, max_length=256)]
 
 
 class LoginRequest(BaseModel):
-    username: str = Field(min_length=1, max_length=64)
+    username: str = Field(min_length=1, max_length=254, description="User name or email address")
     password: str | None = Field(default=None, max_length=256)
 
 
@@ -21,24 +24,76 @@ class UserOut(BaseModel):
     role: str
     department: str
     departments: list[str]
+    uid: str | None = None
+    email: str | None = None
+    must_change_password: bool = False
 
 
 class AccountCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=64, pattern=r"^[A-Za-z0-9._@-]+$")
+    username: str | None = Field(default=None, min_length=3, max_length=64, pattern=r"^[A-Za-z0-9._@+-]+$",
+                                 description="Permanent; defaults to the email address")
+    email: Email
     display_name: str = Field(min_length=1, max_length=128)
     role: Role = "employee"
     department: Department
     departments: list[Department] = Field(default_factory=list, description="Departments whose restricted documents may be read")
-    password: str = Field(min_length=12, max_length=256)
+    password: Password
+    must_change_password: bool = Field(default=True, description="Ask for a new password at the first sign-in")
 
 
 class AccountPatch(BaseModel):
     active: bool | None = None
-    password: str | None = Field(default=None, min_length=12, max_length=256)
+    display_name: str | None = Field(default=None, min_length=1, max_length=128)
+    email: Email | None = None
+    role: Role | None = None
+    department: Department | None = None
+    departments: list[Department] | None = None
+    password: Password | None = Field(default=None, description="Temporary password; the user must replace it")
+
+
+class AccountOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    uid: str | None
+    username: str
+    display_name: str
+    email: str | None
+    role: str
+    department: str
+    departments: list[str]
+    active: bool
+    must_change_password: bool | None
+    locked_until: datetime | None
+    last_login_at: datetime | None
+    created_at: datetime
+    updated_at: datetime | None
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: Password
+
+
+class ForgotPassword(BaseModel):
+    email: Email
+
+
+class ResetPassword(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: Password
+
+
+class AuthSettingsPatch(BaseModel):
+    demo_access: bool | None = None
+    demo_department: Department | None = None
+    session_days: int | None = Field(default=None, ge=1, le=90)
+    lockout_attempts: int | None = Field(default=None, ge=3, le=50)
+    disclose_restricted_matches: bool | None = None
 
 
 class LoginResponse(BaseModel):
     token: str
+    expires_in: int = Field(description="Seconds until the access token expires")
     user: UserOut
 
 

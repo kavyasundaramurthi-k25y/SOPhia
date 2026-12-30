@@ -35,7 +35,10 @@ def build_filter(user: User | None, scope: SearchScope) -> models.Filter:
         must.append(models.FieldCondition(key="document_id", match=models.MatchAny(any=scope.document_ids)))
     if scope.policy_ids:
         must.append(models.FieldCondition(key="policy_id", match=models.MatchAny(any=scope.policy_ids)))
-    if user is not None and not user.is_admin:
+    if user is not None and user.is_demo:
+        must.append(models.FieldCondition(key="visibility", match=models.MatchValue(value="public")))
+        must.append(models.FieldCondition(key="department", match=models.MatchValue(value=user.department)))
+    elif user is not None and not user.is_admin:
         allowed = [models.FieldCondition(key="visibility", match=models.MatchValue(value="public"))]
         if user.departments:
             allowed.append(

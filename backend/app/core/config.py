@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -43,14 +44,39 @@ class Settings(BaseSettings):
     cors_origin_regex: str = ""
     # Secret used to sign session tokens. MUST be overridden outside development.
     secret_key: str = "dev-only-change-me"
-    token_ttl_hours: int = 12
+    access_token_minutes: int = Field(default=15, ge=1, le=1440)
+    refresh_token_days: int = Field(default=7, ge=1, le=90)
+    # The refresh cookie. "none" is needed when the UI is on another site than
+    # the API; it requires HTTPS. Empty cookie_secure = on in production.
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    cookie_secure: bool | None = None
     # demo     – named accounts without passwords (local evaluation, public demos)
-    # password – accounts in the database, scrypt-hashed passwords
+    # password – accounts in the database, Argon2id-hashed passwords
     # Empty means "demo" in development; production must choose explicitly.
     auth_mode: str = ""
     # First administrator, created at start-up in password mode if missing.
     admin_username: str = "admin"
     admin_password: str | None = None
+    admin_email: str | None = None
+    # Password mode only: a "try the demo" button that opens a read-only guest
+    # session limited to the public documents of one department.
+    demo_access_enabled: bool = False
+    demo_department: str = "HR & Benefits"
+    lockout_attempts: int = 10  # wrong passwords in a row before an account is locked
+    lockout_minutes: int = 15
+    reset_token_minutes: int = 30
+    # Tell users when a refusal is due to a document they may not open. Off by
+    # default: even without a title, this reveals that such a document exists.
+    disclose_restricted_matches: bool = False
+
+    # ---- mail (password reset) ---------------------------------------------
+    app_url: str = "http://localhost:8080"  # address of the web UI, used in reset links
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "sophia@localhost"
+    smtp_starttls: bool = True
 
     # ---- rate limits (requests per minute; 0 = unlimited) ------------------
     rate_limit_enabled: bool = True
@@ -59,6 +85,7 @@ class Settings(BaseSettings):
     rate_limit_evaluate_per_min: int = 3
     rate_limit_login_ip_per_min: int = 60
     rate_limit_login_user_per_min: int = 8
+    rate_limit_reset_per_min: int = 5
 
     # ---- storage -----------------------------------------------------------
     data_dir: Path = BACKEND_ROOT / "data"
@@ -137,6 +164,10 @@ class Settings(BaseSettings):
     # verification; otherwise the verbatim extractive answer is used instead
     # (the reason is recorded in generation.fallback_reason).
     llm_require_verified: bool = True
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.environment == "production" if self.cookie_secure is None else self.cookie_secure
 
     @property
     def resolved_auth_mode(self) -> str:

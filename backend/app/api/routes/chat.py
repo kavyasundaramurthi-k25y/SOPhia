@@ -17,7 +17,7 @@ from app.core.errors import NotFoundError, SophiaError
 from app.core.ratelimit import limit_user
 from app.core.security import User
 from app.database.session import get_db
-from app.models.orm import Feedback, QueryLog
+from app.models.orm import Document, Feedback, QueryLog
 from app.schemas.api import ChatQuery, FeedbackIn
 from app.services.generation.answerer import AskOptions, answer_question
 
@@ -85,7 +85,24 @@ def history_item(query_id: str, db: Session = Depends(get_db), user: User = Depe
     r = db.get(QueryLog, query_id)
     if r is None or (r.username != user.username and not user.is_admin):
         raise NotFoundError("Query not found")
-    return r.response
+    return _without_lost_access(db, r.response, user)
+
+
+def _without_lost_access(db: Session, response: dict, user: User) -> dict:
+    """A stored answer quotes documents. If the user may no longer read one of
+    them (changed department, newly restricted document), withhold the answer."""
+    ids = {x.get("document_id") for k in ("citations", "sources") for x in response.get(k, [])}
+    hidden = {d.id for d in db.scalars(select(Document).where(Document.id.in_(ids))) if not user.can_read(d.visibility, d.department)}
+    if not hidden:
+        return response
+    keep = {k: response[k] for k in ("query_id", "question", "intent", "version_scope", "department_scope", "generation", "latency_ms")
+            if k in response}
+    return {**keep, "answer": "This answer used a document you can no longer open, so it is hidden.", "status": "abstained", "abstained": True,
+            "abstain_reason": "Your access has changed since you asked this question.", "verification": None, "evidence_strength": None,
+            "citations": [], "claims": [], "sources": [], "conflicts": [], "version_notes": [], "safety_notes": [], "follow_ups": [],
+            "faithfulness": 0.0, "validation_issues": [],
+            "retrieval": {"timings_ms": {}, "config": {}, "dense_candidates": 0, "sparse_candidates": 0, "fused_candidates": 0,
+                          "evidence_tokens": 0, "coverage": 0, "context_trace": []}}
 
 
 @router.post("/feedback", status_code=201, summary="Rate an answer")

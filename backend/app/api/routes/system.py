@@ -7,88 +7,16 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, optional_user, require_admin, require_technical
-from app.core import ratelimit
 from app.core.config import get_settings
-from app.core.errors import Conflict, NotFoundError, ValidationFailed
-from app.core.security import DEMO_USERS, User, authenticate, hash_password, issue_token
+from app.core.security import User
 from app.database.session import get_db
-from app.models.orm import Document, UserAccount
-from app.schemas.api import AccountCreate, AccountPatch, LoginRequest, LoginResponse, UserOut
+from app.models.orm import Document
 from app.services.analytics.service import dashboard, overview, retrieval_activity
 from app.services.generation.llm import get_llm, last_call
 from app.utils import metrics
 from app.utils.text import token_counter_name
 
 router = APIRouter()
-
-
-# ------------------------------------------------------------------ auth
-@router.post("/auth/login", response_model=LoginResponse, tags=["auth"], summary="Sign in",
-             dependencies=[Depends(ratelimit.limit_login)])
-def login(body: LoginRequest):
-    if get_settings().resolved_auth_mode == "password":
-        ratelimit.check(f"login-user:{body.username.lower()}", get_settings().rate_limit_login_user_per_min)
-    user = authenticate(body.username, body.password)
-    return {"token": issue_token(user.username), "user": user.to_dict()}
-
-
-@router.get("/auth/config", tags=["auth"], summary="How users sign in to this server")
-def auth_config():
-    return {"mode": get_settings().resolved_auth_mode}
-
-
-@router.get("/auth/me", response_model=UserOut, tags=["auth"])
-def me(user: User = Depends(current_user)):
-    return user.to_dict()
-
-
-@router.get("/auth/users", response_model=list[UserOut], tags=["auth"], summary="Demo accounts (empty in password mode)")
-def users():
-    if get_settings().resolved_auth_mode == "password":
-        return []
-    return [u.to_dict() for u in DEMO_USERS.values()]
-
-
-def _require_password_mode() -> None:
-    if get_settings().resolved_auth_mode != "password":
-        raise Conflict("Accounts can only be managed when SOPHIA_AUTH_MODE=password")
-
-
-def _account(a: UserAccount) -> dict:
-    return {"username": a.username, "display_name": a.display_name, "role": a.role, "department": a.department,
-            "departments": a.departments, "active": a.active}
-
-
-@router.get("/auth/accounts", tags=["auth"], summary="All accounts (admin, password mode)")
-def accounts(db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    return [_account(a) for a in db.scalars(select(UserAccount).order_by(UserAccount.username))]
-
-
-@router.post("/auth/accounts", status_code=201, tags=["auth"], summary="Create an account (admin, password mode)")
-def create_account(body: AccountCreate, db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    if db.get(UserAccount, body.username):
-        raise Conflict(f"Account '{body.username}' already exists")
-    a = UserAccount(username=body.username, display_name=body.display_name, role=body.role, department=body.department,
-                    departments=list(body.departments), password_hash=hash_password(body.password), active=True)
-    db.add(a)
-    return _account(a)
-
-
-@router.patch("/auth/accounts/{username}", tags=["auth"], summary="Deactivate or reset an account (admin, password mode)")
-def patch_account(username: str, body: AccountPatch, db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    a = db.get(UserAccount, username)
-    if a is None:
-        raise NotFoundError("Account not found")
-    if body.active is False and username == user.username:
-        raise ValidationFailed("You cannot deactivate your own account")
-    if body.active is not None:
-        a.active = body.active
-    if body.password:
-        a.password_hash = hash_password(body.password)
-    return _account(a)
 
 
 # ------------------------------------------------------------- analytics
