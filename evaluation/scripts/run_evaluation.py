@@ -171,6 +171,8 @@ def to_markdown(res: dict) -> str:
            f"verified-only: {env.get('llm_require_verified')})" if env['llm_provider'] != 'none' else " (extractive answers)")
         + ".",
         "",
+        f"Evidence check: `{env.get('evidence_check', 'word-overlap')}`.",
+        "",
         f"Fallback models in use: {env.get('fallback_models', 'n/a')}.",
         "",
         f"Configuration: chunk {env['chunk_max_tokens']}/{env['chunk_overlap_tokens']} tokens, dense_top_k {env['dense_top_k']}, "

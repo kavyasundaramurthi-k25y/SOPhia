@@ -334,7 +334,7 @@ def test_stream_reports_stages_then_the_verified_answer(client, users):
     r = client.post(f"{API}/chat/stream", headers=users["ana.employee"], json=body)
     assert r.headers["content-type"].startswith("text/event-stream")
     ev = read_events(r.text)
-    assert [d["stage"] for n, d in ev if n == "stage"] == ["retrieving", "selecting", "generating", "verifying"]
+    assert [d["stage"] for n, d in ev if n == "stage"] == ["retrieving", "selecting", "evaluating", "generating", "verifying"]
     assert ev[-1][0] == "answer" and ev[-1][1]["status"] == "verified"
     assert client.post(f"{API}/chat/stream", json=body).status_code == 401
 

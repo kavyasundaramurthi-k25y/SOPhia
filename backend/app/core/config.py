@@ -111,6 +111,10 @@ class Settings(BaseSettings):
     sparse_model: str = "Qdrant/bm25"
     reranker_backend: str = "auto"  # auto | cross-encoder | fallback | none
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # Judges whether the best passages answer the question (see answerability.py).
+    # auto = the model, or the word-overlap check if it cannot be loaded
+    evidence_backend: str = "auto"  # auto | model | lexical
+    evidence_model: str = "Alibaba-NLP/gte-reranker-modernbert-base"
     model_cache_dir: Path = REPO_ROOT.parent / ".model_cache"
     # With "auto" backends, a model that fails to load falls back to the offline
     # implementation. The fallback is always reported (health, evaluation), but
@@ -141,6 +145,16 @@ class Settings(BaseSettings):
     # cross-encoder logits: keep passages within this margin of the best logit
     max_rerank_margin_cross_encoder: float = 6.0
     min_fused_rank_for_evidence: int = 20
+    # Evidence model logit a passage needs to count as an answer, chosen on the
+    # development sets; how many of the best passages it reads.
+    min_evidence_score: float = 1.77
+    evidence_passages: int = 3
+    evidence_sentences: int = 8  # sentences it reads to choose what to quote
+    evidence_sentence_weight: float = 4.0
+    strong_evidence_margin: float = 0.25  # this far above the minimum counts as strong evidence
+    follow_up_allowance: float = 0.7  # lower bar for "... and who approves it?"
+    evidence_margin: float = 0.4  # passages this far below still support an answer that another passage gives
+    # ---- word-overlap check, only used without the evidence model ----
     # IDF-weighted share of specific query terms that must appear in evidence
     min_evidence_coverage: float = 0.6
     # A cross-encoder judges meaning, so a passage it scores clearly as an answer

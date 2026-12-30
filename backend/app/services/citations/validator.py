@@ -27,7 +27,7 @@ from app.utils.text import content_terms, extract_numbers, split_sentences
 
 CITE_RE = re.compile(r"\[(\d{1,2})\]")
 META_RE = re.compile(r"^(interpretation:|note:|in summary|i don't have enough)", re.I)
-SYSTEM_NOTE_RE = re.compile(r"^\*\*(version note|conflicting policies|version selected):\*\*", re.I)
+SYSTEM_NOTE_RE = re.compile(r"^\*\*(version note|conflicting policies|version selected|not covered):\*\*", re.I)
 
 
 @dataclass

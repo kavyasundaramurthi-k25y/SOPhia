@@ -20,6 +20,7 @@ const SAMPLES = [
 const STAGE_TEXT = {
   retrieving: 'Searching policies…',
   selecting: 'Selecting the best evidence…',
+  evaluating: 'Checking whether the evidence answers the question…',
   generating: 'Writing the answer…',
   verifying: 'Checking every statement against its source…',
 }

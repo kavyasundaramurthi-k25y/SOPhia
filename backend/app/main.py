@@ -65,9 +65,12 @@ def _fail_interrupted_documents() -> None:
 
 def _warm_models() -> None:
     try:
+        from app.services.context.evidence_model import get_evidence_model
         from app.services.retrieval.hybrid import get_retriever
 
         get_retriever().search("warm up", mode="hybrid_rerank")
+        if (evidence := get_evidence_model()) is not None:
+            evidence.score("warm up", ["warm up"])
     except Exception as exc:  # noqa: BLE001
         log.warning("Model warm-up failed: %s", exc)
 

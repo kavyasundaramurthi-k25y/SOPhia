@@ -72,7 +72,7 @@ http.interceptors.response.use(undefined, async (err) => {
   return Promise.reject(err)
 })
 
-export type AskStage = 'retrieving' | 'selecting' | 'generating' | 'verifying'
+export type AskStage = 'retrieving' | 'selecting' | 'evaluating' | 'generating' | 'verifying'
 
 /** Ask over server-sent events: progress stages first, then the verified answer. */
 async function askStream(question: string, department: DepartmentScope, version_scope: VersionScope, onStage?: (s: AskStage) => void): Promise<ChatResponse> {
@@ -350,7 +350,7 @@ export interface AnalyticsOverview {
   asking_departments: { department: string; count: number }[]
   citations: { answers: number; fully_verified_rate: number | null; claims_checked: number; claims_supported_rate: number | null; answers_with_invalid_citations_removed: number }
   categories: { category: string; count: number }[]
-  insufficient_evidence: { question: string; created_at: string; reason: string | null }[]
+  insufficient_evidence: { question: string; created_at: string; reason: string | null; restricted_match?: boolean }[]
   feedback: { up: number; down: number; recent_negative: { query_id: string; comment: string | null; created_at: string }[] }
 }
 

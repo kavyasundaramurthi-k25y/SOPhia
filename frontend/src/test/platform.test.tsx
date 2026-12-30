@@ -88,6 +88,20 @@ describe('pages', () => {
     expect(await screen.findByRole('img', { name: 'Not configured' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['ANSWERABLE', 'Answered'], ['PARTIALLY_ANSWERABLE', 'Partially answered'], ['CONFLICTED', 'Conflicting policies'],
+    ['WRONG_VERSION', 'No policy for that date or version'], ['UNAUTHORIZED', 'No access'], ['UNANSWERABLE', 'Insufficient evidence'],
+  ] as const)('labels %s answers', async (status, label) => {
+    signedInAs(ana)
+    const refused = ['WRONG_VERSION', 'UNAUTHORIZED', 'UNANSWERABLE'].includes(status)
+    vi.spyOn(api, 'ask').mockResolvedValue({ ...answer, abstained: refused, status: refused ? 'abstained' : 'verified', abstain_reason: refused ? 'Because.' : null,
+      citations: refused ? [] : answer.citations, answerability: { status, explanation: '', supported: [], missing: [], asked_about: '1 March 2019' } })
+    renderApp()
+    await userEvent.type(await screen.findByLabelText('Ask a question'), 'per diem?{Enter}')
+    expect(await screen.findByText(label)).toBeInTheDocument()
+    expect(screen.getByText('Asked about 1 March 2019')).toBeInTheDocument()
+  })
+
   it('opens the closest passages when it refuses to answer', async () => {
     signedInAs(ana)
     vi.spyOn(api, 'ask').mockResolvedValue({ ...answer, answer: 'I could not find enough evidence.', status: 'abstained', abstained: true, abstain_reason: 'Key terms are missing.', verification: null, citations: [], follow_ups: [] })

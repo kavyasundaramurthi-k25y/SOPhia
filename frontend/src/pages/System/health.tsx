@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, CircleMinus, XCircle } from 'lucide-react'
 
 export const COMPONENT_LABELS: Record<string, string> = {
   api: 'FastAPI backend', database: 'Application database', qdrant: 'Qdrant vector database', embedding_model: 'Dense embedding model',
-  sparse_model: 'BM25 sparse encoder', hybrid_retrieval: 'Hybrid retrieval (RRF)', reranker: 'Reranker', llm: 'LLM provider',
+  sparse_model: 'BM25 sparse encoder', hybrid_retrieval: 'Hybrid retrieval (RRF)', reranker: 'Reranker', evidence_model: 'Evidence model', llm: 'LLM provider',
   indexing: 'Document processing pipeline',
 }
 

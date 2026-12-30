@@ -25,9 +25,14 @@ class SearchScope:
     version_scope: str = "active"  # active | all | historical
     document_ids: list[str] = field(default_factory=list)
     policy_ids: list[str] = field(default_factory=list)
+    # Only what the user may NOT read. Used to classify a refusal in the query
+    # log; the passages themselves never leave the server.
+    unreadable_only: bool = False
 
 
 def build_filter(user: User | None, scope: SearchScope) -> models.Filter:
+    if scope.unreadable_only:
+        return _unreadable_filter(user, scope)
     must: list = [models.FieldCondition(key="status", match=models.MatchAny(any=VERSION_SCOPES.get(scope.version_scope, ["active"])))]
     if scope.department and scope.department != "All":
         must.append(models.FieldCondition(key="department", match=models.MatchValue(value=scope.department)))
@@ -49,3 +54,11 @@ def build_filter(user: User | None, scope: SearchScope) -> models.Filter:
             )
         must.append(models.Filter(should=allowed))
     return models.Filter(must=must)
+
+
+def _unreadable_filter(user: User | None, scope: SearchScope) -> models.Filter:
+    readable = build_filter(user, SearchScope(version_scope=scope.version_scope)).must[1:]
+    status = models.FieldCondition(key="status", match=models.MatchAny(any=VERSION_SCOPES.get(scope.version_scope, ["active"])))
+    if not readable:  # administrators read everything: match nothing
+        return models.Filter(must=[status, models.FieldCondition(key="document_id", match=models.MatchAny(any=["-"]))])
+    return models.Filter(must=[status], must_not=[models.Filter(must=readable)])

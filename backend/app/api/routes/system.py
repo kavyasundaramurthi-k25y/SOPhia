@@ -139,6 +139,16 @@ def health(db: Session = Depends(get_db), user: User | None = Depends(optional_u
         d["is_cross_encoder"] = r.is_cross_encoder
         return d
 
+    def evidence():
+        from app.services.context.evidence_model import probe
+
+        d = dict(_cached_probe("evidence", probe))
+        if not d["inference_ok"]:
+            d["_status"] = "error"
+        elif d["backend"] == "word-overlap" and get_reranker().is_cross_encoder:
+            d["_status"] = "degraded"  # works, but refuses many questions the policies do answer
+        return d
+
     def llm():
         p = get_llm()
         d = {"provider": p.name, "model": p.model or None, "configured": p.available,
@@ -164,7 +174,8 @@ def health(db: Session = Depends(get_db), user: User | None = Depends(optional_u
         return {"uptime_s": round(time.time() - metrics.STARTED_AT), "environment": get_settings().environment}
 
     comps = {"api": _component(api), "database": _component(database), "qdrant": _component(qdrant), "embedding_model": _component(dense),
-             "sparse_model": _component(sparse), "hybrid_retrieval": _component(hybrid), "reranker": _component(reranker), "llm": _component(llm),
+             "sparse_model": _component(sparse), "hybrid_retrieval": _component(hybrid), "reranker": _component(reranker),
+             "evidence_model": _component(evidence), "llm": _component(llm),
              "indexing": _component(indexing)}
     overall = "ok" if all(c["status"] in ("ok", "not_configured") for c in comps.values()) else "degraded"
     real = (comps["embedding_model"]["status"] == "ok" and comps["reranker"]["status"] == "ok"

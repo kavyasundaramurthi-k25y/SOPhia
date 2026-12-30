@@ -75,7 +75,7 @@ def main() -> None:
         api.create_repo(args.space, repo_type="space", space_sdk="docker", private=args.private, exist_ok=True)
 
         secrets_to_set = {"SOPHIA_SECRET_KEY": os.environ.get("SOPHIA_SECRET_KEY") or secrets.token_urlsafe(48)}
-        for k in ("SOPHIA_ADMIN_PASSWORD", "SOPHIA_LLM_API_KEY", "SOPHIA_QDRANT_URL", "SOPHIA_QDRANT_API_KEY"):
+        for k in ("SOPHIA_ADMIN_PASSWORD", "SOPHIA_LLM_API_KEY", "SOPHIA_QDRANT_URL", "SOPHIA_QDRANT_API_KEY", "SOPHIA_SMTP_PASSWORD"):
             if os.environ.get(k):
                 secrets_to_set[k] = os.environ[k]
         existing = {v.key for v in api.get_space_secrets(args.space)} if hasattr(api, "get_space_secrets") else set()
@@ -86,10 +86,13 @@ def main() -> None:
         print("secrets set:", ", ".join(secrets_to_set))
 
         variables = {"SOPHIA_AUTH_MODE": "demo" if args.demo_auth else "password",
+                     # the web UI runs on another site, so the session cookie must be sent across sites
+                     "SOPHIA_COOKIE_SAMESITE": "none",
                      "SOPHIA_CORS_ORIGINS": json.dumps(args.cors_origin or ["http://localhost:5173"])}
         if args.cors_origin_regex:
             variables["SOPHIA_CORS_ORIGIN_REGEX"] = args.cors_origin_regex
-        for k in ("SOPHIA_LLM_PROVIDER", "SOPHIA_LLM_MODEL", "SOPHIA_ADMIN_USERNAME"):
+        for k in ("SOPHIA_LLM_PROVIDER", "SOPHIA_LLM_MODEL", "SOPHIA_ADMIN_USERNAME", "SOPHIA_ADMIN_EMAIL", "SOPHIA_APP_URL",
+                  "SOPHIA_DEMO_ACCESS_ENABLED", "SOPHIA_SMTP_HOST", "SOPHIA_SMTP_PORT", "SOPHIA_SMTP_USERNAME", "SOPHIA_SMTP_FROM"):
             if os.environ.get(k):
                 variables[k] = os.environ[k]
         for k, v in variables.items():

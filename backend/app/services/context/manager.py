@@ -13,7 +13,8 @@ Pipeline (each step recorded in ``ContextResult.trace`` for inspection):
  5. source diversity         – at most N chunks per document
  6. token budget             – greedy by rank; oversize passages are compressed
                                to their query-relevant sentences (tables kept)
- 7. sufficiency check        – key query terms must be covered by the evidence
+ 7. sufficiency              – see answerability.py. Without the evidence model:
+                               key query terms must be covered by the evidence
  8. conflict detection       – differing numeric facts about the same subject
                                across different active documents
 """
@@ -27,8 +28,10 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.services.context.answerability import Part, assess_part
+from app.services.context.evidence_model import EvidenceModel, get_evidence_model
 from app.services.context.query_analysis import QueryIntent
-from app.services.reranking.reranker import get_reranker
+from app.services.reranking.reranker import CrossEncoderReranker, get_reranker
 from app.services.retrieval.corpus_stats import idf, max_idf
 from app.services.retrieval.hybrid import Hit
 from app.utils.text import content_terms, count_tokens, extract_numbers, split_sentences, stem
@@ -111,6 +114,9 @@ class ContextResult:
     safety_notes: list[str]
     trace: list[dict]
     token_count: int
+    parts: list[Part] = field(default_factory=list)  # filled by the evidence model
+    model: EvidenceModel | None = None
+    missing_terms: list[str] = field(default_factory=list)  # explains a refusal, decides nothing
 
     def prompt_block(self) -> str:
         return "\n\n".join(f"{e.header()}\n<<<\n{e.text}\n>>>" for e in self.evidence)
@@ -171,12 +177,19 @@ def _facts(text: str) -> list[tuple[set[str], set[str], str]]:
     return out
 
 
-def detect_conflicts(evidence: list[Evidence], query_terms: set[str]) -> tuple[list[dict], list[str]]:
+def _value_kinds(numbers: set[str]) -> set[str]:
+    return {"money" if "$" in n else "share" if "%" in n else "time" for n in numbers}
+
+
+def detect_conflicts(evidence: list[Evidence], query_terms: set[str], relevance=None) -> tuple[list[dict], list[str]]:
     """Return (conflicts between different active documents, per-policy version notes).
 
     A conflict requires two strongly relevant passages from different active
     policies whose sentences share specific (high-IDF) query terms but state
-    different numeric values."""
+    different numeric values. ``relevance`` (statements -> scores, None = not
+    relevant) decides which differences matter to the question."""
+    found: dict[tuple[int, int], dict[tuple[str, str], float]] = {}
+    similar = 0.2 if relevance else 0.3  # looser when meaning is checked as well
     best: dict[tuple[int, int], tuple[float, str, str]] = {}
     scores = [e.hit.rerank_score if e.hit.rerank_score is not None else e.hit.score for e in evidence]
     top = max(scores) if scores else 0.0
@@ -194,11 +207,24 @@ def detect_conflicts(evidence: list[Evidence], query_terms: set[str]) -> tuple[l
             for ta, na, sa in _facts(a.text):
                 for tb, nb, sb in _facts(b.text):
                     shared = ta & tb
-                    if _jaccard(ta, tb) < 0.3 or len(shared) < 2 or not (shared & specific) or na == nb or (na & nb):
+                    if _jaccard(ta, tb) < similar or len(shared) < 2 or not (shared & specific) or na == nb or (na & nb):
+                        continue
+                    if relevance and not (_value_kinds(na) & _value_kinds(nb)):
                         continue
                     score = len(shared & specific) + _jaccard(ta, tb)
+                    found.setdefault((a.n, b.n), {})[(sa, sb)] = score
                     if score > best.get((a.n, b.n), (-1.0, "", ""))[0]:
                         best[(a.n, b.n)] = (score, sa, sb)
+    if relevance:
+        best = {}
+        texts = list(dict.fromkeys(t for pairs in found.values() for pair in pairs for t in pair))
+        judged = dict(zip(texts, relevance(texts), strict=True)) if texts else {}
+        for key, pairs in found.items():
+            # a difference only matters if both sides answer the question
+            ok = {pair: min(judged[pair[0]], judged[pair[1]]) for pair in pairs if None not in (judged[pair[0]], judged[pair[1]])}
+            if ok:
+                sa, sb = max(ok, key=ok.__getitem__)
+                best[key] = (ok[(sa, sb)], sa, sb)
     by_n = {e.n: e for e in evidence}
     conflicts = []
     for (na_, nb_), (_, sa, sb) in sorted(best.items(), key=lambda kv: -kv[1][0])[:2]:
@@ -224,17 +250,21 @@ def detect_conflicts(evidence: list[Evidence], query_terms: set[str]) -> tuple[l
 
 
 def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_tokens: int | None = None,
-                  extra_notes: list[str] | None = None, resolved_terms: set[str] | None = None) -> ContextResult:
+                  extra_notes: list[str] | None = None, resolved_terms: set[str] | None = None,
+                  parts: list[Part] | None = None) -> ContextResult:
     """``resolved_terms``: query terms (e.g. the year in "in the 2023 travel
     policy") that version resolution already satisfied by selecting the version
     in effect at that time. They qualify *which* document, not *what* it must
-    say, so the sufficiency check does not require them in the passage text."""
+    say, so the sufficiency check does not require them in the passage text.
+    ``parts``: the questions inside a multi-part question with their candidates."""
     s = get_settings()
     max_tokens = max_tokens or s.context_max_tokens
     reranker = get_reranker()
+    model = get_evidence_model()
     trace: list[dict] = []
     if not hits:
         return ContextResult([], False, "No passages were retrieved for this question.", 0.0, [], [], [], trace, 0)
+    parts = parts or [Part(query, query, query, [h.chunk_id for h in hits])]
 
     # 1. relevance thresholds
     top = max(h.rerank_score if h.rerank_score is not None else h.score for h in hits)
@@ -246,7 +276,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
         else:
             ok = sc >= reranker.min_score and sc >= s.min_relative_rerank_score * top
         trace.append({"step": "threshold", "chunk_id": h.chunk_id, "score": round(sc, 4), "kept": ok})
-        if ok:
+        if ok or model:  # with the evidence model, a low ranking score is no reason to discard
             kept.append(h)
     if not kept:
         return ContextResult([], False, "Retrieved passages scored below the relevance threshold.", 0.0, [], [], [],
@@ -276,6 +306,19 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
             trace.append({"step": "version", "chunk_id": h.chunk_id, "status": st, "kept": False})
             continue
         versioned.append(h)
+
+    # 7. (with the evidence model) judge the best passages before selecting
+    if model:
+        texts = {h.chunk_id: CrossEncoderReranker.passage_input(_scrub(h.text)[0], h.payload) for h in versioned}
+        for part in parts:
+            assess_part(part, texts, model, terminology())
+            trace.append({"step": "evidence_model", "question": part.text, "scores": {k: round(v, 3) for k, v in part.scores.items()},
+                          "required": s.min_evidence_score, "supported": part.supported, "lacks": part.problem})
+        good = [p for p in parts if p.supported]
+        if not good:
+            read = [h for h in versioned if any(h.chunk_id in p.scores for p in parts)]
+            return ContextResult([], False, None, 0.0, [], [], [], trace, 0, parts, model, _missing_terms(query, read, resolved_terms))
+        versioned = _order_by_evidence(versioned, good, reranker, s)
 
     # 5. diversity + 6. token budget (+3. scrub)
     qterms = {_stem(t) for t in content_terms(query)}
@@ -356,7 +399,7 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     if (reranker.is_cross_encoder and best is not None and best >= s.strong_rerank_score_cross_encoder
             and not number_missing):
         required = min(required, s.min_evidence_coverage_strong)
-    sufficient = coverage >= required
+    sufficient = coverage >= required or model is not None  # the model has already decided
     reason = None if sufficient else (
         "The best matching passages do not cover key terms of the question: " + ", ".join(missing or kt)
     )
@@ -364,7 +407,10 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
                   "unknown_terms": unknown, "coverage": round(coverage, 3), "required_coverage": required})
 
     # 8. conflicts / version differences
-    conflicts, notes = detect_conflicts(evidence, qterms)
+    def relevance(texts: list[str]) -> list[float | None]:
+        return [x if x >= s.min_evidence_score else None for x in model.score(parts[0].scored_as or query, texts)]
+
+    conflicts, notes = detect_conflicts(evidence, qterms, relevance if model else None)
     ev_pids: dict[str, list[int]] = {}
     for e in evidence:
         ev_pids.setdefault(e.payload.get("policy_id"), []).append(e.n)
@@ -377,7 +423,33 @@ def build_context(query: str, hits: list[Hit], intent: QueryIntent, *, max_token
     extra_notes = resolved
     notes = list(extra_notes or []) + notes
     return ContextResult(evidence, sufficient, reason, round(coverage, 3), conflicts, notes, list(dict.fromkeys(safety)),
-                         trace, used)
+                         trace, used, parts, model, missing)
+
+
+def _order_by_evidence(hits: list[Hit], parts: list[Part], reranker, s) -> list[Hit]:
+    """The best passage of every supported part first, then the other passages
+    the evidence model accepts, then those the reranker ranks close to them."""
+    scores: dict[str, float] = {}
+    for p in parts:
+        for cid, sc in p.scores.items():
+            scores[cid] = max(scores.get(cid, -1e9), sc)
+    first = [max(p.scores, key=p.scores.__getitem__) for p in parts]
+    good = sorted((c for c, sc in scores.items() if sc >= s.min_evidence_score - s.evidence_margin), key=lambda c: -scores[c])
+    by_id = {h.chunk_id: h for h in hits}
+    order = list(dict.fromkeys([*first, *good]))
+    accepted = [by_id[c].rerank_score or 0.0 for c in order]
+    margin = s.max_rerank_margin_cross_encoder if reranker.is_cross_encoder else 0.3
+    near = [h.chunk_id for h in hits if h.chunk_id not in scores and (h.rerank_score or 0.0) >= max(accepted) - margin
+            and (h.rerank_score or 0.0) >= reranker.min_score]
+    return [by_id[c] for c in dict.fromkeys([*order, *near])]
+
+
+def _missing_terms(query: str, hits: list[Hit], resolved: set[str] | None) -> list[str]:
+    """Specific words of the question that the closest passages do not contain.
+    Shown to the user as an explanation; not used to decide."""
+    text = " ".join(f"{h.text} {h.payload.get('title')} {h.payload.get('section')}" for h in hits)
+    stems = {_stem(t) for t in content_terms(text)}
+    return [t for t in key_terms(query) if t not in (resolved or set()) and _stem(t) not in stems and not _term_mapped(t, stems)]
 
 
 def _soft_matches(missing: list[str], ev_terms: set[str]) -> list[str]:
