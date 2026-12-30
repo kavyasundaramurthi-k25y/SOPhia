@@ -20,6 +20,9 @@ os.environ.update({
     "SOPHIA_LLM_API_KEY": "",
     "SOPHIA_SEED_SAMPLE_DATA": "true",
     "SOPHIA_SECRET_KEY": "test-secret",
+    "SOPHIA_AUTH_MODE": "demo",
+    "SOPHIA_ENVIRONMENT": "test",
+    "SOPHIA_RATE_LIMIT_ENABLED": "false",  # enabled in the tests that cover it
 })
 if os.environ.get("SOPHIA_TEST_REAL_MODELS"):
     # opt-in: run the suite (incl. the real-model regression tests) on the

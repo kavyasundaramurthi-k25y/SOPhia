@@ -22,6 +22,7 @@ from app.core.errors import FileTooLarge, SophiaError, ValidationFailed
 from app.database.session import session_scope
 from app.models.orm import Chunk, Document, Page, ProcessingError
 from app.services.ingestion.chunker import chunk_document
+from app.services.ingestion.clauses import clause_fields
 from app.services.ingestion.cleaning import clean
 from app.services.ingestion.extractors import detect_file_type, extract, sniff_content
 from app.services.ingestion.metadata import extract_metadata
@@ -112,39 +113,45 @@ def process_document(doc_id: str) -> None:
             data = Path(doc.file_path).read_bytes()
             t = time.perf_counter()
             doc.processing_status = "extracting"
-            s.flush()
+            s.commit()  # each stage is committed so that polling clients see it
             extracted = extract(data, doc.file_type)
             _log(doc, "extracting", t, f"{len(extracted.pages)} pages")
+            doc.processing_status = "cleaning"
+            s.commit()
             t = time.perf_counter()
             extracted = clean(extracted)
             _log(doc, "cleaning", t, f"{extracted.stats.get('duplicate_blocks_removed', 0)} duplicate blocks removed")
+            doc.processing_status = "chunking"
+            s.commit()
 
             t = time.perf_counter()
             chunks = chunk_document(extracted, doc.title, s_cfg.chunk_max_tokens, s_cfg.chunk_overlap_tokens)
-            s.query(Page).filter(Page.document_id == doc.id).delete()
-            s.query(Chunk).filter(Chunk.document_id == doc.id).delete()
-            for p in extracted.pages:
-                s.add(Page(document_id=doc.id, page_number=p.number, text=p.text, blocks=[b.to_dict() for b in p.blocks]))
             _log(doc, "chunking", t, f"{len(chunks)} chunks")
+            doc.processing_status = "embedding"
+            s.commit()
 
             t = time.perf_counter()
-            payloads = []
+            payloads, rows = [], []
             for c in chunks:
                 cid = f"{doc.id}::c{c.position:04d}"
-                s.add(Chunk(id=cid, document_id=doc.id, position=c.position, text=c.text, page_number=c.page_start,
+                rows.append(Chunk(id=cid, document_id=doc.id, position=c.position, text=c.text, page_number=c.page_start,
                             page_end=c.page_end, section=c.section, token_count=c.token_count, has_table=c.has_table,
-                            qdrant_point_id=point_id(cid)))
+                                  qdrant_point_id=point_id(cid)))
                 payloads.append({
                     "chunk_id": cid, "document_id": doc.id, "title": doc.title, "policy_id": doc.policy_id,
                     "version": doc.version, "effective_date": doc.effective_date, "status": doc.status,
                     "department": doc.department, "category": doc.category, "visibility": doc.visibility,
                     "owner": doc.owner, "page_number": c.page_start, "page_end": c.page_end, "section": c.section,
                     "position": c.position, "text": c.text, "has_table": c.has_table, "embed_text": c.embed_text,
+                    **clause_fields(c.section, c.text),
                 })
-            doc.processing_status = "embedding"
-            s.flush()
-            store.delete_document(doc.id)
-            store.upsert_chunks(payloads)
+            store.upsert_chunks(payloads, replace_document=doc.id)
+            # the previous rows are replaced only after embedding succeeded
+            s.query(Page).filter(Page.document_id == doc.id).delete()
+            s.query(Chunk).filter(Chunk.document_id == doc.id).delete()
+            for p in extracted.pages:
+                s.add(Page(document_id=doc.id, page_number=p.number, text=p.text, blocks=[b.to_dict() for b in p.blocks]))
+            s.add_all(rows)
             _log(doc, "embedding", t, f"dense + BM25 vectors for {len(payloads)} chunks")
             t = time.perf_counter()
             doc.page_count = len(extracted.pages)
@@ -152,7 +159,7 @@ def process_document(doc_id: str) -> None:
             doc.extraction_stats = {**(doc.extraction_stats or {}), **extracted.stats}
             doc.processing_error = None
             doc.processing_status = "indexing"
-            s.flush()
+            s.commit()
             recompute_statuses(s, doc.policy_id)
             if doc.status == "processing":
                 doc.status = "active"
@@ -164,10 +171,11 @@ def process_document(doc_id: str) -> None:
         log.exception("Processing failed for %s", doc_id)
         with session_scope() as s:
             doc = s.get(Document, doc_id)
+            stage = doc.processing_status if doc else "processing"
             if doc:
                 doc.processing_status = "failed"
                 doc.processing_error = str(exc)[:1000]
-            s.add(ProcessingError(document_id=doc_id, stage="processing", message=str(exc)[:1000]))
+            s.add(ProcessingError(document_id=doc_id, stage=stage, message=str(exc)[:1000]))
 
 
 def ingest_file(path: Path, uploaded_by: str = "seed", overrides: dict | None = None) -> str:

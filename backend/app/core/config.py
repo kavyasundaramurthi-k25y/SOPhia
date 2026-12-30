@@ -34,12 +34,29 @@ class Settings(BaseSettings):
     # Secret used to sign session tokens. MUST be overridden outside development.
     secret_key: str = "dev-only-change-me"
     token_ttl_hours: int = 12
+    # demo     – named accounts without passwords (local evaluation, public demos)
+    # password – accounts in the database, scrypt-hashed passwords
+    # Empty means "demo" in development; production must choose explicitly.
+    auth_mode: str = ""
+    # First administrator, created at start-up in password mode if missing.
+    admin_username: str = "admin"
+    admin_password: str | None = None
+
+    # ---- rate limits (requests per minute; 0 = unlimited) ------------------
+    rate_limit_enabled: bool = True
+    rate_limit_chat_per_min: int = 30
+    rate_limit_upload_per_min: int = 20
+    rate_limit_evaluate_per_min: int = 3
+    rate_limit_login_ip_per_min: int = 60
+    rate_limit_login_user_per_min: int = 8
 
     # ---- storage -----------------------------------------------------------
     data_dir: Path = BACKEND_ROOT / "data"
     database_url: str = ""  # defaults to sqlite in data_dir
     upload_dir: Path | None = None
     max_upload_mb: int = 25
+    max_docx_unpacked_mb: int = 200  # zip-bomb guard
+    max_pdf_pages: int = 1000
 
     # ---- qdrant ------------------------------------------------------------
     # If qdrant_url is set we talk to a Qdrant server; otherwise we use the
@@ -98,11 +115,17 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.0
     llm_timeout_s: float = 30.0
     llm_max_retries: int = 2
-    llm_max_tokens: int = 700
+    # Output budget. Current Groq/Gemini defaults are reasoning models whose
+    # hidden reasoning counts towards it, so it is larger than the answer needs.
+    llm_max_tokens: int = 2000
     # An LLM answer is shown only if every factual sentence passes citation
     # verification; otherwise the verbatim extractive answer is used instead
     # (the reason is recorded in generation.fallback_reason).
     llm_require_verified: bool = True
+
+    @property
+    def resolved_auth_mode(self) -> str:
+        return (self.auth_mode or "demo").lower().strip()
 
     @property
     def sqlite_path(self) -> Path:

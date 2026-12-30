@@ -17,6 +17,7 @@ they cannot leak into logs, API responses or the UI.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 
@@ -25,6 +26,9 @@ import httpx
 from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
+
+# Outcome of the most recent call, shown on the System Health page.
+last_call: dict = {}
 
 RETRY_STATUS = {408, 429, 500, 502, 503, 504}
 
@@ -59,7 +63,16 @@ class LLMProvider:
             text = text.replace(self.api_key, "***")
         return text
 
-    def _post(self, url: str, *, headers: dict, payload: dict, timeout: float, retries: int) -> dict:
+    def _post(self, url: str, **kw) -> dict:
+        try:
+            data = self._request(url, **kw)
+        except LLMError as exc:
+            last_call.update(ok=False, at=time.time(), error=str(exc)[:200])
+            raise
+        last_call.update(ok=True, at=time.time(), error=None)
+        return data
+
+    def _request(self, url: str, *, headers: dict, payload: dict, timeout: float, retries: int) -> dict:
         """POST with a bounded timeout and retries on rate limits / transient
         server errors. Errors never contain the API key."""
         last = ""
@@ -103,9 +116,13 @@ class OpenAICompatible(LLMProvider):
     name = "openai"
     default_base_url = "https://api.openai.com/v1"
     default_model = "gpt-4o-mini"
+    max_tokens_field = "max_tokens"  # understood by every OpenAI-compatible server
+
+    def extra_payload(self) -> dict:
+        return {}
 
     def __init__(self, model: str, api_key: str | None, base_url: str | None, temperature: float, timeout: float,
-                 retries: int = 2, max_tokens: int = 700):
+                 retries: int = 2, max_tokens: int = 2000):
         self.model = model or self.default_model
         self.api_key = api_key or None
         self.base_url = (base_url or self.default_base_url).rstrip("/")
@@ -118,11 +135,19 @@ class OpenAICompatible(LLMProvider):
     def complete(self, system: str, user: str) -> LLMResponse:
         t0 = time.perf_counter()
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
-        data = self._post(
-            f"{self.base_url}/chat/completions", headers=headers, timeout=self.timeout, retries=self.retries,
-            payload={"model": self.model, "temperature": self.temperature, "max_tokens": self.max_tokens,
-                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
-        )
+        payload = {"model": self.model, "temperature": self.temperature, self.max_tokens_field: self.max_tokens,
+                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                   "response_format": {"type": "json_object"}, **self.extra_payload()}
+        kw = {"headers": headers, "timeout": self.timeout, "retries": self.retries}
+        url = f"{self.base_url}/chat/completions"
+        try:
+            data = self._post(url, payload=payload, **kw)
+        except LLMError as exc:
+            # a model or server without JSON mode rejects response_format with a 400
+            if "HTTP 400" not in str(exc) or not re.search(r"response_format|json", str(exc), re.I):
+                raise
+            payload.pop("response_format")
+            data = self._post(url, payload=payload, **kw)
         try:
             text = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as exc:
@@ -135,7 +160,13 @@ class OpenAICompatible(LLMProvider):
 class Groq(OpenAICompatible):
     name = "groq"
     default_base_url = "https://api.groq.com/openai/v1"
-    default_model = "llama-3.3-70b-versatile"
+    # llama-3.3-70b-versatile was shut down by Groq on 2026-08-16
+    default_model = "openai/gpt-oss-120b"
+    max_tokens_field = "max_completion_tokens"
+
+    def extra_payload(self) -> dict:
+        # rephrasing supplied evidence needs little reasoning
+        return {"reasoning_effort": "low"} if "gpt-oss" in self.model else {}
 
     @property
     def available(self) -> bool:
@@ -146,8 +177,8 @@ class Gemini(LLMProvider):
     name = "gemini"
 
     def __init__(self, model: str, api_key: str | None, temperature: float, timeout: float, retries: int = 2,
-                 max_tokens: int = 700):
-        self.model = model or "gemini-2.0-flash"
+                 max_tokens: int = 2000):
+        self.model = model or "gemini-3.6-flash"  # 2.0-flash was retired on 2026-06-01
         self.api_key = api_key or None
         self.temperature, self.timeout, self.retries, self.max_tokens = temperature, timeout, retries, max_tokens
 
@@ -162,7 +193,8 @@ class Gemini(LLMProvider):
             url, headers={"x-goog-api-key": self.api_key or ""}, timeout=self.timeout, retries=self.retries,
             payload={"systemInstruction": {"parts": [{"text": system}]},
                      "contents": [{"role": "user", "parts": [{"text": user}]}],
-                     "generationConfig": {"temperature": self.temperature, "maxOutputTokens": self.max_tokens}},
+                     "generationConfig": {"temperature": self.temperature, "maxOutputTokens": self.max_tokens,
+                                          "responseMimeType": "application/json"}},
         )
         try:
             parts = data["candidates"][0]["content"]["parts"]

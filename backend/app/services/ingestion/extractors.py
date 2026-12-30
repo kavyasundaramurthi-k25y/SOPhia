@@ -13,15 +13,19 @@ TXT  – heading heuristics (numbered/ALL CAPS lines), form-feed = new page.
 from __future__ import annotations
 
 import io
+import logging
 import re
 import statistics
+import zipfile
 from collections import Counter
 from pathlib import Path
 
-from app.core.errors import UnsupportedFile, ValidationFailed
+from app.core.config import get_settings
+from app.core.errors import SophiaError, UnsupportedFile, ValidationFailed
 from app.services.ingestion.types import Block, ExtractedDocument, PageContent
 from app.utils.text import normalize_whitespace
 
+log = logging.getLogger(__name__)
 SUPPORTED_EXTENSIONS = {".pdf": "pdf", ".docx": "docx", ".md": "md", ".markdown": "md", ".txt": "txt"}
 BULLET_RE = re.compile(r"^\s*(?:[•▪◦●\-\*–]|\(?[a-z]\)|\(?[ivx]+\))\s+", re.I)
 NUMBERED_HEADING_RE = re.compile(r"^(\d+(?:\.\d+){0,3})[.)]?\s+([A-Z][^\n]{1,90})$")
@@ -52,7 +56,13 @@ def sniff_content(data: bytes, file_type: str) -> None:
 
 def extract(data: bytes, file_type: str) -> ExtractedDocument:
     fn = {"pdf": extract_pdf, "docx": extract_docx, "md": extract_markdown, "txt": extract_text}[file_type]
-    doc = fn(data)
+    try:
+        doc = fn(data)
+    except SophiaError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - damaged files fail anywhere inside the parsers
+        log.warning("Extraction of a %s file failed: %s", file_type, exc)
+        raise ValidationFailed(f"The {file_type.upper()} file is damaged or uses an unsupported structure.") from exc
     if not any(p.blocks for p in doc.pages):
         raise ValidationFailed("No extractable text found (scanned PDFs need OCR, which is not enabled).")
     return doc
@@ -84,6 +94,10 @@ def extract_pdf(data: bytes) -> ExtractedDocument:
         pdf = pymupdf.open(stream=data, filetype="pdf")
     except Exception as exc:  # noqa: BLE001
         raise ValidationFailed(f"Could not open PDF: {exc}") from exc
+    if pdf.needs_pass:
+        raise ValidationFailed("The PDF is password-protected. Remove the password and upload it again.")
+    if pdf.page_count > get_settings().max_pdf_pages:
+        raise ValidationFailed(f"The PDF has {pdf.page_count} pages; the limit is {get_settings().max_pdf_pages}.")
 
     raw_pages: list[list[dict]] = []
     sizes: list[float] = []
@@ -218,6 +232,13 @@ def extract_docx(data: bytes) -> ExtractedDocument:
     from docx.table import Table
     from docx.text.paragraph import Paragraph
 
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            unpacked = sum(i.file_size for i in z.infolist())
+    except zipfile.BadZipFile as exc:
+        raise ValidationFailed(f"Could not open DOCX: {exc}") from exc
+    if unpacked > get_settings().max_docx_unpacked_mb * 1024 * 1024:
+        raise ValidationFailed("The DOCX unpacks to an unreasonable size and was rejected.")
     try:
         d = docx.Document(io.BytesIO(data))
     except Exception as exc:  # noqa: BLE001

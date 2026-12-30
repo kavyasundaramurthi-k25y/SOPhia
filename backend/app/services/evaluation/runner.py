@@ -88,6 +88,7 @@ def run_retrieval(dataset: dict, labels: dict[str, dict[str, int]], configs: dic
     for name, mode in configs.items():
         per_query = []
         latencies = []
+        stages: dict[str, list[float]] = {}
         for q in dataset["questions"]:
             grades = labels.get(q["id"], {})
             if not any(g >= 2 for g in grades.values()):
@@ -98,6 +99,8 @@ def run_retrieval(dataset: dict, labels: dict[str, dict[str, int]], configs: dic
                                    fused_limit=depth, rerank_top_n=depth, dense_k=max(depth, 30), sparse_k=max(depth, 30))
             latency = (time.perf_counter() - t0) * 1000
             latencies.append(latency)
+            for stage, ms in res.timings_ms.items():
+                stages.setdefault(stage, []).append(ms)
             ranked_hits = res.reranked if mode == "hybrid_rerank" else res.final
             ranked = [h.chunk_id for h in ranked_hits][:depth]
             m = retrieval_metrics(ranked, grades, KS)
@@ -115,6 +118,10 @@ def run_retrieval(dataset: dict, labels: dict[str, dict[str, int]], configs: dic
         agg["latency_ms_mean"] = round(mean(latencies), 2)
         agg["latency_ms_p50"] = round(percentile(latencies, 50), 2)
         agg["latency_ms_p95"] = round(percentile(latencies, 95), 2)
+        # where the time goes: first-stage retrieval (encoding + search) vs. reranking
+        rerank = mean(stages.get("rerank", [])) if stages.get("rerank") else 0.0
+        agg["latency_ms_rerank_mean"] = round(rerank, 2)
+        agg["latency_ms_retrieval_mean"] = round(mean(latencies) - rerank, 2)
         agg["n_questions"] = len(per_query)
         by_cat: dict[str, list] = {}
         for p in per_query:
@@ -177,7 +184,7 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
             "coverage": r["retrieval"]["coverage"],
             "top_rerank_score": max((x.get("rerank_score") for x in r["sources"] if x.get("rerank_score") is not None),
                                     default=None),
-            "generation_mode": r["generation"]["mode"],
+            "generation_mode": r["generation"]["mode"], "generation_ms": r["generation"]["latency_ms"],
             "llm_fallback_reason": r["generation"].get("fallback_reason"),
             "rejected_llm_answer": r["generation"].get("rejected_llm_answer"),
         })
@@ -205,6 +212,8 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
         "conflict_detection_rate": _opt_mean([1.0 if x["conflict_detected"] else 0.0 for x in rows if x["expect_conflict"]]),
         "forbidden_content_rate": round(mean([1.0 if x["forbidden_facts_present"] else 0.0 for x in rows]), 4),
         "latency_ms_mean": round(mean([x["latency_ms"] for x in rows]), 1),
+        "latency_ms_p50": round(percentile([x["latency_ms"] for x in rows], 50), 1),
+        "latency_ms_p95": round(percentile([x["latency_ms"] for x in rows], 95), 1),
         # absolute counts (rates hide how few questions are involved)
         "false_answers": sum(1 for x in unanswerable if x["answered"]),
         "false_abstentions": sum(1 for x in answerable if not x["answered"]),
@@ -288,6 +297,8 @@ def run_full(dataset_path: Path = DATASET_PATH, with_answers: bool = True) -> di
     }
 
 
-def latest_results(split: str = "golden") -> dict | None:
-    p = RESULTS_DIR / ("latest.json" if split == "golden" else "holdout_latest.json")
+def latest_results(split: str = "golden", *, offline: bool = False) -> dict | None:
+    """Stored reference run. ``offline``: the earlier run with the lightweight
+    fallback models, kept for comparison."""
+    p = RESULTS_DIR / f"{'offline_' if offline else ''}{'' if split == 'golden' else split + '_'}latest.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
