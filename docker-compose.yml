@@ -5,13 +5,15 @@
 #
 # Configuration comes from .env (copy .env.example). Secrets such as
 # SOPHIA_LLM_API_KEY stay in .env, which is git- and docker-ignored.
+# Sign-in is the open demo unless .env sets SOPHIA_AUTH_MODE=password.
+# Busy ports? Set SOPHIA_UI_PORT, SOPHIA_API_PORT or SOPHIA_QDRANT_PORT.
 name: sophia
 
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.4   # matches qdrant-client 1.20 (backend/constraints.txt)
     restart: unless-stopped
-    ports: ["6333:6333"]
+    ports: ["127.0.0.1:${SOPHIA_QDRANT_PORT:-6333}:6333"]   # no authentication: this machine only
     volumes: ["qdrant_storage:/qdrant/storage"]
     environment:
       QDRANT__TELEMETRY_DISABLED: "true"
@@ -40,7 +42,9 @@ services:
       # The image ships the real models: a failed model load is an error, not a
       # silent fallback. Set to true in .env only as an explicit recovery mode.
       SOPHIA_ALLOW_MODEL_FALLBACK: ${SOPHIA_ALLOW_MODEL_FALLBACK:-false}
-    ports: ["8000:8000"]
+      # Take the client address from nginx, the only other route to this port
+      FORWARDED_ALLOW_IPS: "*"
+    ports: ["127.0.0.1:${SOPHIA_API_PORT:-8000}:8000"]       # this machine only; others go through nginx
     volumes:
       - app_data:/data          # SQLite metadata + uploaded documents
       - model_cache:/models     # downloaded embedding / reranker models
@@ -59,7 +63,7 @@ services:
     build:
       context: frontend
     restart: unless-stopped
-    ports: ["8080:8080"]
+    ports: ["${SOPHIA_UI_PORT:-8080}:8080"]
     depends_on:
       backend:
         condition: service_healthy

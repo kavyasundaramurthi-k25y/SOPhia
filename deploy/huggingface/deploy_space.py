@@ -8,6 +8,7 @@
   (binary PDFs/DOCX are stored correctly, which a plain git push would reject);
 * sets the Space secrets from environment variables, never from files:
     SOPHIA_SECRET_KEY        generated if not given (session-token signing key)
+    SOPHIA_ADMIN_PASSWORD    required unless --demo-auth: the first administrator's password
     SOPHIA_LLM_API_KEY       optional, with SOPHIA_LLM_PROVIDER / SOPHIA_LLM_MODEL as variables
     SOPHIA_QDRANT_URL        optional Qdrant Cloud cluster (+ SOPHIA_QDRANT_API_KEY)
   and the CORS origins as Space variables.
@@ -49,6 +50,8 @@ def main() -> None:
     ap.add_argument("space", help="<user-or-org>/<space-name>")
     ap.add_argument("--cors-origin", action="append", default=[], help="allowed frontend origin (repeatable)")
     ap.add_argument("--cors-origin-regex", default="", help="regex for allowed origins, e.g. Vercel previews")
+    ap.add_argument("--demo-auth", action="store_true",
+                    help="open demo: anyone can sign in as any account, administrator included")
     ap.add_argument("--private", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="assemble the Space folder and list it; upload nothing")
     args = ap.parse_args()
@@ -66,11 +69,13 @@ def main() -> None:
             return
         if not token:
             sys.exit("HF_TOKEN is not set (create a write token at https://huggingface.co/settings/tokens)")
+        if not args.demo_auth and len(os.environ.get("SOPHIA_ADMIN_PASSWORD", "")) < 12:
+            sys.exit("Set SOPHIA_ADMIN_PASSWORD (12+ characters), or pass --demo-auth for an open demo")
         api = HfApi(token=token)
         api.create_repo(args.space, repo_type="space", space_sdk="docker", private=args.private, exist_ok=True)
 
         secrets_to_set = {"SOPHIA_SECRET_KEY": os.environ.get("SOPHIA_SECRET_KEY") or secrets.token_urlsafe(48)}
-        for k in ("SOPHIA_LLM_API_KEY", "SOPHIA_QDRANT_URL", "SOPHIA_QDRANT_API_KEY"):
+        for k in ("SOPHIA_ADMIN_PASSWORD", "SOPHIA_LLM_API_KEY", "SOPHIA_QDRANT_URL", "SOPHIA_QDRANT_API_KEY"):
             if os.environ.get(k):
                 secrets_to_set[k] = os.environ[k]
         existing = {v.key for v in api.get_space_secrets(args.space)} if hasattr(api, "get_space_secrets") else set()
@@ -80,10 +85,11 @@ def main() -> None:
             api.add_space_secret(args.space, k, v)
         print("secrets set:", ", ".join(secrets_to_set))
 
-        variables = {"SOPHIA_CORS_ORIGINS": json.dumps(args.cors_origin or ["http://localhost:5173"])}
+        variables = {"SOPHIA_AUTH_MODE": "demo" if args.demo_auth else "password",
+                     "SOPHIA_CORS_ORIGINS": json.dumps(args.cors_origin or ["http://localhost:5173"])}
         if args.cors_origin_regex:
             variables["SOPHIA_CORS_ORIGIN_REGEX"] = args.cors_origin_regex
-        for k in ("SOPHIA_LLM_PROVIDER", "SOPHIA_LLM_MODEL"):
+        for k in ("SOPHIA_LLM_PROVIDER", "SOPHIA_LLM_MODEL", "SOPHIA_ADMIN_USERNAME"):
             if os.environ.get(k):
                 variables[k] = os.environ[k]
         for k, v in variables.items():

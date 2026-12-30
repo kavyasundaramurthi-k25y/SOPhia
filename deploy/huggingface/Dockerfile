@@ -1,6 +1,6 @@
 # Hugging Face Spaces (Docker SDK) image for the SOPhia API.
 #
-# Build context = a Space repository assembled by deploy/huggingface/prepare_space.sh
+# Build context = a Space repository assembled by deploy/huggingface/deploy_space.py
 # (this file as Dockerfile, the Space README.md, backend/, sample_documents/, evaluation/).
 #
 # Spaces run a single container, so Qdrant runs embedded on the container disk and the
@@ -30,6 +30,6 @@ COPY --chown=user sample_documents /home/user/app/sample_documents
 COPY --chown=user evaluation /home/user/app/evaluation
 
 EXPOSE 7860
-# SOPHIA_SECRET_KEY (required in production), SOPHIA_CORS_ORIGINS and the optional
+# SOPHIA_SECRET_KEY and SOPHIA_AUTH_MODE (both required in production), SOPHIA_ADMIN_PASSWORD, SOPHIA_CORS_ORIGINS and the optional
 # SOPHIA_LLM_* / SOPHIA_QDRANT_* values come from the Space's secrets and variables.
 CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips='*'"]
