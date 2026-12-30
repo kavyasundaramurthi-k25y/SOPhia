@@ -7,88 +7,16 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, optional_user, require_admin, require_technical
-from app.core import ratelimit
 from app.core.config import get_settings
-from app.core.errors import Conflict, NotFoundError, ValidationFailed
-from app.core.security import DEMO_USERS, User, authenticate, hash_password, issue_token
+from app.core.security import User
 from app.database.session import get_db
-from app.models.orm import Document, UserAccount
-from app.schemas.api import AccountCreate, AccountPatch, LoginRequest, LoginResponse, UserOut
+from app.models.orm import Document
 from app.services.analytics.service import dashboard, overview, retrieval_activity
 from app.services.generation.llm import get_llm, last_call
 from app.utils import metrics
 from app.utils.text import token_counter_name
 
 router = APIRouter()
-
-
-# ------------------------------------------------------------------ auth
-@router.post("/auth/login", response_model=LoginResponse, tags=["auth"], summary="Sign in",
-             dependencies=[Depends(ratelimit.limit_login)])
-def login(body: LoginRequest):
-    if get_settings().resolved_auth_mode == "password":
-        ratelimit.check(f"login-user:{body.username.lower()}", get_settings().rate_limit_login_user_per_min)
-    user = authenticate(body.username, body.password)
-    return {"token": issue_token(user.username), "user": user.to_dict()}
-
-
-@router.get("/auth/config", tags=["auth"], summary="How users sign in to this server")
-def auth_config():
-    return {"mode": get_settings().resolved_auth_mode}
-
-
-@router.get("/auth/me", response_model=UserOut, tags=["auth"])
-def me(user: User = Depends(current_user)):
-    return user.to_dict()
-
-
-@router.get("/auth/users", response_model=list[UserOut], tags=["auth"], summary="Demo accounts (empty in password mode)")
-def users():
-    if get_settings().resolved_auth_mode == "password":
-        return []
-    return [u.to_dict() for u in DEMO_USERS.values()]
-
-
-def _require_password_mode() -> None:
-    if get_settings().resolved_auth_mode != "password":
-        raise Conflict("Accounts can only be managed when SOPHIA_AUTH_MODE=password")
-
-
-def _account(a: UserAccount) -> dict:
-    return {"username": a.username, "display_name": a.display_name, "role": a.role, "department": a.department,
-            "departments": a.departments, "active": a.active}
-
-
-@router.get("/auth/accounts", tags=["auth"], summary="All accounts (admin, password mode)")
-def accounts(db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    return [_account(a) for a in db.scalars(select(UserAccount).order_by(UserAccount.username))]
-
-
-@router.post("/auth/accounts", status_code=201, tags=["auth"], summary="Create an account (admin, password mode)")
-def create_account(body: AccountCreate, db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    if db.get(UserAccount, body.username):
-        raise Conflict(f"Account '{body.username}' already exists")
-    a = UserAccount(username=body.username, display_name=body.display_name, role=body.role, department=body.department,
-                    departments=list(body.departments), password_hash=hash_password(body.password), active=True)
-    db.add(a)
-    return _account(a)
-
-
-@router.patch("/auth/accounts/{username}", tags=["auth"], summary="Deactivate or reset an account (admin, password mode)")
-def patch_account(username: str, body: AccountPatch, db: Session = Depends(get_db), user: User = Depends(require_admin)):
-    _require_password_mode()
-    a = db.get(UserAccount, username)
-    if a is None:
-        raise NotFoundError("Account not found")
-    if body.active is False and username == user.username:
-        raise ValidationFailed("You cannot deactivate your own account")
-    if body.active is not None:
-        a.active = body.active
-    if body.password:
-        a.password_hash = hash_password(body.password)
-    return _account(a)
 
 
 # ------------------------------------------------------------- analytics
@@ -211,6 +139,16 @@ def health(db: Session = Depends(get_db), user: User | None = Depends(optional_u
         d["is_cross_encoder"] = r.is_cross_encoder
         return d
 
+    def evidence():
+        from app.services.context.evidence_model import probe
+
+        d = dict(_cached_probe("evidence", probe))
+        if not d["inference_ok"]:
+            d["_status"] = "error"
+        elif d["backend"] == "word-overlap" and get_reranker().is_cross_encoder:
+            d["_status"] = "degraded"  # works, but refuses many questions the policies do answer
+        return d
+
     def llm():
         p = get_llm()
         d = {"provider": p.name, "model": p.model or None, "configured": p.available,
@@ -236,7 +174,8 @@ def health(db: Session = Depends(get_db), user: User | None = Depends(optional_u
         return {"uptime_s": round(time.time() - metrics.STARTED_AT), "environment": get_settings().environment}
 
     comps = {"api": _component(api), "database": _component(database), "qdrant": _component(qdrant), "embedding_model": _component(dense),
-             "sparse_model": _component(sparse), "hybrid_retrieval": _component(hybrid), "reranker": _component(reranker), "llm": _component(llm),
+             "sparse_model": _component(sparse), "hybrid_retrieval": _component(hybrid), "reranker": _component(reranker),
+             "evidence_model": _component(evidence), "llm": _component(llm),
              "indexing": _component(indexing)}
     overall = "ok" if all(c["status"] in ("ok", "not_configured") for c in comps.values()) else "degraded"
     real = (comps["embedding_model"]["status"] == "ok" and comps["reranker"]["status"] == "ok"

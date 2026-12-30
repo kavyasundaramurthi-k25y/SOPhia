@@ -55,7 +55,7 @@ def sign_in(client, username, password=None):
 
 
 def test_password_mode_lifecycle(client, password_mode):
-    assert client.get(f"{API}/auth/config").json() == {"mode": "password"}
+    assert client.get(f"{API}/auth/config").json()["mode"] == "password"
     assert client.get(f"{API}/auth/users").json() == []
     assert sign_in(client, "admin").status_code == 401
     wrong, unknown = sign_in(client, "admin", "nope"), sign_in(client, "ana.employee", "nope")
@@ -64,11 +64,11 @@ def test_password_mode_lifecycle(client, password_mode):
 
     r = sign_in(client, "admin", "correct-horse-battery")
     admin = {"Authorization": f"Bearer {r.json()['token']}"}
-    body = {"username": "mia", "display_name": "Mia", "role": "employee", "department": "Finance", "password": "short"}
+    body = {"username": "mia", "email": "mia@example.com", "must_change_password": False, "display_name": "Mia", "role": "employee", "department": "Finance", "password": "short"}
     assert client.post(f"{API}/auth/accounts", headers=admin, json=body).status_code == 422
     body["password"] = "a-long-enough-password"
     created = client.post(f"{API}/auth/accounts", headers=admin, json=body)
-    assert created.status_code == 201 and "password" not in created.text
+    assert created.status_code == 201 and "hash" not in created.text and body["password"] not in created.text
     assert client.post(f"{API}/auth/accounts", headers=admin, json=body).status_code == 409
 
     mia = {"Authorization": f"Bearer {sign_in(client, 'mia', body['password']).json()['token']}"}
@@ -334,7 +334,7 @@ def test_stream_reports_stages_then_the_verified_answer(client, users):
     r = client.post(f"{API}/chat/stream", headers=users["ana.employee"], json=body)
     assert r.headers["content-type"].startswith("text/event-stream")
     ev = read_events(r.text)
-    assert [d["stage"] for n, d in ev if n == "stage"] == ["retrieving", "selecting", "generating", "verifying"]
+    assert [d["stage"] for n, d in ev if n == "stage"] == ["retrieving", "selecting", "evaluating", "generating", "verifying"]
     assert ev[-1][0] == "answer" and ev[-1][1]["status"] == "verified"
     assert client.post(f"{API}/chat/stream", json=body).status_code == 401
 

@@ -20,6 +20,7 @@ const SAMPLES = [
 const STAGE_TEXT = {
   retrieving: 'Searching policies…',
   selecting: 'Selecting the best evidence…',
+  evaluating: 'Checking whether the evidence answers the question…',
   generating: 'Writing the answer…',
   verifying: 'Checking every statement against its source…',
 }
@@ -71,7 +72,7 @@ export default function Workspace() {
           <div className="mt-8">
             <div className="mb-2.5 text-xs font-medium text-subtle">Common questions</div>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              {SAMPLES.map((s) => (
+              {SAMPLES.filter((s) => user?.role !== 'demo' || s.tag === user.department).map((s) => (
                 <button
                   key={s.q}
                   onClick={() => ask(s.q)}

@@ -2,23 +2,27 @@ import { ArrowRight, BadgeCheck, FileSearch, ShieldCheck } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, ErrorBanner, Logo, Spinner } from '../../components/shared/ui'
 import { useAuth } from '../../hooks/useAuth'
-import { api, errorMessage } from '../../services/api'
+import { api, errorMessage, type AuthConfig } from '../../services/api'
 import type { User } from '../../types'
+import { ROLE_LABEL } from '../../utils/roles'
+import { ForgotPasswordForm } from '../Auth/PasswordPages'
 
-const ROLE_LABEL = { employee: 'Employee', admin: 'Administrator', developer: 'Developer / Reviewer' }
+const DEMO = '#demo'
 
 /** Sign-in screen: named demo accounts, or a username and password (SOPHIA_AUTH_MODE). */
 export default function LandingPage() {
-  const { signIn } = useAuth()
+  const { signIn, signInDemo, expired } = useAuth()
   const [users, setUsers] = useState<User[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [mode, setMode] = useState<'demo' | 'password'>('demo')
+  const [config, setConfig] = useState<AuthConfig>({ mode: 'demo' })
+  const [forgot, setForgot] = useState(false)
+  const mode = config.mode
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
   useEffect(() => {
-    api.authConfig().then((c) => setMode(c.mode)).catch(() => undefined) // the account list below reports connection errors
+    api.authConfig().then(setConfig).catch(() => undefined) // the account list below reports connection errors
     api.users().then(setUsers).catch((e) => setError(errorMessage(e)))
   }, [])
 
@@ -27,11 +31,12 @@ export default function LandingPage() {
     void choose(username.trim(), password)
   }
 
-  const choose = async (u: string, pw?: string) => {
-    setBusy(u)
+  const choose = (u: string, pw?: string) => enter(u, () => signIn(u, pw))
+  const enter = async (id: string, start: () => Promise<void>) => {
+    setBusy(id)
     setError(null)
     try {
-      await signIn(u, pw)
+      await start()
     } catch (e) {
       setError(errorMessage(e))
       setBusy(null)
@@ -56,19 +61,28 @@ export default function LandingPage() {
           </ul>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">
-          <h2 className="text-base font-semibold text-ink">Sign in</h2>
-          <p className="mt-1 text-sm text-muted">{mode === 'password' ? 'Use the account your administrator created for you.' : 'Choose a demo account. Each has a different role and department access.'}</p>
+          <h2 className="text-base font-semibold text-ink">{forgot ? 'Reset your password' : 'Sign in'}</h2>
+          <p className="mt-1 text-sm text-muted">{forgot ? 'Enter the address of your account.' : mode === 'password' ? 'Use the account your administrator created for you.' : 'Choose a demo account. Each has a different role and department access.'}</p>
           <div className="mt-4 space-y-2">
-            {error && <ErrorBanner message={error} />}
-            {mode === 'password' && (
+            {expired && !error && !forgot && <p role="status" className="rounded-lg border border-blue-100 bg-brand-soft px-3 py-2.5 text-sm text-ink">Your session has ended. Sign in again to continue.</p>}
+            {error && !forgot && <ErrorBanner message={error} />}
+            {forgot && <ForgotPasswordForm delivery={config.password_reset} onBack={() => setForgot(false)} />}
+            {mode === 'password' && !forgot && (
               <form onSubmit={submit} className="space-y-3">
-                {([['Username', username, setUsername, 'text', 'username'], ['Password', password, setPassword, 'password', 'current-password']] as const).map(([label, value, set, type, auto]) => (
+                {([['Email or username', username, setUsername, 'text', 'username'], ['Password', password, setPassword, 'password', 'current-password']] as const).map(([label, value, set, type, auto]) => (
                   <label key={label} className="block text-[13px] font-medium text-ink">{label}
                     <input required type={type} autoComplete={auto} value={value} onChange={(e) => set(e.target.value)}
                       className="mt-1 h-10 w-full rounded-lg border border-line px-3 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-brand/30" />
                   </label>
                 ))}
-                <Button type="submit" variant="primary" className="w-full" loading={!!busy}>Sign in</Button>
+                <Button type="submit" variant="primary" className="w-full" loading={!!busy && busy !== DEMO}>Sign in</Button>
+                <button type="button" onClick={() => { setError(null); setForgot(true) }} className="text-sm font-medium text-brand hover:underline">Forgot your password?</button>
+                {config.demo_access && (
+                  <div className="border-t border-line pt-3">
+                    <Button type="button" className="w-full" loading={busy === DEMO} disabled={!!busy} onClick={() => enter(DEMO, signInDemo)}>Continue as a demo visitor</Button>
+                    <p className="mt-1.5 text-[12px] text-subtle">Limited to unrestricted documents of one department.</p>
+                  </div>
+                )}
               </form>
             )}
             {!users && !error && <Spinner label="Loading accounts…" />}

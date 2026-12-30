@@ -50,6 +50,7 @@ jobs:
           SOPHIA_DENSE_BACKEND: wordllama
           SOPHIA_SPARSE_BACKEND: builtin
           SOPHIA_RERANKER_BACKEND: fallback
+          SOPHIA_EVIDENCE_BACKEND: lexical
         run: python evaluation/scripts/run_evaluation.py --fresh --no-answers --prefix ci_smoke_
       - name: Hugging Face Space bundle (dry run)
         working-directory: .
@@ -99,7 +100,8 @@ jobs:
         run: |
           docker run -d --name api -p 8000:8000 \
             -e SOPHIA_ALLOW_MODEL_FALLBACK=true -e SOPHIA_DENSE_BACKEND=wordllama \
-            -e SOPHIA_SPARSE_BACKEND=builtin -e SOPHIA_RERANKER_BACKEND=fallback sophia-backend:ci
+            -e SOPHIA_SPARSE_BACKEND=builtin -e SOPHIA_RERANKER_BACKEND=fallback \
+            -e SOPHIA_EVIDENCE_BACKEND=lexical sophia-backend:ci
           for i in $(seq 1 60); do curl -fsS http://localhost:8000/api/v1/system/health && break; sleep 5; done
           curl -fsS http://localhost:8000/api/v1/system/health | python3 -c "import json,sys; h=json.load(sys.stdin); print(h['models'], {k: v['status'] for k, v in h['components'].items()}); assert h['components']['qdrant']['status'] == 'ok'"
           docker logs api | tail -20

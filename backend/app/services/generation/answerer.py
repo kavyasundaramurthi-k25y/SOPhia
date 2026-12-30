@@ -1,23 +1,29 @@
 """End-to-end question answering:
 
-question -> intent -> hybrid retrieval + rerank -> context management
-         -> (abstain | LLM or extractive generation) -> citation validation
+question -> intent -> hybrid retrieval + rerank (filtered by access)
+         -> date/version validation -> evidence model -> decision
+         -> (refusal | LLM or extractive generation) -> citation validation
          -> response + query log
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from app.core.auth_settings import auth_settings
 from app.core.config import get_settings
 from app.core.security import User
 from app.database.session import session_scope
 from app.models.orm import Document, QueryLog
 from app.services.citations.validator import is_abstention, validate
+from app.services.context import answerability as ans
+from app.services.context.dates import without_date
+from app.services.context.evidence_model import get_evidence_model
 from app.services.context.manager import build_context
 from app.services.context.query_analysis import analyse
 from app.services.generation.extractive import generate_extractive
@@ -25,9 +31,10 @@ from app.services.generation.llm import LLMError, get_llm
 from app.services.generation.prompts import ABSTAIN_MESSAGE, SYSTEM_PROMPT, user_prompt
 from app.services.generation.structured import parse_llm_output
 from app.services.ingestion.clauses import clause_fields
+from app.services.reranking.reranker import CrossEncoderReranker
 from app.services.retrieval.filters import SearchScope
 from app.services.retrieval.hybrid import get_retriever
-from app.services.versioning.versions import resolve_versions
+from app.services.versioning.versions import not_applicable, resolve_versions
 
 log = logging.getLogger(__name__)
 
@@ -73,11 +80,18 @@ def _follow_ups(question: str, evidence, user_q_lower: str) -> list[str]:
     return out
 
 
-def _evidence_strength(status: str, coverage: float | None, n_citations: int) -> dict:
+def _evidence_strength(status: str, coverage: float | None, n_citations: int, score: float | None = None) -> dict:
     """A rule-based label, not a probability: it states which checks passed."""
     cov = coverage or 0.0
     if status == "abstained":
         return {"level": "none", "reason": "No passage supports an answer."}
+    if status == "verified" and score is not None:
+        s = get_settings()
+        if score >= s.min_evidence_score + s.strong_evidence_margin:
+            return {"level": "strong", "reason": "Every statement matches its source, and the evidence model finds that the source answers "
+                                                 "the question clearly."}
+        return {"level": "moderate", "reason": "Every statement matches its source, but the evidence model finds only a fairly close match "
+                                               "with the question."}
     if status == "verified" and cov >= 0.85:
         return {"level": "strong", "reason": f"Every statement matches its source, and the sources cover {cov:.0%} of the "
                                              "question's key terms."}
@@ -85,6 +99,9 @@ def _evidence_strength(status: str, coverage: float | None, n_citations: int) ->
         return {"level": "moderate", "reason": f"Every statement matches its source, but the sources cover only {cov:.0%} of "
                                                "the question's key terms."}
     return {"level": "limited", "reason": f"Some statements could not be matched to the {n_citations} cited source(s)."}
+
+
+_NOTE_PREFIX = re.compile(r"\*\*(?:version note|conflicting policies|version selected|not covered):\*\*\s*", re.I)
 
 
 def _reject_llm_answer(answer: str, ctx) -> str | None:
@@ -104,6 +121,74 @@ def _reject_llm_answer(answer: str, ctx) -> str | None:
     return f"LLM answer failed citation verification ({v.status})" + (f": {'; '.join(b[:120] for b in bad)}" if bad else "")
 
 
+def _where(h) -> str:
+    p = h.payload
+    section = re.sub(r"^[\d. ]+", "", str(p.get("section") or "").split(" > ")[-1])
+    return f"“{section}” in the {p.get('title')} (v{p.get('version')})"
+
+
+def _assess(question: str, ctx, outdated: list, asked_for: str | None) -> ans.Assessment:
+    """Turn the checks into one of the answerability classes, with an explanation for the user."""
+    s = get_settings()
+    model = ctx.model
+    method = "evidence model" if model else "word overlap"
+    score = max((p.score for p in ctx.parts if p.score is not None), default=None) if model else None
+    base = {"method": method, "score": score, "threshold": s.min_evidence_score if model else s.min_evidence_coverage,
+            "asked_about": asked_for}
+    checks = [{"check": "version", "passed": bool(ctx.evidence) or not outdated, "detail": f"asked about {asked_for}" if asked_for else "current policies"}]
+    checks += [{"check": "relevance", "question": p.text, "passed": p.supported, "detail": p.problem and f"no passage states {p.problem}"}
+               for p in ctx.parts]
+
+    # The question names a date or version. If the passages that match it best are
+    # from another one, refuse, however well they match.
+    if outdated:
+        late = outdated[: s.evidence_passages]
+        if model:
+            texts = [CrossEncoderReranker.passage_input(h.text, h.payload) for h in late]
+            other = max(model.score(ctx.parts[0].scored_as or without_date(question) if ctx.parts else without_date(question), texts))
+            wrong = other >= s.min_evidence_score and (not ctx.sufficient or other > (score or 0.0) + s.evidence_margin)
+        else:
+            wrong = not ctx.sufficient and build_context(without_date(question), late, analyse(question)).sufficient
+        if wrong:
+            best = late[0]
+            return ans.Assessment(ans.WRONG_VERSION, explanation=(
+                f"The question is about {asked_for}, but no version of {best.payload.get('title')} that applied then is available. The version found "
+                f"(v{best.payload.get('version')}, effective {best.payload.get('effective_date') or 'on an unknown date'}) may say something else, so it "
+                "is not used as an answer."), missing=[question], checks=checks, **base)
+    if not ctx.sufficient or not ctx.evidence:
+        if not model or not ctx.parts:
+            return ans.Assessment(ans.UNANSWERABLE, explanation=ctx.reason or "Insufficient evidence.", missing=[question], checks=checks, **base)
+        problem = next((p.problem for p in ctx.parts if p.problem), None)
+        why = f"The closest passages do not state {problem}." if problem else "No passage you can access answers this question."
+        if ctx.missing_terms:
+            why += " The closest passages do not mention: " + ", ".join(ctx.missing_terms[:6]) + "."
+        return ans.Assessment(ans.UNANSWERABLE, explanation=why, missing=[question], checks=checks, **base)
+    if ctx.conflicts:
+        return ans.Assessment(ans.CONFLICTED, explanation="Active policies state different values. Both are shown; SOPhia does not choose between them.",
+                              supported=[question], checks=checks, **base)
+    supported = [p.text for p in ctx.parts if p.supported] if model else [question]
+    missing = [p.text for p in ctx.parts if not p.supported] if model else []
+    if missing:
+        return ans.Assessment(ans.PARTIAL, explanation="The policies answer only part of the question.", supported=supported, missing=missing,
+                              checks=checks, **base)
+    return ans.Assessment(ans.ANSWERABLE, explanation=f"Answered from {_where(ctx.evidence[0].hit)}.", supported=supported, checks=checks, **base)
+
+
+def _restricted_match(question: str, user: User, version_scope: str) -> bool:
+    """Would a document this user may not read answer the question? Only the
+    yes/no goes to the query log; nothing about the document is returned."""
+    if user.is_admin:
+        return False
+    hits = get_retriever().search(question, user=user, scope=SearchScope(version_scope=version_scope, unreadable_only=True)).final
+    model = get_evidence_model()
+    if not hits:
+        return False
+    if model:
+        return max(model.score(without_date(question), [CrossEncoderReranker.passage_input(h.text, h.payload) for h in hits[:2]])
+                   ) >= get_settings().min_evidence_score
+    return build_context(question, hits, analyse(question)).sufficient
+
+
 def answer_question(question: str, user: User, opts: AskOptions | None = None) -> dict:
     opts = opts or AskOptions()
     s = get_settings()
@@ -113,13 +198,31 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
     version_scope = opts.version_scope or intent.version_scope
     scope = SearchScope(department=opts.department, version_scope=version_scope)
     stage("retrieving", {"version_scope": version_scope})
-    result = get_retriever().search(question, user=user, scope=scope, mode="hybrid_rerank", inspect=True,
-                                    rerank_top_n=max(s.rerank_top_n, s.max_context_chunks + 3))
+    top_n = max(s.rerank_top_n, s.max_context_chunks + 3)
+    result = get_retriever().search(question, user=user, scope=scope, mode="hybrid_rerank", inspect=True, rerank_top_n=top_n)
     retrieval_ms = result.timings_ms.get("total", 0.0)
     candidates = result.reranked or result.final
+    parts = ans.split_question(question, without_date(question)) if get_evidence_model() else []
+    ids = [h.chunk_id for h in candidates]
+    for part in parts:
+        part.chunk_ids = ids
+        if part.search != question:
+            # each question of a multi-part question gets a search of its own
+            own = get_retriever().search(part.search, user=user, scope=scope, mode="hybrid_rerank", rerank_top_n=top_n)
+            retrieval_ms += own.timings_ms.get("total", 0.0)
+            part.chunk_ids = [h.chunk_id for h in own.reranked]
+            known = {h.chunk_id for h in candidates}
+            candidates = candidates + [h for h in own.reranked if h.chunk_id not in known]
     stage("selecting", {"candidates": len(result.fused)})
     resolution_notes: list[str] = []
     resolved_terms: set[str] = set()
+    outdated: list = []
+    asked_for = None
+    if candidates:
+        with session_scope() as sess:
+            wrong, asked_for = not_applicable(sess, question, list({h.payload.get("document_id") for h in candidates}), user)
+        outdated = [h for h in candidates if h.payload.get("document_id") in wrong]
+        candidates = [h for h in candidates if h.payload.get("document_id") not in wrong]
     if version_scope != "active" and candidates:
         with session_scope() as sess:
             targets, resolution_notes = resolve_versions(
@@ -128,23 +231,28 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
         if targets:
             candidates = [h for h in candidates
                           if h.payload.get("policy_id") not in targets or h.payload.get("version") in targets[h.payload.get("policy_id")]]
-    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes, resolved_terms=resolved_terms)
+    stage("evaluating", {"candidates": len(candidates)})
+    ctx = build_context(question, candidates, intent, extra_notes=resolution_notes, resolved_terms=resolved_terms, parts=parts)
+    verdict = _assess(question, ctx, outdated, asked_for)
+    if verdict.status == ans.WRONG_VERSION:
+        ctx.sufficient = False
 
     llm = get_llm()
     gen_meta: dict = {"mode": "extractive", "provider": "none", "model": None, "latency_ms": 0.0}
     abstain_reason = None
     answer = ""
     if not ctx.sufficient or not ctx.evidence:
-        abstain_reason = ctx.reason or "Insufficient evidence."
+        abstain_reason = verdict.explanation
         answer = ABSTAIN_MESSAGE
     else:
         stage("generating", {"passages": len(ctx.evidence), "mode": "llm" if llm.available else "extractive"})
         if llm.available:
             try:
                 resp = llm.complete(SYSTEM_PROMPT, user_prompt(question, ctx.prompt_block(), ctx.version_notes + [
-                    c["description"] for c in ctx.conflicts]))
+                    c["description"] for c in ctx.conflicts] + [f"No evidence was found for this part, so do not answer it: {m}" for m in verdict.missing]))
                 gen_meta = {"mode": "llm", "provider": resp.provider, "model": resp.model, "latency_ms": round(resp.latency_ms, 1)}
-                answer = parse_llm_output(resp.text)
+                # only SOPhia itself may write system notes, which skip the citation check
+                answer = _NOTE_PREFIX.sub("", parse_llm_output(resp.text))
                 rejected = _reject_llm_answer(answer, ctx)
                 if rejected:
                     # The LLM may only rephrase verified evidence. If any factual
@@ -164,6 +272,8 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
             gen_meta["latency_ms"] = round((time.perf_counter() - t_g) * 1000, 1)
         if not answer.strip():
             answer, abstain_reason = ABSTAIN_MESSAGE, "No answerable sentence found in the evidence."
+        elif verdict.status == ans.PARTIAL and not is_abstention(answer):
+            answer += "\n\n**Not covered:** The policies you can access do not answer: " + " ".join(verdict.missing)
 
     stage("verifying", {})
     validation = validate(answer, ctx.evidence)
@@ -177,6 +287,14 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
     abstained = status == "abstained" or is_abstention(answer)
     if abstained and abstain_reason is None:
         abstain_reason = "The model reported that the evidence does not answer the question."
+    if abstained and verdict.status not in (ans.UNANSWERABLE, ans.WRONG_VERSION):
+        verdict = replace(verdict, status=ans.UNANSWERABLE, explanation=abstain_reason, supported=[], missing=[question])
+    logged_status = verdict.status
+    if verdict.status == ans.UNANSWERABLE and _restricted_match(question, user, version_scope):
+        logged_status = ans.UNAUTHORIZED  # for the administrator's query log
+        if auth_settings()["disclose_restricted_matches"]:
+            abstain_reason = "A document you do not have access to may cover this. Ask your administrator or the responsible department."
+            verdict = ans.Assessment(ans.UNAUTHORIZED, verdict.method, abstain_reason, missing=[question])
 
     citations = []
     for e in ctx.evidence:
@@ -212,7 +330,8 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
         "abstained": abstained,
         "abstain_reason": abstain_reason,
         "verification": verification,
-        "evidence_strength": _evidence_strength(status, ctx.coverage, len(citations)),
+        "evidence_strength": _evidence_strength(status, ctx.coverage, len(citations), verdict.score),
+        "answerability": verdict.to_dict(),
         "citations": citations,
         "claims": [c.to_dict() for c in validation.claims],
         "faithfulness": validation.faithfulness,
@@ -241,6 +360,6 @@ def answer_question(question: str, user: User, opts: AskOptions | None = None) -
                 version_scope=version_scope, answer=answer, abstained=abstained, verified=status == "verified",
                 conflict=bool(ctx.conflicts), category=top.get("category"),
                 cited_documents=sorted({c["policy_id"] for c in citations}), response=response,
-                latency_ms=round(total_ms, 1), retrieval_ms=retrieval_ms,
+                latency_ms=round(total_ms, 1), retrieval_ms=retrieval_ms, answerability=logged_status,
             ))
     return response

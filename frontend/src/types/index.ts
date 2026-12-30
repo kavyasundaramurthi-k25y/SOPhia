@@ -1,4 +1,4 @@
-export type Role = 'employee' | 'admin' | 'developer'
+export type Role = 'employee' | 'admin' | 'developer' | 'demo'
 export type Department = 'HR & Benefits' | 'IT Security' | 'Finance' | 'Operations'
 export type DepartmentScope = 'All' | Department
 export type VersionScope = 'auto' | 'active' | 'all' | 'historical'
@@ -9,6 +9,8 @@ export interface User {
   role: Role
   department: Department
   departments: Department[]
+  email?: string | null
+  must_change_password?: boolean | null
 }
 
 export interface DocumentInfo {
@@ -119,6 +121,17 @@ export interface Claim {
   reason: string
 }
 
+export type AnswerState = 'ANSWERABLE' | 'PARTIALLY_ANSWERABLE' | 'UNANSWERABLE' | 'CONFLICTED' | 'WRONG_VERSION' | 'UNAUTHORIZED'
+
+export interface Answerability {
+  status: AnswerState
+  explanation: string
+  supported: string[]
+  missing: string[]
+  /** The date or version named in the question, in words */
+  asked_about?: string | null
+}
+
 export interface ChatResponse {
   query_id: string
   question: string
@@ -127,6 +140,8 @@ export interface ChatResponse {
   abstained: boolean
   abstain_reason: string | null
   verification: string | null
+  /** Missing in answers stored by earlier versions */
+  answerability?: Answerability
   evidence_strength?: { level: 'strong' | 'moderate' | 'limited' | 'none'; reason: string }
   citations: Citation[]
   claims: Claim[]

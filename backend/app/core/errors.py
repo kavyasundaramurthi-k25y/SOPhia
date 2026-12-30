@@ -26,6 +26,11 @@ class PermissionDenied(SophiaError):
     code = "forbidden"
 
 
+class PasswordChangeRequired(SophiaError):
+    status_code = 403
+    code = "password_change_required"
+
+
 class AuthenticationFailed(SophiaError):
     status_code = 401
     code = "unauthenticated"

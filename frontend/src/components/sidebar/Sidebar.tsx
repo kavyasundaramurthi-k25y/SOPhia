@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Plus,
   Settings,
+  Users,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
@@ -17,6 +18,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useWorkspace } from '../../hooks/useWorkspace'
 import { api, errorMessage } from '../../services/api'
 import type { HistoryItem } from '../../types'
+import { ROLE_LABEL } from '../../utils/roles'
 import { DEPARTMENTS } from '../chat/QuestionBox'
 import { Logo, cx } from '../shared/ui'
 
@@ -52,14 +54,16 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolea
     }
   }
 
+  const staff = user?.role === 'admin' || user?.role === 'developer'
   const nav = [
     { to: '/', label: 'Ask SOPhia', icon: MessageSquare, show: true },
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
     { to: '/knowledge-base', label: 'Knowledge Base', icon: BookOpen, show: true },
     { to: '/compare', label: 'Version Comparison', icon: GitCompare, show: true },
-    { to: '/evaluation', label: 'Retrieval Evaluation', icon: FlaskConical, show: user?.role !== 'employee' },
+    { to: '/evaluation', label: 'Retrieval Evaluation', icon: FlaskConical, show: staff },
     { to: '/analytics', label: 'Analytics', icon: BarChart3, show: user?.role === 'admin' },
-    { to: '/system', label: 'System Health', icon: Activity, show: user?.role !== 'employee' },
+    { to: '/system', label: 'System Health', icon: Activity, show: staff },
+    { to: '/users', label: 'User Management', icon: Users, show: user?.role === 'admin' },
   ]
 
   return (
@@ -166,7 +170,7 @@ export function Sidebar({ collapsed, onToggle, onNavigate }: { collapsed: boolea
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] font-medium text-ink">{user?.display_name}</div>
               <div className="flex items-center gap-1 text-[11px] text-subtle">
-                <span>{user?.role === 'employee' ? 'Employee View' : user?.role === 'admin' ? 'Administrator' : 'Developer'}</span>
+                <span>{user && ROLE_LABEL[user.role]}</span>
                 <span>·</span>
                 <span className="truncate">{user?.department}</span>
               </div>

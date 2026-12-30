@@ -1,12 +1,14 @@
-# SOPhia evaluation results — golden set (2026-12-30T07:20:59Z)
+# SOPhia evaluation results — golden set (2026-12-30T10:21:50Z)
 
 Dataset: SOPhia golden policy QA set v1.0 — 45 questions (39 with answer-bearing passages). Corpus: 17 documents, 108 chunks.
 
 Models: dense `sentence-transformers:sentence-transformers/all-MiniLM-L6-v2:384`, sparse `fastembed:Qdrant/bm25`, reranker `cross-encoder:cross-encoder/ms-marco-MiniLM-L-6-v2` (cross-encoder: True), LLM provider `none` (extractive answers).
 
+Evidence check: `evidence-model:Alibaba-NLP/gte-reranker-modernbert-base`.
+
 Fallback models in use: {'dense': False, 'sparse': False, 'reranker': False}.
 
-Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6}. Duration 44.4 s.
+Configuration: chunk 220/40 tokens, dense_top_k 30, sparse_top_k 30, rrf_k 60, fused candidates 20, thresholds {'min_rerank_score_fallback': 0.34, 'min_rerank_score_cross_encoder': -4.0, 'min_relative_rerank_score': 0.55, 'max_rerank_margin_cross_encoder': 6.0, 'min_evidence_coverage': 0.6, 'min_evidence_score': 1.77}. Duration 139.9 s.
 
 Reproduce: `python evaluation/scripts/run_evaluation.py --fresh`
 
@@ -14,12 +16,12 @@ Reproduce: `python evaluation/scripts/run_evaluation.py --fresh`
 
 | Configuration | Hit@1 | Hit@5 | MRR | Recall@5 | Precision@5 | nDCG@5 | nDCG@10 | Latency mean (ms) | p95 (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| A_vector_only | 0.795 | 0.974 | 0.870 | 0.936 | 0.226 | 0.865 | 0.886 | 16.6 | 21.1 |
-| B_bm25_only | 0.769 | 1.000 | 0.868 | 0.987 | 0.246 | 0.887 | 0.894 | 17.4 | 22.6 |
-| C_hybrid_rrf | 0.795 | 1.000 | 0.882 | 0.974 | 0.241 | 0.892 | 0.903 | 24.9 | 28.2 |
-| D_hybrid_rerank | 0.949 | 1.000 | 0.970 | 0.987 | 0.246 | 0.948 | 0.958 | 359.6 | 441.5 |
+| A_vector_only | 0.795 | 0.974 | 0.870 | 0.936 | 0.226 | 0.865 | 0.886 | 31.5 | 39.3 |
+| B_bm25_only | 0.769 | 1.000 | 0.868 | 0.987 | 0.246 | 0.887 | 0.894 | 32.0 | 40.8 |
+| C_hybrid_rrf | 0.795 | 1.000 | 0.882 | 0.974 | 0.241 | 0.892 | 0.903 | 48.9 | 58.1 |
+| D_hybrid_rerank | 0.949 | 1.000 | 0.970 | 0.987 | 0.246 | 0.948 | 0.958 | 655.4 | 791.2 |
 
-Configuration D latency split: search 26.8 ms + reranking 332.8 ms (means, CPU).
+Configuration D latency split: search 46.6 ms + reranking 608.8 ms (means, CPU).
 
 ## Measured differences
 
@@ -76,18 +78,22 @@ Configuration D latency split: search 26.8 ms + reranking 332.8 ms (means, CPU).
 | correct_abstention_rate | 1.0 |
 | false_answer_rate | 0.0 |
 | unsupported_answer_rate | 0.0 |
-| citation_precision | 0.8397 |
+| citation_precision | 0.8996 |
 | citation_answer_hit_rate | 1.0 |
 | key_fact_recall | 1.0 |
 | faithfulness | 1.0 |
 | verified_rate | 1.0 |
 | historical_version_accuracy | 1.0 |
-| citation_location_accuracy | 0.9744 |
+| citation_location_accuracy | 1.0 |
 | conflict_detection_rate | 1.0 |
 | forbidden_content_rate | 0.0 |
-| latency_ms_mean | 434.6 |
-| latency_ms_p50 | 398.3 |
-| latency_ms_p95 | 596.5 |
+| latency_ms_mean | 2389.8 |
+| latency_ms_p50 | 2221.9 |
+| latency_ms_p95 | 3463.9 |
+| false_refusal_rate | 0.0 |
+| evidence_sufficiency_accuracy | 1.0 |
+| answerability_class_accuracy | None |
+| correct_and_complete_answers | 39 |
 | false_answers | 0 |
 | false_abstentions | 0 |
 | unsupported_answers | 0 |

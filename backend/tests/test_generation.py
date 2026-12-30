@@ -226,6 +226,7 @@ def test_only_a_strong_cross_encoder_score_relaxes_the_coverage_gate(monkeypatch
     from app.services.retrieval.hybrid import Hit
 
     monkeypatch.setattr(manager, "get_reranker", lambda: SimpleNamespace(is_cross_encoder=is_cross_encoder, min_score=-4.0))
+    monkeypatch.setattr(manager, "get_evidence_model", lambda: None)
     monkeypatch.setattr(manager, "idf", lambda t: 1.0)
     monkeypatch.setattr(manager, "max_idf", lambda: 9.0)
     monkeypatch.setattr(manager, "_soft_matches", lambda missing, ev: [])

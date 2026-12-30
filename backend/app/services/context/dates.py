@@ -32,6 +32,7 @@ class Period:
     label: str
     before: bool  # "before X" / "until X": the last version in effect earlier than X
     terms: frozenset[str]  # words of the question that only express the date
+    phrase: str = ""  # the date as written, with its preposition
 
 
 def parse_period(question: str) -> Period | None:
@@ -51,9 +52,19 @@ def parse_period(question: str) -> Period | None:
             label = re.sub(r"^" + re.escape(g.get("prep") or "") + r"\s+(the\s+)?", "", m.group(0).strip(), flags=re.I)
             terms = frozenset(re.findall(r"[a-z0-9]+", label.lower()) + [label.lower()])
             if before:
-                return Period("0000-01-01", (first - timedelta(days=1)).isoformat(), label, True, terms)
-            return Period(first.isoformat(), last.isoformat(), label, False, terms)
+                return Period("0000-01-01", (first - timedelta(days=1)).isoformat(), label, True, terms, m.group(0))
+            return Period(first.isoformat(), last.isoformat(), label, False, terms, m.group(0))
     return None
+
+
+def without_date(question: str) -> str:
+    """The question without its date. The date selects the document version; the
+    passage itself rarely repeats it."""
+    p = parse_period(question)
+    if p is None:
+        return question
+    rest = re.sub(r"\s+([?.,!])", r"\1", " ".join(question.replace(p.phrase, " ", 1).split())).strip(" ,")
+    return rest if len(rest.split()) >= 3 else question
 
 
 def is_past(question: str, today: date | None = None) -> bool:

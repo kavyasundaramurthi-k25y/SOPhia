@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios'
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type {
   ChatResponse,
   ChunkData,
@@ -14,30 +14,18 @@ import type {
   VersionScope,
 } from '../types'
 
-const TOKEN_KEY = 'sophia.token'
-
 export const http = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api/v1`,
   timeout: 120_000,
+  withCredentials: true, // the session cookie, also when the API is on another origin
+  headers: { 'X-Requested-With': 'sophia-web' },
 })
 
+// The access token is short-lived and kept in memory, never in web storage.
 let token: string | null = null
-try {
-  token = localStorage.getItem(TOKEN_KEY)
-} catch {
-  token = null
-}
-
 export function setToken(t: string | null) {
   token = t
-  try {
-    if (t) localStorage.setItem(TOKEN_KEY, t)
-    else localStorage.removeItem(TOKEN_KEY)
-  } catch {
-    /* storage unavailable – keep the token in memory */
-  }
 }
-
 export const getToken = () => token
 
 http.interceptors.request.use((cfg) => {
@@ -45,34 +33,63 @@ http.interceptors.request.use((cfg) => {
   return cfg
 })
 
-/** Raised when a session ends on the server (expired token, deactivated account). */
+/** Raised when a session ends on the server (expired, revoked, deactivated account). */
 export const SESSION_ENDED = 'sophia:session-ended'
 function endSession() {
   if (!token) return
   setToken(null)
   window.dispatchEvent(new Event(SESSION_ENDED))
 }
-http.interceptors.response.use(undefined, (err) => {
-  if (err instanceof AxiosError && err.response?.status === 401 && !err.config?.url?.startsWith('/auth/login')) endSession()
+
+let renewing: Promise<boolean> | null = null
+/** Get a new access token with the session cookie. Requests that fail at the same time share one renewal. */
+function renew(): Promise<boolean> {
+  renewing ??= api
+    .refresh()
+    .then((r) => {
+      setToken(r.token)
+      return true
+    })
+    .catch((e) => {
+      // Only the server's refusal ends the session, not a lost connection.
+      if (e instanceof AxiosError && e.response?.status === 401) endSession()
+      return false
+    })
+    .finally(() => {
+      renewing = null
+    })
+  return renewing
+}
+
+/** These answer 401 for reasons other than an expired access token. */
+const NO_RETRY = ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/demo']
+http.interceptors.response.use(undefined, async (err) => {
+  const cfg = err instanceof AxiosError ? (err.config as (InternalAxiosRequestConfig & { retried?: boolean }) | undefined) : undefined
+  if (err.response?.status === 401 && token && cfg && !cfg.retried && !NO_RETRY.some((p) => cfg.url?.startsWith(p))) {
+    cfg.retried = true
+    if (await renew()) return http(cfg)
+  }
   return Promise.reject(err)
 })
 
-export type AskStage = 'retrieving' | 'selecting' | 'generating' | 'verifying'
+export type AskStage = 'retrieving' | 'selecting' | 'evaluating' | 'generating' | 'verifying'
 
 /** Ask over server-sent events: progress stages first, then the verified answer. */
 async function askStream(question: string, department: DepartmentScope, version_scope: VersionScope, onStage?: (s: AskStage) => void): Promise<ChatResponse> {
-  let res: Response
-  try {
-    res = await fetch(`${http.defaults.baseURL}/chat/stream`, {
+  const send = () =>
+    fetch(`${http.defaults.baseURL}/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ question, department, version_scope }),
     })
+  let res: Response
+  try {
+    res = await send()
+    if (res.status === 401 && token && (await renew())) res = await send()
   } catch {
     throw new Error('Cannot reach the SOPhia server.')
   }
   if (!res.ok || !res.body) {
-    if (res.status === 401) endSession()
     const body = (await res.json().catch(() => null)) as { message?: string } | null
     throw new Error(body?.message ?? `Request failed (${res.status})`)
   }
@@ -112,16 +129,30 @@ export function errorMessage(err: unknown): string {
 }
 
 export const api = {
-  authConfig: () => http.get<{ mode: 'demo' | 'password' }>('/auth/config').then((r) => r.data),
+  authConfig: () => http.get<AuthConfig>('/auth/config').then((r) => r.data),
   login: (username: string, password?: string) => http.post<{ token: string; user: User }>('/auth/login', { username, password }).then((r) => r.data),
+  demoLogin: () => http.post<{ token: string; user: User }>('/auth/demo').then((r) => r.data),
+  refresh: () => http.post<{ token: string; user: User }>('/auth/refresh').then((r) => r.data),
+  logout: () => http.post('/auth/logout').then(() => undefined),
+  changePassword: (current_password: string, new_password: string) =>
+    http.post('/auth/change-password', { current_password, new_password }).then(() => undefined),
+  forgotPassword: (email: string) => http.post<{ message: string }>('/auth/forgot-password', { email }).then((r) => r.data),
+  resetPassword: (resetToken: string, new_password: string) =>
+    http.post('/auth/reset-password', { token: resetToken, new_password }).then(() => undefined),
   me: () => http.get<User>('/auth/me').then((r) => r.data),
   users: () => http.get<User[]>('/auth/users').then((r) => r.data),
 
-  accounts: () => http.get<Account[]>('/auth/accounts').then((r) => r.data),
-  createAccount: (body: { username: string; display_name: string; password: string; role: Role; department: Department; departments: Department[] }) =>
+  accounts: (params: { q?: string; department?: string; status?: string } = {}) =>
+    http.get<Account[]>('/auth/accounts', { params }).then((r) => r.data),
+  createAccount: (body: AccountFields & { username?: string; password: string; must_change_password: boolean }) =>
     http.post<Account>('/auth/accounts', body).then((r) => r.data),
-  updateAccount: (username: string, body: { active?: boolean; password?: string }) =>
+  updateAccount: (username: string, body: Partial<AccountFields> & { active?: boolean; password?: string }) =>
     http.patch<Account>(`/auth/accounts/${encodeURIComponent(username)}`, body).then((r) => r.data),
+  resetLink: (username: string) =>
+    http.post<{ link: string; expires_in_hours: number }>(`/auth/accounts/${encodeURIComponent(username)}/reset-link`).then((r) => r.data),
+  signOutAccount: (username: string) => http.post(`/auth/accounts/${encodeURIComponent(username)}/sign-out`).then(() => undefined),
+  authSettings: () => http.get<AuthSettings>('/auth/settings').then((r) => r.data),
+  updateAuthSettings: (body: Partial<AuthSettings>) => http.patch<AuthSettings>('/auth/settings', body).then((r) => r.data),
 
   ask: askStream,
   history: () => http.get<HistoryItem[]>('/chat/history').then((r) => r.data),
@@ -178,11 +209,43 @@ export const api = {
   metrics: () => http.get<SystemMetrics>('/system/metrics').then((r) => r.data),
 }
 
-export interface Account extends User {
-  active: boolean
+export interface AuthConfig {
+  mode: 'demo' | 'password'
+  demo_access?: boolean
+  /** How reset links reach users: by email, into a local folder (development), or through an administrator. */
+  password_reset?: 'email' | 'outbox' | 'admin' | null
 }
 
-export type EvalSplit = 'golden' | 'holdout' | 'holdout_v2' | 'holdout_v3'
+export interface AccountFields {
+  email: string
+  display_name: string
+  role: Role
+  department: Department
+  departments: Department[]
+}
+
+export interface Account extends User {
+  uid: string | null
+  active: boolean
+  locked_until: string | null
+  last_login_at: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface AuthSettings {
+  demo_access: boolean
+  demo_department: Department
+  session_days: number
+  lockout_attempts: number
+  disclose_restricted_matches: boolean
+  departments: Department[]
+  access_token_minutes: number
+  lockout_minutes: number
+  password_reset: 'email' | 'outbox' | 'admin'
+}
+
+export type EvalSplit = 'golden' | 'holdout' | 'holdout_v2' | 'holdout_v3' | 'semantic_dev'
 export type EvalSource = 'reference' | 'live' | 'offline'
 
 export interface DailyUsage {
@@ -287,7 +350,7 @@ export interface AnalyticsOverview {
   asking_departments: { department: string; count: number }[]
   citations: { answers: number; fully_verified_rate: number | null; claims_checked: number; claims_supported_rate: number | null; answers_with_invalid_citations_removed: number }
   categories: { category: string; count: number }[]
-  insufficient_evidence: { question: string; created_at: string; reason: string | null }[]
+  insufficient_evidence: { question: string; created_at: string; reason: string | null; restricted_match?: boolean }[]
   feedback: { up: number; down: number; recent_negative: { query_id: string; comment: string | null; created_at: string }[] }
 }
 

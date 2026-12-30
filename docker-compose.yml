@@ -42,12 +42,13 @@ services:
       # The image ships the real models: a failed model load is an error, not a
       # silent fallback. Set to true in .env only as an explicit recovery mode.
       SOPHIA_ALLOW_MODEL_FALLBACK: ${SOPHIA_ALLOW_MODEL_FALLBACK:-false}
+      SOPHIA_APP_URL: ${SOPHIA_APP_URL:-http://localhost:${SOPHIA_UI_PORT:-8080}}
       # Take the client address from nginx, the only other route to this port
       FORWARDED_ALLOW_IPS: "*"
     ports: ["127.0.0.1:${SOPHIA_API_PORT:-8000}:8000"]       # this machine only; others go through nginx
     volumes:
       - app_data:/data          # SQLite metadata + uploaded documents
-      - model_cache:/models     # downloaded embedding / reranker models
+      - model_cache:/models     # downloaded embedding, reranker and evidence models
     depends_on:
       qdrant:
         condition: service_healthy
@@ -56,8 +57,8 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
-      # first start downloads the models (~200 MB) and indexes the sample corpus
-      start_period: 600s
+      # first start downloads the models (~800 MB) and indexes the sample corpus
+      start_period: 900s
 
   frontend:
     build:

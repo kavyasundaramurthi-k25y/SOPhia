@@ -182,6 +182,8 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
             "cited": [f"{c['policy_id']} v{c['version']} p{c['page']} {c['section']}" for c in cites],
             "invalid_citations_removed": sum(1 for i in r["validation_issues"] if i.startswith("Removed citations")),
             "coverage": r["retrieval"]["coverage"],
+            "answerability": r["answerability"]["status"], "expected_answerability": (q.get("expected_answerability") or "").upper() or None,
+            "evidence_score": r["answerability"]["score"],
             "top_rerank_score": max((x.get("rerank_score") for x in r["sources"] if x.get("rerank_score") is not None),
                                     default=None),
             "generation_mode": r["generation"]["mode"], "generation_ms": r["generation"]["latency_ms"],
@@ -214,6 +216,12 @@ def run_answers(dataset: dict, labels: dict[str, dict[str, int]]) -> dict:
         "latency_ms_mean": round(mean([x["latency_ms"] for x in rows]), 1),
         "latency_ms_p50": round(percentile([x["latency_ms"] for x in rows], 50), 1),
         "latency_ms_p95": round(percentile([x["latency_ms"] for x in rows], 95), 1),
+        # the refusal decision on its own: was the evidence judged sufficient exactly when it is?
+        "false_refusal_rate": round(1 - len(answered_ok) / max(1, len(answerable)), 4),
+        "evidence_sufficiency_accuracy": round(mean([1.0 if x["abstention_correct"] else 0.0 for x in rows]), 4),
+        "answerability_class_accuracy": _opt_mean([1.0 if x["answerability"] == x["expected_answerability"] else 0.0
+                                                   for x in rows if x["expected_answerability"]]),
+        "correct_and_complete_answers": sum(1 for x in answered_ok if x["cites_answer_passage"] and x["key_fact_recall"] in (None, 1.0)),
         # absolute counts (rates hide how few questions are involved)
         "false_answers": sum(1 for x in unanswerable if x["answered"]),
         "false_abstentions": sum(1 for x in answerable if not x["answered"]),
@@ -252,6 +260,7 @@ def improvements(results: dict) -> list[dict]:
 
 
 def environment() -> dict:
+    from app.services.context.evidence_model import signature as evidence_signature
     from app.services.embeddings.dense import get_dense_encoder
     from app.services.embeddings.sparse import get_sparse_encoder
     from app.services.generation.llm import get_llm
@@ -262,6 +271,7 @@ def environment() -> dict:
     return {
         "dense_model": get_dense_encoder().signature, "sparse_model": get_sparse_encoder().signature,
         "reranker": get_reranker().signature, "reranker_is_cross_encoder": get_reranker().is_cross_encoder,
+        "evidence_check": evidence_signature(),
         "llm_provider": s.llm_provider, "llm_model": get_llm().model or None, "llm_available": get_llm().available,
         "llm_require_verified": s.llm_require_verified, "token_counter": token_counter_name(),
         "chunk_max_tokens": s.chunk_max_tokens, "chunk_overlap_tokens": s.chunk_overlap_tokens,
@@ -271,7 +281,7 @@ def environment() -> dict:
             "min_rerank_score_cross_encoder": s.min_rerank_score_cross_encoder,
             "min_relative_rerank_score": s.min_relative_rerank_score,
             "max_rerank_margin_cross_encoder": s.max_rerank_margin_cross_encoder,
-            "min_evidence_coverage": s.min_evidence_coverage},
+            "min_evidence_coverage": s.min_evidence_coverage, "min_evidence_score": s.min_evidence_score},
         "fallback_models": {"dense": get_dense_encoder().is_fallback, "sparse": get_sparse_encoder().is_fallback,
                             "reranker": get_reranker().is_fallback},
     }

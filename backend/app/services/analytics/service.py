@@ -146,7 +146,8 @@ def overview(db: Session) -> dict:
         },
         "categories": [{"category": c, "count": n_} for c, n_ in cat_counter.most_common()],
         "insufficient_evidence": [
-            {"question": log.question, "created_at": log.created_at, "reason": (log.response or {}).get("abstain_reason")}
+            {"question": log.question, "created_at": log.created_at, "reason": (log.response or {}).get("abstain_reason"),
+             "restricted_match": log.answerability == "UNAUTHORIZED"}
             for log in logs if log.abstained][:10],
         "feedback": {
             "up": sum(f.rating == "up" for f in fb), "down": sum(f.rating == "down" for f in fb),

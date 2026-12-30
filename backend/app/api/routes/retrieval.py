@@ -62,7 +62,7 @@ async def evaluate(body: EvaluateRequest, user: User = Depends(require_technical
 
 
 @router.get("/evaluation", summary="Latest stored evaluation results")
-def latest(split: str = Query(default="golden", pattern="^(golden|holdout|holdout_v2|holdout_v3)$"),
+def latest(split: str = Query(default="golden", pattern="^(golden|holdout|holdout_v2|holdout_v3|semantic_dev)$"),
            source: str = Query(default="reference", pattern="^(reference|live|offline)$"), user: User = Depends(require_technical)):
     if source == "live":
         runs = sorted(_runs_dir().glob(f"{split}-*.json"))

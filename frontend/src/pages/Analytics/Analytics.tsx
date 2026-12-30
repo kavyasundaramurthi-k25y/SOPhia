@@ -93,6 +93,7 @@ export default function Analytics() {
               <li key={i} className="py-2">
                 <div className="text-[13px] text-ink">{x.question}</div>
                 <div className="text-[11px] text-subtle">{x.reason}</div>
+                {x.restricted_match && <div className="mt-1"><Badge color="amber">A document this user cannot access matches</Badge></div>}
               </li>
             ))}
             {ov.insufficient_evidence.length === 0 && <li className="py-2 text-[12.5px] text-subtle">None so far.</li>}

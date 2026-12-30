@@ -35,6 +35,7 @@ def main() -> None:
                     help="results file prefix (default: '' for golden, '<dataset>_' otherwise), e.g. llm_ for an LLM run")
     ap.add_argument("--render", metavar="RUN_JSON", help="re-render the Markdown report of a saved run JSON and exit")
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # the Windows console default cannot print the report
     if args.render:
         res = json.loads(Path(args.render).read_text(encoding="utf-8"))
         md = Path(args.render).with_suffix(".md")
@@ -170,6 +171,8 @@ def to_markdown(res: dict) -> str:
         + (f" model `{env.get('llm_model')}` (available: {env.get('llm_available')}, "
            f"verified-only: {env.get('llm_require_verified')})" if env['llm_provider'] != 'none' else " (extractive answers)")
         + ".",
+        "",
+        f"Evidence check: `{env.get('evidence_check', 'word-overlap')}`.",
         "",
         f"Fallback models in use: {env.get('fallback_models', 'n/a')}.",
         "",

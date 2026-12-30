@@ -170,6 +170,37 @@ _PREVIOUS_Q = re.compile(r"\b(previous(ly)?|prior|old(er)?|earlier|former(ly)?|u
                          + EARLIER_THAN_CURRENT + r")\b", re.I)
 
 
+_DOC = r"(?:policy|sop|handbook|guidelines?|standard|procedure)"
+_NAMED_VERSION = re.compile(rf"\b(?:version|v)\s*(\d+(?:\.\d+)?)\s+of\s+(?:the\s+|our\s+)?(?:[\w&-]+\s+){{0,5}}?{_DOC}\b"
+                            rf"|\b{_DOC}\s+(?:version\s*|v)(\d+(?:\.\d+)?)\b", re.I)
+
+
+def not_applicable(session: Session, question: str, document_ids: list[str], user: User | None = None) -> tuple[set[str], str | None]:
+    """Documents that cannot answer because of the date or version asked about,
+    and that date or version in words. A document without an effective date
+    cannot be shown to have applied, so it counts as not applicable."""
+    from app.services.ingestion.metadata import normalize_version
+
+    docs = list(session.scalars(select(Document).where(Document.id.in_(document_ids))))
+    named = _NAMED_VERSION.search(question)
+    if named:
+        want = normalize_version(named.group(1) or named.group(2))
+        return {d.id for d in docs if d.version != want}, f"version {want}"
+    period = parse_period(question)
+    if period is None:
+        return set(), None
+    versions: dict[str, list[str]] = {}
+    for d in session.scalars(select(Document).where(Document.policy_id.in_({d.policy_id for d in docs}))):
+        if d.status in ("active", "superseded") and d.effective_date and (user is None or user.can_read(d.visibility, d.department)):
+            versions.setdefault(d.policy_id, []).append(d.effective_date)
+    out = set()
+    for d in docs:
+        replaced = d.effective_date and any(d.effective_date < o <= period.start for o in versions.get(d.policy_id, []))
+        if not d.effective_date or d.effective_date > period.end or replaced:
+            out.add(d.id)
+    return out, ("before " if period.before else "") + period.label
+
+
 def resolve_versions(session: Session, question: str, policy_ids: list[str], *, change: bool,
                      resolved_terms: set[str] | None = None, user: User | None = None) -> tuple[dict[str, set[str]], list[str]]:
     """Decide which version(s) of each policy a historical/change question is

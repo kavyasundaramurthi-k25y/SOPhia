@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import chat, documents, retrieval, system
+from app.api.routes import auth, chat, documents, retrieval, system
 from app.core.config import REPO_ROOT, get_settings
 from app.core.errors import SophiaError
 from app.core.logging import configure_logging
@@ -65,9 +65,12 @@ def _fail_interrupted_documents() -> None:
 
 def _warm_models() -> None:
     try:
+        from app.services.context.evidence_model import get_evidence_model
         from app.services.retrieval.hybrid import get_retriever
 
         get_retriever().search("warm up", mode="hybrid_rerank")
+        if (evidence := get_evidence_model()) is not None:
+            evidence.score("warm up", ["warm up"])
     except Exception as exc:  # noqa: BLE001
         log.warning("Model warm-up failed: %s", exc)
 
@@ -135,7 +138,7 @@ def create_app() -> FastAPI:
         log.exception("Unhandled error")
         return JSONResponse(status_code=500, content={"error": "internal_error", "message": "Unexpected server error"})
 
-    for r in (system.router, documents.router, chat.router, retrieval.router):
+    for r in (auth.router, system.router, documents.router, chat.router, retrieval.router):
         app.include_router(r, prefix=s.api_prefix)
 
     @app.get("/", include_in_schema=False)

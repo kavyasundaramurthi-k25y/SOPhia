@@ -28,10 +28,10 @@ if os.environ.get("SOPHIA_TEST_REAL_MODELS"):
     # opt-in: run the suite (incl. the real-model regression tests) on the
     # sentence-transformers / FastEmbed / cross-encoder stack, no fallback allowed
     os.environ.update({"SOPHIA_DENSE_BACKEND": "sentence-transformers", "SOPHIA_SPARSE_BACKEND": "fastembed",
-                       "SOPHIA_RERANKER_BACKEND": "cross-encoder", "SOPHIA_ALLOW_MODEL_FALLBACK": "false"})
+                       "SOPHIA_RERANKER_BACKEND": "cross-encoder", "SOPHIA_EVIDENCE_BACKEND": "model", "SOPHIA_ALLOW_MODEL_FALLBACK": "false"})
 else:
     os.environ.update({"SOPHIA_DENSE_BACKEND": "wordllama", "SOPHIA_SPARSE_BACKEND": "builtin",
-                       "SOPHIA_RERANKER_BACKEND": "fallback"})
+                       "SOPHIA_RERANKER_BACKEND": "fallback", "SOPHIA_EVIDENCE_BACKEND": "lexical"})
 os.environ.pop("SOPHIA_QDRANT_URL", None)
 
 import pytest  # noqa: E402

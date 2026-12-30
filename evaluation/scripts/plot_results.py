@@ -16,7 +16,9 @@ REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "evaluation" / "results"
 OUT = REPO / "docs" / "evaluation"
 SETS = [("latest", "Golden", "development"), ("holdout_latest", "Held-out v1", "partly tuned on"),
-        ("holdout_v2_latest", "Held-out v2", "single run"), ("holdout_v3_latest", "Held-out v3", "single run")]
+        ("holdout_v2_latest", "Held-out v2", "development since"), ("holdout_v3_latest", "Held-out v3", "never tuned on")]
+OUTCOME_SETS = [("holdout_v3", "Held-out v3"), ("semantic_dev", "Semantic dev"), ("holdout_v2", "Held-out v2"),
+                ("holdout", "Held-out v1"), ("golden", "Golden")]
 CONFIGS = [("A_vector_only", "Vector only", "#257de0"), ("B_bm25_only", "BM25 only", "#f47230"),
            ("C_hybrid_rrf", "Hybrid (RRF)", "#00b894"), ("D_hybrid_rerank", "Hybrid + reranker", "#f2a600")]
 INK, MUTED, GRID = "#0f172a", "#64748b", "#e2e8f0"
@@ -71,36 +73,49 @@ def mrr_chart(data) -> str:
     return svg(w, base + 50, "MRR by search method and question set", body)
 
 
+def outcome_counts(res) -> list[int]:
+    rows = res["answers"]["per_query"]
+    right = sum(r["expected"] == "answer" and r["answered"] and not r["missing_facts"] and r["verified"] for r in rows)
+    refused = sum(r["expected"] == "answer" and not r["answered"] for r in rows)
+    ok_refusal = sum(r["expected"] == "abstain" and not r["answered"] for r in rows)
+    return [right, refused, ok_refusal, len(rows) - right - refused - ok_refusal]
+
+
 def outcome_chart(data) -> str:
+    """data: (set name, result before, result now). One pair of bars per set, as a share of its questions."""
     kinds = [("Answered correctly", "#257de0", "#fff"), ("Refused, had an answer", "#f47230", INK),
-             ("Refused correctly", "#cbd5e1", INK), ("Wrong or unsupported", "#d03b3b", "#fff")]
-    w, left, row = 860, 150, 46
-    body = [text(16, 28, "What happened to each question, end to end", 16, weight=600),
+             ("Refused correctly", "#cbd5e1", INK), ("Wrong, incomplete or unsupported", "#d03b3b", "#fff")]
+    w, left, bar = 860, 190, 24
+    body = [text(16, 28, "What happened to each question, before and after the semantic evidence check", 16, weight=600),
             text(16, 48, "Without an LLM: answers are quoted from the policy. Numbers are question counts.", 12, MUTED)]
     body += legend([(k, c) for k, c, _ in kinds], 16, 72)
     y = 92
-    for name, _, res in data:
-        rows = res["answers"]["per_query"]
-        right = sum(r["expected"] == "answer" and r["answered"] and not r["missing_facts"] and r["verified"] for r in rows)
-        refused = sum(r["expected"] == "answer" and not r["answered"] for r in rows)
-        ok_refusal = sum(r["expected"] == "abstain" and not r["answered"] for r in rows)
-        counts = [right, refused, ok_refusal, len(rows) - right - refused - ok_refusal]
-        body += [text(left - 10, y + 13, name, 12, INK, "end", 600), text(left - 10, y + 27, f"{len(rows)} questions", 11, MUTED, "end")]
-        x, scale = left, (w - 16 - left) / len(rows)
-        for (_, color, ink), n in zip(kinds, counts, strict=True):
-            if n:
-                body += [f'<rect x="{x + 1:.1f}" y="{y}" width="{n * scale - 2:.1f}" height="28" fill="{color}"/>',
-                         text(x + n * scale / 2, y + 19, n, 12, ink, "middle", 600)]
-                x += n * scale
-        y += row
-    return svg(w, y + 4, "Answer outcomes by question set", body)
+    for name, before, now in data:
+        n_all = len(now["answers"]["per_query"])
+        body += [text(16, y + 20, name, 12, INK, weight=600), text(16, y + 35, f"{n_all} questions", 11, MUTED)]
+        for label, res in (("before", before), ("now", now)):
+            body.append(text(left - 10, y + 16, label, 12, MUTED if label == "before" else INK, "end"))
+            x, scale = left, (w - 16 - left) / n_all
+            for (_, color, ink), n in zip(kinds, outcome_counts(res), strict=True):
+                if n:
+                    body += [f'<rect x="{x + 1:.1f}" y="{y}" width="{n * scale - 2:.1f}" height="{bar}" fill="{color}"/>',
+                             text(x + n * scale / 2, y + 16, n, 12, ink, "middle", 600)]
+                    x += n * scale
+            y += bar + 2
+        y += 16
+    return svg(w, y + 4, "Answer outcomes by question set, before and after the semantic evidence check", body)
 
 
 def main() -> None:
-    data = [(name, note, json.loads((RESULTS / f"{f}.json").read_text(encoding="utf-8"))) for f, name, note in SETS]
+    def load(name: str) -> dict:
+        return json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+
+    data = [(name, note, load(f)) for f, name, note in SETS]
+    outcomes = [(name, load(f"before_{f}_latest"), load("latest" if f == "golden" else f"{f}_latest"))
+                for f, name in OUTCOME_SETS]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "mrr.svg").write_text(mrr_chart(data), encoding="utf-8", newline="\n")
-    (OUT / "answer-outcomes.svg").write_text(outcome_chart(data), encoding="utf-8", newline="\n")
+    (OUT / "answer-outcomes.svg").write_text(outcome_chart(outcomes), encoding="utf-8", newline="\n")
     print("wrote", OUT)
 
 

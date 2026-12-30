@@ -11,6 +11,7 @@ import re
 
 import numpy as np
 
+from app.core.config import get_settings
 from app.services.context.manager import ContextResult, _stem, key_terms, terminology
 from app.services.embeddings.dense import get_dense_encoder
 from app.services.retrieval.corpus_stats import idf
@@ -109,6 +110,49 @@ def _range_match(unit: str, amounts: list[float]) -> bool:
 
 
 def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -> str:
+    supported = [p for p in ctx.parts if p.supported]
+    if ctx.model and ctx.conflicts:
+        lines = []  # do not lead with one side of a conflict
+    elif ctx.model and len(ctx.parts) > 1:
+        lines = []
+        for p in supported:
+            lines += ["", *(x for x in _answer_lines(p.query, ctx, 2, p.scored_as) if x.lstrip("- ") not in {y.lstrip("- ") for y in lines})]
+    else:
+        lines = _answer_lines(question, ctx, max_units, ctx.parts[0].scored_as if ctx.model else "")
+        if not lines:
+            return ""
+    for c in ctx.conflicts:
+        a, b = c["sources"]
+        lines += ["", f"**Conflicting policies:** {c['description']} [{a}][{b}]"]
+        if ctx.model:
+            lines += ["", *(f"- {_clean(t)} [{n}]" for t, n in zip(c["statements"], c["sources"], strict=True))]
+    for note in ctx.version_notes:
+        cites = "".join(dict.fromkeys(re.findall(r"\[\d+\]", note)))
+        plain = re.sub(r" ?\[\d+\]", "", note)
+        lines += ["", f"**Version note:** {plain} {cites}".rstrip()]
+    return "\n".join(lines).strip()
+
+
+def _rescore(question: str, ctx: ContextResult, candidates: list[tuple[float, int, str, bool]], sims: dict[tuple[int, str], float],
+             ) -> tuple[list[tuple[float, int, str, bool]], dict]:
+    """Let the evidence model judge the most promising sentences. Sentences it
+    scores lower than the best one lose rank, whatever words they share with the
+    question."""
+    s = get_settings()
+    k = s.evidence_sentences
+    by_sim = sorted(candidates, key=lambda c: -sims[(c[1], c[2])])
+    short = list(dict.fromkeys([*candidates[: k // 2], *by_sim]))[:k]
+    payload = {e.n: e.payload for e in ctx.evidence}
+    head = {n: f"{p.get('title')} - {re.sub(r'^[0-9. ]+', '', str(p.get('section')).split(' > ')[-1])}: " for n, p in payload.items()}
+    scores = dict(zip(short, ctx.model.score(question, [head[c[1]] + c[2] for c in short]), strict=True))
+    best = max(scores.values())
+    # sentences that were not judged rank below all that were judged to be close
+    out = [(c[0] - s.evidence_sentence_weight * (best - scores[c] if c in scores else 1.5), *c[1:]) for c in candidates]
+    shift = max(0.0, 1.0 - max(o[0] for o in out))  # later steps compare relative to a positive best score
+    return sorted(((o[0] + shift, *o[1:]) for o in out), key=lambda c: -c[0]), {(c[1], c[2]): v for c, v in scores.items()}
+
+
+def _answer_lines(question: str, ctx: ContextResult, max_units: int, scored_as: str = "") -> list[str]:
     enc = get_dense_encoder()
     q_vec = enc.encode_query(question)
     kt = {_stem(t) for t in key_terms(question)}
@@ -134,6 +178,7 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
     amounts = _amounts(question)
     candidates: list[tuple[float, int, str, bool]] = []
     units_by_n: dict[int, list[tuple[str, bool]]] = {}
+    sims_by_unit: dict[tuple[int, str], float] = {}
     for e in ctx.evidence[:5]:
         section = str(e.payload.get("section", ""))
         if section == "Document Header" and not HEADER_Q.search(question):
@@ -151,6 +196,7 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
             st = {_stem(t) for t in content_terms(u)}
             lex = sum(weights.get(t, 0.0) for t in st & answer_kt) + 0.3 * sum(weights.get(t, 0.0) for t in st & (allt - answer_kt))
             lex += 0.5 * sum(weights.get(t, 0.0) for t in (sec_stems & answer_kt) - st)
+            sims_by_unit[(e.n, u)] = float(sim)
             score = float(sim) * 3 + lex - 0.25 * (e.n - 1)
             if wants_number and extract_numbers(u):
                 score += 1.5
@@ -162,8 +208,10 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
                 score += (2.0 if CHANGE_U.search(u) else 0.0) + (1.5 if "change" in section.lower() else 0.0)
             candidates.append((score, e.n, u, is_item))
     if not candidates:
-        return ""
+        return []
     candidates.sort(key=lambda c: -c[0])
+    if ctx.model:
+        candidates, judged = _rescore(scored_as or question, ctx, candidates, sims_by_unit)
     best = candidates[0]
     lines: list[str] = []
     # Procedural / list questions, or a lead sentence that introduces a list
@@ -195,8 +243,12 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
             lines.append(f"- {_clean(u)} [{n}]")
     else:
         chosen = [best]
-        for c in candidates[1:]:
-            if len(chosen) >= max_units or c[0] < best[0] * 0.6:
+        rest = candidates[1:]
+        if ctx.model:  # further sentences by meaning, not by shared words
+            top = max(judged.values())
+            rest = sorted((c for c in rest if judged.get((c[1], c[2]), -99) >= top - get_settings().evidence_margin), key=lambda c: -judged[(c[1], c[2])])
+        for c in rest:
+            if len(chosen) >= max_units or (not ctx.model and c[0] < best[0] * 0.6):
                 break
             if any(_redundant(c[2], o[2]) for o in chosen):
                 continue
@@ -206,14 +258,7 @@ def generate_extractive(question: str, ctx: ContextResult, max_units: int = 4) -
             lines.append("")
             for _, n, u, _ in chosen[1:]:
                 lines.append(f"- {_clean(u)} [{n}]")
-    for c in ctx.conflicts:
-        a, b = c["sources"]
-        lines += ["", f"**Conflicting policies:** {c['description']} [{a}][{b}]"]
-    for note in ctx.version_notes:
-        cites = "".join(dict.fromkeys(re.findall(r"\[\d+\]", note)))
-        plain = re.sub(r" ?\[\d+\]", "", note)
-        lines += ["", f"**Version note:** {plain} {cites}".rstrip()]
-    return "\n".join(lines)
+    return lines
 
 
 def _redundant(a: str, b: str) -> bool:

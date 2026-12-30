@@ -66,7 +66,7 @@ describe('pages', () => {
     vi.spyOn(api, 'users').mockResolvedValue([])
     const login = vi.spyOn(api, 'login').mockRejectedValue(new Error('Incorrect username or password'))
     renderApp()
-    await userEvent.type(await screen.findByLabelText('Username'), 'maria')
+    await userEvent.type(await screen.findByLabelText('Email or username'), 'maria')
     await userEvent.type(screen.getByLabelText('Password'), 'not-the-password')
     await userEvent.click(screen.getByRole('button', { name: /Sign in/ }))
     expect(login).toHaveBeenCalledWith('maria', 'not-the-password')
@@ -86,6 +86,20 @@ describe('pages', () => {
     expect(await screen.findByText('108 searchable passages', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.getByText('No questions yet')).toBeInTheDocument()
     expect(await screen.findByRole('img', { name: 'Not configured' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['ANSWERABLE', 'Answered'], ['PARTIALLY_ANSWERABLE', 'Partially answered'], ['CONFLICTED', 'Conflicting policies'],
+    ['WRONG_VERSION', 'No policy for that date or version'], ['UNAUTHORIZED', 'No access'], ['UNANSWERABLE', 'Insufficient evidence'],
+  ] as const)('labels %s answers', async (status, label) => {
+    signedInAs(ana)
+    const refused = ['WRONG_VERSION', 'UNAUTHORIZED', 'UNANSWERABLE'].includes(status)
+    vi.spyOn(api, 'ask').mockResolvedValue({ ...answer, abstained: refused, status: refused ? 'abstained' : 'verified', abstain_reason: refused ? 'Because.' : null,
+      citations: refused ? [] : answer.citations, answerability: { status, explanation: '', supported: [], missing: [], asked_about: '1 March 2019' } })
+    renderApp()
+    await userEvent.type(await screen.findByLabelText('Ask a question'), 'per diem?{Enter}')
+    expect(await screen.findByText(label)).toBeInTheDocument()
+    expect(screen.getByText('Asked about 1 March 2019')).toBeInTheDocument()
   })
 
   it('opens the closest passages when it refuses to answer', async () => {

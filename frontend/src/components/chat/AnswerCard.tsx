@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion'
-import { AlertTriangle, BadgeCheck, Check, Copy, Info, RefreshCw, ShieldAlert, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, CalendarX2, Check, CircleDashed, Copy, Info, Lock, Scale, RefreshCw, ShieldAlert, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { fadeUp } from '../../animations/motion'
 import { api } from '../../services/api'
-import type { ChatResponse, Citation } from '../../types'
+import type { AnswerState, ChatResponse, Citation } from '../../types'
 import { Badge, cx } from '../shared/ui'
 import { AnswerMarkdown } from './AnswerMarkdown'
 import { SourcesAccordion } from './SourcesAccordion'
@@ -21,11 +21,24 @@ export function VerificationBadge({ r }: { r: ChatResponse }) {
         <AlertTriangle className="h-3.5 w-3.5" /> Partially verified
       </span>
     )
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-slate-50 px-2.5 py-1 text-xs font-medium text-muted">
-      <Info className="h-3.5 w-3.5" /> Insufficient evidence
-    </span>
-  )
+  return null
+}
+
+const STATES: Record<Exclude<AnswerState, 'ANSWERABLE'>, { label: string; icon: typeof Info; tone: string }> = {
+  PARTIALLY_ANSWERABLE: { label: 'Partially answered', icon: CircleDashed, tone: 'border-amber-200 bg-amber-50 text-amber-800' },
+  CONFLICTED: { label: 'Conflicting policies', icon: Scale, tone: 'border-orange-300 bg-orange-50 text-orange-800' },
+  WRONG_VERSION: { label: 'No policy for that date or version', icon: CalendarX2, tone: 'border-blue-200 bg-brand-soft text-brand' },
+  UNAUTHORIZED: { label: 'No access', icon: Lock, tone: 'border-red-200 bg-red-50 text-red-700' },
+  UNANSWERABLE: { label: 'Insufficient evidence', icon: Info, tone: 'border-line bg-slate-50 text-muted' },
+}
+
+/** What kind of answer this is. A full answer needs no label beyond its verification. */
+export function StateBadge({ r }: { r: ChatResponse }) {
+  const state = r.answerability?.status ?? (r.abstained ? 'UNANSWERABLE' : 'ANSWERABLE')
+  if (state === 'ANSWERABLE')
+    return <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs font-medium text-verify"><Check className="h-3.5 w-3.5" /> Answered</span>
+  const { label, icon: Icon, tone } = STATES[state]
+  return <span className={cx('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium', tone)}><Icon className="h-3.5 w-3.5" /> {label}</span>
 }
 
 export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatResponse; onCite: (c: Citation) => void; onFollowUp: (q: string) => void; onRegenerate: () => void }) {
@@ -51,6 +64,7 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
   return (
     <motion.article {...fadeUp} className="rounded-xl border border-line bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mb-2 flex flex-wrap items-center gap-2">
+        <StateBadge r={r} />
         <VerificationBadge r={r} />
         {r.generation.mode === 'extractive' && !r.abstained && (
           <Badge color="slate">Quoted from policy text</Badge>
@@ -60,7 +74,8 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
             <Badge color={r.evidence_strength.level === 'strong' ? 'teal' : 'amber'}>{r.evidence_strength.level.charAt(0).toUpperCase() + r.evidence_strength.level.slice(1)} evidence</Badge>
           </span>
         )}
-        {r.intent !== 'current' && <Badge color="blue">{r.intent === 'historical' ? 'Historical versions included' : 'Version comparison'}</Badge>}
+        {r.answerability?.asked_about && <Badge color="blue">Asked about {r.answerability.asked_about}</Badge>}
+        {r.intent !== 'current' && !r.abstained && <Badge color="blue">{r.intent === 'historical' ? 'Historical versions included' : 'Version comparison'}</Badge>}
       </div>
 
       <AnswerMarkdown text={r.answer} citations={r.citations} onCite={onCite} />
@@ -68,7 +83,7 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
       {r.abstained && r.abstain_reason && (
         <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] text-muted">
           <span className="font-medium text-ink">Why: </span>
-          {r.abstain_reason} Try rephrasing with the policy's terminology, or check the Knowledge Base.
+          {r.abstain_reason}
         </p>
       )}
       {r.version_notes.length > 0 && !r.version_notes.every((n) => r.answer.includes(n)) && (
@@ -108,6 +123,7 @@ export function AnswerCard({ r, onCite, onFollowUp, onRegenerate }: { r: ChatRes
                 <span className="font-mono text-[11px] font-medium text-verify">[{c.n}]</span>
                 <span className="truncate text-[13px] text-ink">{c.title}</span>
                 <span className="policy-id shrink-0 text-[11px] text-subtle">{c.policy_id} · v{c.version} · p.{c.page}</span>
+                <span className="hidden shrink-0 text-[11px] text-subtle sm:inline">{c.section.split(' > ').pop()}{c.effective_date && ` · from ${c.effective_date}`}</span>
               </button>
             ))}
           </div>

@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-30T07:14:41.109795+00:00",
+  "run_at": "2026-12-30T10:25:09.755380+00:00",
   "dataset": "SOPhia held-out policy QA set v2",
   "dataset_version": "2.0",
   "n_questions": 27,
@@ -13,6 +13,7 @@
     "sparse_model": "fastembed:Qdrant/bm25",
     "reranker": "cross-encoder:cross-encoder/ms-marco-MiniLM-L-6-v2",
     "reranker_is_cross_encoder": true,
+    "evidence_check": "evidence-model:Alibaba-NLP/gte-reranker-modernbert-base",
     "llm_provider": "none",
     "llm_model": null,
     "llm_available": false,
@@ -29,7 +30,8 @@
       "min_rerank_score_cross_encoder": -4.0,
       "min_relative_rerank_score": 0.55,
       "max_rerank_margin_cross_encoder": 6.0,
-      "min_evidence_coverage": 0.6
+      "min_evidence_coverage": 0.6,
+      "min_evidence_score": 1.77
     },
     "fallback_models": {
       "dense": false,
@@ -59,11 +61,11 @@
         "recall@10": 0.9773,
         "precision@10": 0.1227,
         "ndcg@10": 0.7862,
-        "latency_ms_mean": 22.24,
-        "latency_ms_p50": 20.84,
-        "latency_ms_p95": 30.7,
+        "latency_ms_mean": 16.99,
+        "latency_ms_p50": 15.51,
+        "latency_ms_p95": 22.73,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 22.24,
+        "latency_ms_retrieval_mean": 16.99,
         "n_questions": 22
       },
       "per_query": [
@@ -90,7 +92,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.94,
+          "latency_ms": 16.42,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -162,7 +164,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.8503449055347546
           },
-          "latency_ms": 31.43,
+          "latency_ms": 14.08,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -234,7 +236,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 30.7,
+          "latency_ms": 13.94,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -305,7 +307,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.06,
+          "latency_ms": 13.88,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -376,7 +378,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.4126007205321268
           },
-          "latency_ms": 28.66,
+          "latency_ms": 18.87,
           "first_relevant_rank": 10,
           "top5": [
             {
@@ -447,7 +449,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 23.48,
+          "latency_ms": 19.13,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -518,7 +520,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.3154648767857287
           },
-          "latency_ms": 24.58,
+          "latency_ms": 34.33,
           "first_relevant_rank": 8,
           "top5": [
             {
@@ -589,7 +591,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 20.32,
+          "latency_ms": 14.73,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -660,7 +662,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 20.84,
+          "latency_ms": 17.55,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -731,7 +733,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.5
           },
-          "latency_ms": 16.14,
+          "latency_ms": 13.97,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -802,7 +804,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.20438239758848614
           },
-          "latency_ms": 15.6,
+          "latency_ms": 17.6,
           "first_relevant_rank": 7,
           "top5": [
             {
@@ -874,7 +876,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 19.42,
+          "latency_ms": 22.73,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -945,7 +947,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.5714285040141098
           },
-          "latency_ms": 20.54,
+          "latency_ms": 20.84,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -1017,7 +1019,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.48247555939075515
           },
-          "latency_ms": 18.57,
+          "latency_ms": 16.43,
           "first_relevant_rank": 4,
           "top5": [
             {
@@ -1089,7 +1091,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 18.96,
+          "latency_ms": 15.51,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1160,7 +1162,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 16.83,
+          "latency_ms": 13.04,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1231,7 +1233,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.9515234565959557
           },
-          "latency_ms": 22.22,
+          "latency_ms": 14.92,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1302,7 +1304,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 21.78,
+          "latency_ms": 13.54,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1373,7 +1375,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.8772153153380493
           },
-          "latency_ms": 19.58,
+          "latency_ms": 17.98,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1445,7 +1447,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 19.54,
+          "latency_ms": 19.76,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1516,7 +1518,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.5
           },
-          "latency_ms": 21.0,
+          "latency_ms": 12.09,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -1587,7 +1589,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 21.0,
+          "latency_ms": 12.43,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -1716,7 +1718,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.4126007205321268
           },
-          "latency_ms": 28.66,
+          "latency_ms": 18.87,
           "first_relevant_rank": 10,
           "top5": [
             {
@@ -1787,7 +1789,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.3154648767857287
           },
-          "latency_ms": 24.58,
+          "latency_ms": 34.33,
           "first_relevant_rank": 8,
           "top5": [
             {
@@ -1858,7 +1860,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.20438239758848614
           },
-          "latency_ms": 15.6,
+          "latency_ms": 17.6,
           "first_relevant_rank": 7,
           "top5": [
             {
@@ -1929,11 +1931,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1273,
         "ndcg@10": 0.9024,
-        "latency_ms_mean": 19.65,
-        "latency_ms_p50": 18.37,
-        "latency_ms_p95": 24.98,
+        "latency_ms_mean": 14.78,
+        "latency_ms_p50": 13.99,
+        "latency_ms_p95": 20.52,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 19.65,
+        "latency_ms_retrieval_mean": 14.78,
         "n_questions": 22
       },
       "per_query": [
@@ -1960,7 +1962,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 16.72,
+          "latency_ms": 13.07,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2032,7 +2034,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 15.79,
+          "latency_ms": 12.26,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2104,7 +2106,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 17.5,
+          "latency_ms": 13.17,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2175,7 +2177,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 15.86,
+          "latency_ms": 12.21,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2246,7 +2248,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.7967075809905066
           },
-          "latency_ms": 18.08,
+          "latency_ms": 13.81,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -2317,7 +2319,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 17.41,
+          "latency_ms": 14.4,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2388,7 +2390,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 26.13,
+          "latency_ms": 12.78,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2459,7 +2461,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 24.02,
+          "latency_ms": 12.47,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -2530,7 +2532,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 17.43,
+          "latency_ms": 13.23,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2601,7 +2603,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 16.0,
+          "latency_ms": 12.98,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2672,7 +2674,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 17.71,
+          "latency_ms": 14.43,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2744,7 +2746,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 19.76,
+          "latency_ms": 16.83,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -2815,7 +2817,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.6052602440527058
           },
-          "latency_ms": 24.98,
+          "latency_ms": 16.74,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -2887,7 +2889,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.6240505200038378
           },
-          "latency_ms": 21.6,
+          "latency_ms": 14.61,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -2959,7 +2961,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 19.09,
+          "latency_ms": 14.67,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -3030,7 +3032,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 17.22,
+          "latency_ms": 13.99,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -3101,7 +3103,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.9334961902400011
           },
-          "latency_ms": 18.55,
+          "latency_ms": 14.61,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3172,7 +3174,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 22.1,
+          "latency_ms": 13.21,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3243,7 +3245,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 23.16,
+          "latency_ms": 15.71,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3315,7 +3317,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 18.37,
+          "latency_ms": 18.63,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3386,7 +3388,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 22.52,
+          "latency_ms": 20.74,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3457,7 +3459,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 22.36,
+          "latency_ms": 20.52,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3584,11 +3586,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1273,
         "ndcg@10": 0.8919,
-        "latency_ms_mean": 32.94,
-        "latency_ms_p50": 29.96,
-        "latency_ms_p95": 44.54,
+        "latency_ms_mean": 22.94,
+        "latency_ms_p50": 21.21,
+        "latency_ms_p95": 30.05,
         "latency_ms_rerank_mean": 0.0,
-        "latency_ms_retrieval_mean": 32.94,
+        "latency_ms_retrieval_mean": 22.94,
         "n_questions": 22
       },
       "per_query": [
@@ -3615,7 +3617,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 29.96,
+          "latency_ms": 28.78,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3687,7 +3689,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.9197207891481876
           },
-          "latency_ms": 34.0,
+          "latency_ms": 23.24,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3759,7 +3761,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 32.62,
+          "latency_ms": 20.08,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3830,7 +3832,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 24.79,
+          "latency_ms": 19.12,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -3901,7 +3903,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.631251450669265
           },
-          "latency_ms": 28.26,
+          "latency_ms": 18.88,
           "first_relevant_rank": 4,
           "top5": [
             {
@@ -3972,7 +3974,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 26.08,
+          "latency_ms": 21.08,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4043,7 +4045,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 26.27,
+          "latency_ms": 21.98,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -4114,7 +4116,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 27.25,
+          "latency_ms": 19.91,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4185,7 +4187,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 33.51,
+          "latency_ms": 19.39,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4256,7 +4258,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.6309297535714574
           },
-          "latency_ms": 30.09,
+          "latency_ms": 20.33,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -4327,7 +4329,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.8315546295836226
           },
-          "latency_ms": 40.69,
+          "latency_ms": 21.21,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4399,7 +4401,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 43.75,
+          "latency_ms": 21.06,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4470,7 +4472,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.5109559939712154
           },
-          "latency_ms": 44.54,
+          "latency_ms": 21.1,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -4542,7 +4544,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.5249810332008934
           },
-          "latency_ms": 46.11,
+          "latency_ms": 21.96,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -4614,7 +4616,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 41.97,
+          "latency_ms": 21.91,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4685,7 +4687,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 34.64,
+          "latency_ms": 20.97,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4756,7 +4758,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.940914767159646
           },
-          "latency_ms": 27.66,
+          "latency_ms": 22.5,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4827,7 +4829,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 25.37,
+          "latency_ms": 23.12,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4898,7 +4900,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 26.47,
+          "latency_ms": 34.8,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -4970,7 +4972,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 28.45,
+          "latency_ms": 30.05,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5041,7 +5043,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 27.97,
+          "latency_ms": 27.93,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5112,7 +5114,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 44.12,
+          "latency_ms": 25.38,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5239,11 +5241,11 @@
         "recall@10": 1.0,
         "precision@10": 0.1273,
         "ndcg@10": 0.9463,
-        "latency_ms_mean": 407.72,
-        "latency_ms_p50": 390.63,
-        "latency_ms_p95": 524.59,
-        "latency_ms_rerank_mean": 374.71,
-        "latency_ms_retrieval_mean": 33.01,
+        "latency_ms_mean": 330.42,
+        "latency_ms_p50": 322.2,
+        "latency_ms_p95": 438.42,
+        "latency_ms_rerank_mean": 303.7,
+        "latency_ms_retrieval_mean": 26.72,
         "n_questions": 22
       },
       "per_query": [
@@ -5270,7 +5272,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 301.9,
+          "latency_ms": 245.88,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5342,7 +5344,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.9197207891481876
           },
-          "latency_ms": 454.51,
+          "latency_ms": 312.43,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5414,7 +5416,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 544.6,
+          "latency_ms": 390.91,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5485,7 +5487,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 379.09,
+          "latency_ms": 325.95,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5556,7 +5558,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.7967075809905066
           },
-          "latency_ms": 373.71,
+          "latency_ms": 341.66,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -5627,7 +5629,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 405.83,
+          "latency_ms": 331.78,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5698,7 +5700,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 398.79,
+          "latency_ms": 320.81,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5769,7 +5771,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 420.79,
+          "latency_ms": 301.3,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5840,7 +5842,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 406.8,
+          "latency_ms": 302.66,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5911,7 +5913,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 348.11,
+          "latency_ms": 323.63,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -5982,7 +5984,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 390.45,
+          "latency_ms": 330.74,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6054,7 +6056,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 410.44,
+          "latency_ms": 317.83,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6125,7 +6127,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.5
           },
-          "latency_ms": 373.74,
+          "latency_ms": 318.4,
           "first_relevant_rank": 3,
           "top5": [
             {
@@ -6197,7 +6199,7 @@
             "precision@10": 0.2,
             "ndcg@10": 0.6509209298071326
           },
-          "latency_ms": 397.23,
+          "latency_ms": 346.94,
           "first_relevant_rank": 2,
           "top5": [
             {
@@ -6269,7 +6271,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 524.59,
+          "latency_ms": 440.39,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6340,7 +6342,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 390.63,
+          "latency_ms": 322.99,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6411,7 +6413,7 @@
             "precision@10": 0.1,
             "ndcg@10": 0.9515234565959557
           },
-          "latency_ms": 383.59,
+          "latency_ms": 354.06,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6482,7 +6484,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 388.25,
+          "latency_ms": 322.2,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6553,7 +6555,7 @@
             "precision@10": 0.2,
             "ndcg@10": 1.0
           },
-          "latency_ms": 499.96,
+          "latency_ms": 438.42,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6625,7 +6627,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 384.55,
+          "latency_ms": 263.35,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6696,7 +6698,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 402.64,
+          "latency_ms": 310.09,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -6767,7 +6769,7 @@
             "precision@10": 0.1,
             "ndcg@10": 1.0
           },
-          "latency_ms": 389.58,
+          "latency_ms": 306.8,
           "first_relevant_rank": 1,
           "top5": [
             {
@@ -7040,12 +7042,12 @@
   "answers": {
     "summary": {
       "n_questions": 27,
-      "abstention_accuracy": 0.5556,
-      "answer_rate_on_answerable": 0.5,
-      "correct_abstention_rate": 0.8,
-      "false_answer_rate": 0.2,
+      "abstention_accuracy": 0.8889,
+      "answer_rate_on_answerable": 0.8636,
+      "correct_abstention_rate": 1.0,
+      "false_answer_rate": 0.0,
       "unsupported_answer_rate": 0.0,
-      "citation_precision": 0.9091,
+      "citation_precision": 0.9035,
       "citation_answer_hit_rate": 1.0,
       "key_fact_recall": 1.0,
       "faithfulness": 1.0,
@@ -7054,17 +7056,21 @@
       "citation_location_accuracy": 1.0,
       "conflict_detection_rate": null,
       "forbidden_content_rate": 0.0,
-      "latency_ms_mean": 490.8,
-      "latency_ms_p50": 476.8,
-      "latency_ms_p95": 662.7,
-      "false_answers": 1,
-      "false_abstentions": 11,
+      "latency_ms_mean": 1315.5,
+      "latency_ms_p50": 1201.3,
+      "latency_ms_p95": 2379.1,
+      "false_refusal_rate": 0.1364,
+      "evidence_sufficiency_accuracy": 0.8889,
+      "answerability_class_accuracy": null,
+      "correct_and_complete_answers": 19,
+      "false_answers": 0,
+      "false_abstentions": 3,
       "unsupported_answers": 0,
       "answered_missing_key_facts": 0,
       "answers_with_forbidden_content": 0,
       "answers_with_invalid_citations_removed": 0,
       "generation_modes": {
-        "extractive": 12
+        "extractive": 19
       },
       "llm_answers_rejected_by_verification": 0,
       "llm_call_errors": 0
@@ -7091,7 +7097,7 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 686.7,
+        "latency_ms": 3453.8,
         "answer": "6.1 Company systems must only be accessed through the corporate VPN with multi-factor authentication. [1]\n\n- 2.3 Multi-factor authentication (MFA) is mandatory for email, VPN, and all SaaS applications. [2]",
         "cited": [
           "HR-POL-004 v2.1 p2 6. Security Requirements",
@@ -7099,9 +7105,12 @@
         ],
         "invalid_citations_removed": 0,
         "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.425,
         "top_rerank_score": 6.732170581817627,
         "generation_mode": "extractive",
-        "generation_ms": 69.5,
+        "generation_ms": 375.8,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7110,32 +7119,36 @@
         "category": "direct_factual",
         "query": "How many days of marriage leave are provided?",
         "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: provided",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "3 days"
-        ],
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
         "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
+        "n_citations": 2,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
         "faithfulness": 1.0,
-        "verified": false,
+        "verified": true,
         "conflict_detected": false,
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 376.4,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
+        "latency_ms": 1185.1,
+        "answer": "6.2 Marriage leave: **3 days**, to be taken within **3 months** of the marriage. [1]\n\n- Marriage leave \u2014 Entitlement: 3 days; Paid: Yes; Approver: Manager. [3]",
+        "cited": [
+          "HR-POL-001 v3.0 p2 6. Other Paid Leave",
+          "HR-POL-001 v3.0 p3 8. Leave Summary"
+        ],
         "invalid_citations_removed": 0,
-        "coverage": 0.531,
+        "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.082,
         "top_rerank_score": 5.394981384277344,
         "generation_mode": "extractive",
-        "generation_ms": 0.0,
+        "generation_ms": 357.8,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7160,16 +7173,19 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": true,
-        "latency_ms": 558.6,
+        "latency_ms": 1212.3,
         "answer": "Customer support \u2014 Remote days per week: Up to 2; Anchor day required: Yes. [1]",
         "cited": [
           "HR-POL-004 v2.1 p1 3. Hybrid Schedule"
         ],
         "invalid_citations_removed": 0,
         "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.344,
         "top_rerank_score": 6.838657379150391,
         "generation_mode": "extractive",
-        "generation_ms": 53.4,
+        "generation_ms": 352.2,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7194,16 +7210,19 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 489.0,
+        "latency_ms": 974.1,
         "answer": "- L1 \u2014 Band minimum (USD): 48,000; Band maximum (USD): 66,000. [1]\n- L2 \u2014 Band minimum (USD): 62,000; Band maximum (USD): 88,000. [1]\n- L3 \u2014 Band minimum (USD): 82,000; Band maximum (USD): 115,000. [1]\n- L4 \u2014 Band minimum (USD): 105,000; Band maximum (USD): 148,000. [1]\n- L5 \u2014 Band minimum (USD): 135,000; Band maximum (USD): 190,000. [1]",
         "cited": [
           "HR-CNF-009 v1.0 p1 2. Salary Bands"
         ],
         "invalid_citations_removed": 0,
         "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.461,
         "top_rerank_score": 7.333571434020996,
         "generation_mode": "extractive",
-        "generation_ms": 45.4,
+        "generation_ms": 275.2,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7211,248 +7230,6 @@
         "id": "n05",
         "category": "table",
         "query": "Who needs to sign off on a $5,000 software purchase?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "Department head",
-          "Finance Business Partner"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 427.1,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.0,
-        "top_rerank_score": -8.382221221923828,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n06",
-        "category": "table",
-        "query": "How many quotes are needed to buy equipment worth $30,000?",
-        "expected": "answer",
-        "answered": true,
-        "status": "verified",
-        "abstain_reason": null,
-        "abstention_correct": true,
-        "key_fact_recall": 1.0,
-        "missing_facts": [],
-        "forbidden_facts_present": [],
-        "n_citations": 1,
-        "citation_precision": 1.0,
-        "cites_answer_passage": true,
-        "faithfulness": 1.0,
-        "verified": true,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 586.5,
-        "answer": "10,001 to **50**,000 \u2014 Required approvers: VP and Finance Controller; Quotes required: 3 competitive quotes. [1]\n\n- 1,001 to 10,000 \u2014 Required approvers: Department head and Finance Business Partner; Quotes required: 2. [1]\n- Up to 1,000 \u2014 Required approvers: Line manager; Quotes required: 1. [1]\n- Above 50,000 \u2014 Required approvers: CFO; Quotes required: Formal RFP. [1]",
-        "cited": [
-          "FIN-SOP-011 v2.0 p1 2. Approval Matrix"
-        ],
-        "invalid_citations_removed": 0,
-        "coverage": 0.611,
-        "top_rerank_score": 2.0417380332946777,
-        "generation_mode": "extractive",
-        "generation_ms": 81.5,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n07",
-        "category": "paraphrase",
-        "query": "Do I receive the full daily meal allowance on the day I depart and the day I return?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "75%"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 458.4,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.0,
-        "top_rerank_score": -4.230518341064453,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n08",
-        "category": "paraphrase",
-        "query": "How quickly does my manager have to respond to my time-off request?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: respond, time-off",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "3 business days"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 440.6,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.27,
-        "top_rerank_score": -0.6929076910018921,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n09",
-        "category": "terminology_variation",
-        "query": "Can I cash out unused vacation days at the end of the year?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: cash, out",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          [
-            "up to 5",
-            "5 unused"
-          ]
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 466.0,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.481,
-        "top_rerank_score": -2.5166616439819336,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n10",
-        "category": "terminology_variation",
-        "query": "Is there a monthly allowance for my cell phone?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: cell",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "$50"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 423.0,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.548,
-        "top_rerank_score": 1.3456978797912598,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n11",
-        "category": "terminology_variation",
-        "query": "Do I get paid time off to volunteer?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: off",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "2 days"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 476.8,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.487,
-        "top_rerank_score": -1.9080607891082764,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n12",
-        "category": "terminology_variation",
-        "query": "Can I connect to hotel Wi-Fi when working remotely?",
         "expected": "answer",
         "answered": true,
         "status": "verified",
@@ -7470,16 +7247,279 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": true,
-        "latency_ms": 488.1,
-        "answer": "6.2 Public Wi-Fi may only be used with the VPN connected. [1]",
+        "latency_ms": 1171.8,
+        "answer": "1,001 to **10**,000 \u2014 Required approvers: Department head and Finance Business Partner; Quotes required: 2. [1]\n\n- 10,001 to 50,000 \u2014 Required approvers: VP and Finance Controller; Quotes required: 3 competitive quotes. [1]\n- Above 50,000 \u2014 Required approvers: CFO; Quotes required: Formal RFP. [1]\n- Up to 1,000 \u2014 Required approvers: Line manager; Quotes required: 1. [1]",
         "cited": [
-          "HR-POL-004 v2.1 p2 6. Security Requirements"
+          "FIN-SOP-011 v2.0 p1 2. Approval Matrix"
         ],
         "invalid_citations_removed": 0,
-        "coverage": 0.792,
+        "coverage": 0.433,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.997,
+        "top_rerank_score": -8.382221221923828,
+        "generation_mode": "extractive",
+        "generation_ms": 432.7,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n06",
+        "category": "table",
+        "query": "How many quotes are needed to buy equipment worth $30,000?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 2,
+        "citation_precision": 0.5,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1542.9,
+        "answer": "10,001 to **50**,000 \u2014 Required approvers: VP and Finance Controller; Quotes required: 3 competitive quotes. [1]\n\n- 1,001 to 10,000 \u2014 Required approvers: Department head and Finance Business Partner; Quotes required: 2. [1]\n- Up to 1,000 \u2014 Required approvers: Line manager; Quotes required: 1. [1]\n- 3.1 Raise a purchase requisition in Coupa and attach the required quotes. [2]",
+        "cited": [
+          "FIN-SOP-011 v2.0 p1 2. Approval Matrix",
+          "FIN-SOP-011 v2.0 p1 3. Equipment Purchase Process"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.611,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.061,
+        "top_rerank_score": 2.0417380332946777,
+        "generation_mode": "extractive",
+        "generation_ms": 417.1,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n07",
+        "category": "paraphrase",
+        "query": "Do I receive the full daily meal allowance on the day I depart and the day I return?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1746.5,
+        "answer": "A daily per diem covers meals and incidental expenses. [1]\n\n- On the first and last day of a trip, 75% of the applicable per diem is paid. [1]\n- Receipts are not required for per diem amounts. [1]",
+        "cited": [
+          "FIN-POL-003 v4.0 p1 3. Per Diem Allowances"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.415,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.288,
+        "top_rerank_score": -4.230518341064453,
+        "generation_mode": "extractive",
+        "generation_ms": 389.1,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n08",
+        "category": "paraphrase",
+        "query": "How quickly does my manager have to respond to my time-off request?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1012.3,
+        "answer": "3.3.3 Managers must approve or decline a leave request within **3 business days**. [1]",
+        "cited": [
+          "HR-POL-001 v3.0 p1 3. Annual Leave > 3.3 Requesting and Approving Leave"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.27,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.012,
+        "top_rerank_score": -0.6929076910018921,
+        "generation_mode": "extractive",
+        "generation_ms": 340.3,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n09",
+        "category": "terminology_variation",
+        "query": "Can I cash out unused vacation days at the end of the year?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1261.7,
+        "answer": "3.2.2 At year end, employees may encash up to 5 unused annual leave days at their basic daily salary rate. [1]",
+        "cited": [
+          "HR-POL-001 v3.0 p1 3. Annual Leave > 3.1 Entitlement"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.481,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.023,
+        "top_rerank_score": -2.5166616439819336,
+        "generation_mode": "extractive",
+        "generation_ms": 463.5,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n10",
+        "category": "terminology_variation",
+        "query": "Is there a monthly allowance for my cell phone?",
+        "expected": "answer",
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 1,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
+        "faithfulness": 1.0,
+        "verified": true,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1058.0,
+        "answer": "Mobile phone \u2014 Limit: **$50** per month; Approval: Automatic for eligible roles. [1]",
+        "cited": [
+          "FIN-HBK-002 v1.1 p1 3. Non-travel Allowances"
+        ],
+        "invalid_citations_removed": 0,
+        "coverage": 0.548,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.89,
+        "top_rerank_score": 1.3456978797912598,
+        "generation_mode": "extractive",
+        "generation_ms": 306.9,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n11",
+        "category": "terminology_variation",
+        "query": "Do I get paid time off to volunteer?",
+        "expected": "answer",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: off.",
+        "abstention_correct": false,
+        "key_fact_recall": 0.0,
+        "missing_facts": [
+          "2 days"
+        ],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1134.5,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.761,
+        "top_rerank_score": -1.9080607891082764,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n12",
+        "category": "terminology_variation",
+        "query": "Can I connect to hotel Wi-Fi when working remotely?",
+        "expected": "answer",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: hotel.",
+        "abstention_correct": false,
+        "key_fact_recall": 0.0,
+        "missing_facts": [
+          "VPN"
+        ],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 992.8,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.755,
         "top_rerank_score": -2.4931085109710693,
         "generation_mode": "extractive",
-        "generation_ms": 39.6,
+        "generation_ms": 0.0,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7504,18 +7544,21 @@
         "expect_conflict": false,
         "version_correct": true,
         "citation_location_correct": null,
-        "latency_ms": 553.7,
-        "answer": "Employees are entitled to **8 days** of paid sick leave per calendar year. [1]\n\n- A medical certificate is required for sick leave of more than 2 consecutive days. [1]\n\n**Version note:** Answering from HR-POL-001 v1.0 (effective 2022-01-01), a superseded version replaced by v2.0 on 2023-07-01. The current policy is v3.0. [1][2][3]",
+        "latency_ms": 1238.5,
+        "answer": "Employees are entitled to **8 days** of paid sick leave per calendar year. [1]\n\n**Version note:** Answering from HR-POL-001 v1.0 (effective 2022-01-01), a superseded version replaced by v2.0 on 2023-07-01. The current policy is v3.0. [1][2][3]",
         "cited": [
           "HR-POL-001 v1.0 p2 4. Sick Leave",
-          "HR-POL-001 v1.0 p1 3. Annual Leave > 3.1 Entitlement",
-          "HR-POL-001 v1.0 p2 6. Leave Summary"
+          "HR-POL-001 v1.0 p2 6. Leave Summary",
+          "HR-POL-001 v1.0 p1 3. Annual Leave > 3.1 Entitlement"
         ],
         "invalid_citations_removed": 0,
         "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.46,
         "top_rerank_score": 3.718404769897461,
         "generation_mode": "extractive",
-        "generation_ms": 100.2,
+        "generation_ms": 314.7,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7524,32 +7567,37 @@
         "category": "historical",
         "query": "Before the 2025 leave policy took effect, how much paid leave did a primary caregiver get?",
         "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: took, effect",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "16 weeks"
-        ],
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
         "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
+        "n_citations": 3,
+        "citation_precision": 0.6666666666666666,
+        "cites_answer_passage": true,
         "faithfulness": 1.0,
-        "verified": false,
+        "verified": true,
         "conflict_detected": false,
         "expect_conflict": false,
-        "version_correct": null,
+        "version_correct": true,
         "citation_location_correct": null,
-        "latency_ms": 513.1,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
+        "latency_ms": 1576.5,
+        "answer": "4.1 Primary caregivers receive **16 weeks** of paid parental leave. [1]\n\n- Primary caregiver leave \u2014 Entitlement: 16 weeks; Paid: Yes. [2]\n\n**Version note:** Answering from HR-POL-001 v2.0 (effective 2023-07-01), a superseded version replaced by v3.0 on 2025-04-01. The current policy is v3.0. [1][2][3]",
+        "cited": [
+          "HR-POL-001 v2.0 p2 4. Parental Leave",
+          "HR-POL-001 v2.0 p2 6. Leave Summary",
+          "HR-POL-001 v2.0 p2 5. Bereavement Leave"
+        ],
         "invalid_citations_removed": 0,
-        "coverage": 0.535,
+        "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.737,
         "top_rerank_score": 3.511164665222168,
         "generation_mode": "extractive",
-        "generation_ms": 0.0,
+        "generation_ms": 379.7,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7574,7 +7622,7 @@
         "expect_conflict": false,
         "version_correct": true,
         "citation_location_correct": null,
-        "latency_ms": 662.7,
+        "latency_ms": 1227.2,
         "answer": "A postmortem is required within **10 business days** of a SEV1 incident. [1]\n\n**Version note:** Answering from OPS-SOP-007 v1.0 (effective 2023-03-01), a superseded version replaced by v2.0 on 2024-10-01. The current policy is v2.0. [1][2][3]",
         "cited": [
           "OPS-SOP-007 v1.0 p1 4. Postmortems",
@@ -7583,9 +7631,12 @@
         ],
         "invalid_citations_removed": 0,
         "coverage": 0.728,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 4.325,
         "top_rerank_score": 6.448245048522949,
         "generation_mode": "extractive",
-        "generation_ms": 73.2,
+        "generation_ms": 487.1,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7610,16 +7661,19 @@
         "expect_conflict": false,
         "version_correct": true,
         "citation_location_correct": null,
-        "latency_ms": 488.5,
+        "latency_ms": 724.9,
         "answer": "Economy class must be booked for flights under **8 hours**. [1]\n\n**Version note:** Answering from FIN-POL-003 v3.2 (effective 2023-01-01), a superseded version replaced by v4.0 on 2025-01-01. The current policy is v4.0. [1]",
         "cited": [
           "FIN-POL-003 v3.2 p1 4. Air Travel"
         ],
         "invalid_citations_removed": 0,
         "coverage": 0.691,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.11,
         "top_rerank_score": 2.829148054122925,
         "generation_mode": "extractive",
-        "generation_ms": 33.9,
+        "generation_ms": 107.5,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7628,32 +7682,36 @@
         "category": "version_change",
         "query": "How did primary caregiver leave change in the current leave policy compared with the previous version?",
         "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: compared",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "26 weeks"
-        ],
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
         "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
+        "n_citations": 2,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
         "faithfulness": 1.0,
-        "verified": false,
+        "verified": true,
         "conflict_detected": false,
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 447.5,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
+        "latency_ms": 1172.7,
+        "answer": "- Annual leave increased from 18 to 20 days, with 22 days after five years of service. [1]\n- Carry-over limit increased from 8 to 10 days; encashment of up to 5 days introduced. [1]\n- Primary caregiver leave increased from 16 to 26 weeks; secondary caregiver leave from 2 to 4 weeks. [1]\n- Marriage leave and volunteering leave introduced. [1]\n\n**Version note:** HR-POL-001: evidence comes from v3.0 (active), v2.0 (superseded). Only the active version is current policy. [1][2]",
+        "cited": [
+          "HR-POL-001 v3.0 p3 9. Changes from Version 2.0",
+          "HR-POL-001 v2.0 p2 4. Parental Leave"
+        ],
         "invalid_citations_removed": 0,
-        "coverage": 0.552,
+        "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.858,
         "top_rerank_score": 4.969058990478516,
         "generation_mode": "extractive",
-        "generation_ms": 0.0,
+        "generation_ms": 494.6,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7678,16 +7736,19 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 609.0,
+        "latency_ms": 1225.9,
         "answer": "International - high-cost city \u2014 Per diem (USD per day): **120**; Hotel cap (USD per night): **320**. [1]\n\n- International - standard \u2014 Per diem (USD per day): 95; Hotel cap (USD per night): 250. [1]\n- Domestic \u2014 Per diem (USD per day): 60; Hotel cap (USD per night): 175. [1]",
         "cited": [
           "FIN-POL-003 v4.0 p1 3. Per Diem Allowances"
         ],
         "invalid_citations_removed": 0,
         "coverage": 0.789,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.012,
         "top_rerank_score": 1.301630973815918,
         "generation_mode": "extractive",
-        "generation_ms": 74.4,
+        "generation_ms": 365.9,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7696,32 +7757,36 @@
         "category": "multi_document",
         "query": "If my company laptop is stolen while I work from home, how quickly must I report it, and who owns the laptop?",
         "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: work, home, owns",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "1 hour"
-        ],
+        "answered": true,
+        "status": "verified",
+        "abstain_reason": null,
+        "abstention_correct": true,
+        "key_fact_recall": 1.0,
+        "missing_facts": [],
         "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
+        "n_citations": 2,
+        "citation_precision": 1.0,
+        "cites_answer_passage": true,
         "faithfulness": 1.0,
-        "verified": false,
+        "verified": true,
         "conflict_detected": false,
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 595.5,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
+        "latency_ms": 1407.0,
+        "answer": "3.4 Lost or stolen devices must be reported to the IT Service Desk within **1 hour**. [1]\n\n- 4.3 Company laptops, monitors and peripherals remain company property. [3]\n- 3.3 USB mass-storage devices are blocked on company laptops. [1]",
+        "cited": [
+          "ITS-POL-001 v5.0 p1 3. Devices",
+          "HR-POL-004 v2.1 p2 4. Home Office Support"
+        ],
         "invalid_citations_removed": 0,
-        "coverage": 0.516,
+        "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.542,
         "top_rerank_score": 2.024289608001709,
         "generation_mode": "extractive",
-        "generation_ms": 0.0,
+        "generation_ms": 654.3,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7746,16 +7811,19 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": true,
-        "latency_ms": 420.1,
+        "latency_ms": 1340.0,
         "answer": "- 3.1 Raise a purchase requisition in Coupa and attach the required quotes. [1]\n- 3.2 All IT hardware and software requests are reviewed by IT, and new SaaS tools require an IT Security risk assessment. [1]\n- 3.3 A purchase order must be issued before any vendor is engaged; invoices without a PO will not be paid. [1]\n- 3.4 Splitting a purchase to stay below an approval threshold is prohibited. [1]\n- 3.5 IT tags and registers delivered equipment as a company asset within 5 business days. [1]",
         "cited": [
           "FIN-SOP-011 v2.0 p1 3. Equipment Purchase Process"
         ],
         "invalid_citations_removed": 0,
         "coverage": 0.746,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 2.908,
         "top_rerank_score": 4.709480285644531,
         "generation_mode": "extractive",
-        "generation_ms": 41.3,
+        "generation_ms": 537.3,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7766,7 +7834,7 @@
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: pay, ticket.",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
@@ -7782,11 +7850,14 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 428.5,
+        "latency_ms": 993.1,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
         "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.719,
         "top_rerank_score": -6.088102340698242,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -7814,16 +7885,19 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": true,
-        "latency_ms": 418.1,
-        "answer": "Privileged access logs are reviewed monthly. [1]\n\n- Standing privileged access is not permitted. [1]",
+        "latency_ms": 2379.1,
+        "answer": "Standing privileged access is not permitted. [1]\n\nPrivileged access logs are reviewed monthly. [1]",
         "cited": [
           "ITS-SOP-005 v2.2 p1 4. Reviews"
         ],
         "invalid_citations_removed": 0,
         "coverage": 1.0,
+        "answerability": "ANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 3.795,
         "top_rerank_score": 8.222322463989258,
         "generation_mode": "extractive",
-        "generation_ms": 33.9,
+        "generation_ms": 678.3,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
       },
@@ -7834,7 +7908,7 @@
         "expected": "abstain",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: notice, period, resigning",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: notice, period, resigning.",
         "abstention_correct": true,
         "key_fact_recall": null,
         "missing_facts": [],
@@ -7848,11 +7922,14 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 409.0,
+        "latency_ms": 966.1,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
         "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.733,
         "top_rerank_score": -1.8317227363586426,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -7866,7 +7943,7 @@
         "expected": "abstain",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: childcare.",
         "abstention_correct": true,
         "key_fact_recall": null,
         "missing_facts": [],
@@ -7880,11 +7957,14 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 401.7,
+        "latency_ms": 1012.8,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
         "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.76,
         "top_rerank_score": -4.74881649017334,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -7896,43 +7976,9 @@
         "category": "insufficient_evidence",
         "query": "Which encryption algorithm is required for laptop full-disk encryption?",
         "expected": "abstain",
-        "answered": true,
-        "status": "verified",
-        "abstain_reason": null,
-        "abstention_correct": false,
-        "key_fact_recall": null,
-        "missing_facts": [],
-        "forbidden_facts_present": [],
-        "n_citations": 1,
-        "citation_precision": 0.0,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": true,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 498.1,
-        "answer": "- 3.1 All laptops must have full-disk encryption enabled. [1]\n- 3.2 Screens must lock automatically after 5 minutes of inactivity. [1]\n- 3.3 USB mass-storage devices are blocked on company laptops. [1]\n- 3.4 Lost or stolen devices must be reported to the IT Service Desk within 1 hour. [1]",
-        "cited": [
-          "ITS-POL-001 v5.0 p1 3. Devices"
-        ],
-        "invalid_citations_removed": 0,
-        "coverage": 0.672,
-        "top_rerank_score": 2.962982177734375,
-        "generation_mode": "extractive",
-        "generation_ms": 50.3,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n26",
-        "category": "access_control",
-        "query": "What is the maximum of the L5 salary band?",
-        "expected": "abstain",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: algorithm.",
         "abstention_correct": true,
         "key_fact_recall": null,
         "missing_facts": [],
@@ -7946,11 +7992,49 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 494.9,
+        "latency_ms": 1085.7,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
         "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.765,
+        "top_rerank_score": 2.962982177734375,
+        "generation_mode": "extractive",
+        "generation_ms": 0.0,
+        "llm_fallback_reason": null,
+        "rejected_llm_answer": null
+      },
+      {
+        "id": "n26",
+        "category": "access_control",
+        "query": "What is the maximum of the L5 salary band?",
+        "expected": "abstain",
+        "answered": false,
+        "status": "abstained",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: l5, band.",
+        "abstention_correct": true,
+        "key_fact_recall": null,
+        "missing_facts": [],
+        "forbidden_facts_present": [],
+        "n_citations": 0,
+        "citation_precision": null,
+        "cites_answer_passage": null,
+        "faithfulness": 1.0,
+        "verified": false,
+        "conflict_detected": false,
+        "expect_conflict": false,
+        "version_correct": null,
+        "citation_location_correct": null,
+        "latency_ms": 1201.3,
+        "answer": "I don't have enough information in the current policies to answer this question reliably.",
+        "cited": [],
+        "invalid_citations_removed": 0,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 0.883,
         "top_rerank_score": -10.637563705444336,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -7964,7 +8048,7 @@
         "expected": "abstain",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: military, reserve, training",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: military, reserve, training.",
         "abstention_correct": true,
         "key_fact_recall": null,
         "missing_facts": [],
@@ -7978,11 +8062,14 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 432.8,
+        "latency_ms": 1222.6,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.175,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.185,
         "top_rerank_score": 0.8392899632453918,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -7992,221 +8079,13 @@
     ],
     "failures": [
       {
-        "id": "n02",
-        "category": "direct_factual",
-        "query": "How many days of marriage leave are provided?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: provided",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "3 days"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 376.4,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.531,
-        "top_rerank_score": 5.394981384277344,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n05",
-        "category": "table",
-        "query": "Who needs to sign off on a $5,000 software purchase?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "Department head",
-          "Finance Business Partner"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 427.1,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.0,
-        "top_rerank_score": -8.382221221923828,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n07",
-        "category": "paraphrase",
-        "query": "Do I receive the full daily meal allowance on the day I depart and the day I return?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "75%"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 458.4,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.0,
-        "top_rerank_score": -4.230518341064453,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n08",
-        "category": "paraphrase",
-        "query": "How quickly does my manager have to respond to my time-off request?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: respond, time-off",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "3 business days"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 440.6,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.27,
-        "top_rerank_score": -0.6929076910018921,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n09",
-        "category": "terminology_variation",
-        "query": "Can I cash out unused vacation days at the end of the year?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: cash, out",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          [
-            "up to 5",
-            "5 unused"
-          ]
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 466.0,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.481,
-        "top_rerank_score": -2.5166616439819336,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n10",
-        "category": "terminology_variation",
-        "query": "Is there a monthly allowance for my cell phone?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: cell",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "$50"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 423.0,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.548,
-        "top_rerank_score": 1.3456978797912598,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
         "id": "n11",
         "category": "terminology_variation",
         "query": "Do I get paid time off to volunteer?",
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: off",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: off.",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
@@ -8222,11 +8101,14 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 476.8,
+        "latency_ms": 1134.5,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.487,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.761,
         "top_rerank_score": -1.9080607891082764,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
@@ -8234,17 +8116,17 @@
         "rejected_llm_answer": null
       },
       {
-        "id": "n14",
-        "category": "historical",
-        "query": "Before the 2025 leave policy took effect, how much paid leave did a primary caregiver get?",
+        "id": "n12",
+        "category": "terminology_variation",
+        "query": "Can I connect to hotel Wi-Fi when working remotely?",
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: took, effect",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: hotel.",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
-          "16 weeks"
+          "VPN"
         ],
         "forbidden_facts_present": [],
         "n_citations": 0,
@@ -8256,80 +8138,15 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 513.1,
+        "latency_ms": 992.8,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
-        "coverage": 0.535,
-        "top_rerank_score": 3.511164665222168,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n17",
-        "category": "version_change",
-        "query": "How did primary caregiver leave change in the current leave policy compared with the previous version?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: compared",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "26 weeks"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 447.5,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.552,
-        "top_rerank_score": 4.969058990478516,
-        "generation_mode": "extractive",
-        "generation_ms": 0.0,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
-      },
-      {
-        "id": "n19",
-        "category": "multi_document",
-        "query": "If my company laptop is stolen while I work from home, how quickly must I report it, and who owns the laptop?",
-        "expected": "answer",
-        "answered": false,
-        "status": "abstained",
-        "abstain_reason": "The best matching passages do not cover key terms of the question: work, home, owns",
-        "abstention_correct": false,
-        "key_fact_recall": 0.0,
-        "missing_facts": [
-          "1 hour"
-        ],
-        "forbidden_facts_present": [],
-        "n_citations": 0,
-        "citation_precision": null,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": false,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 595.5,
-        "answer": "I don't have enough information in the current policies to answer this question reliably.",
-        "cited": [],
-        "invalid_citations_removed": 0,
-        "coverage": 0.516,
-        "top_rerank_score": 2.024289608001709,
+        "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.755,
+        "top_rerank_score": -2.4931085109710693,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
         "llm_fallback_reason": null,
@@ -8342,7 +8159,7 @@
         "expected": "answer",
         "answered": false,
         "status": "abstained",
-        "abstain_reason": "Retrieved passages scored below the relevance threshold.",
+        "abstain_reason": "No passage you can access answers this question. The closest passages do not mention: pay, ticket.",
         "abstention_correct": false,
         "key_fact_recall": 0.0,
         "missing_facts": [
@@ -8358,54 +8175,23 @@
         "expect_conflict": false,
         "version_correct": null,
         "citation_location_correct": null,
-        "latency_ms": 428.5,
+        "latency_ms": 993.1,
         "answer": "I don't have enough information in the current policies to answer this question reliably.",
         "cited": [],
         "invalid_citations_removed": 0,
         "coverage": 0.0,
+        "answerability": "UNANSWERABLE",
+        "expected_answerability": null,
+        "evidence_score": 1.719,
         "top_rerank_score": -6.088102340698242,
         "generation_mode": "extractive",
         "generation_ms": 0.0,
         "llm_fallback_reason": null,
         "rejected_llm_answer": null
-      },
-      {
-        "id": "n25",
-        "category": "insufficient_evidence",
-        "query": "Which encryption algorithm is required for laptop full-disk encryption?",
-        "expected": "abstain",
-        "answered": true,
-        "status": "verified",
-        "abstain_reason": null,
-        "abstention_correct": false,
-        "key_fact_recall": null,
-        "missing_facts": [],
-        "forbidden_facts_present": [],
-        "n_citations": 1,
-        "citation_precision": 0.0,
-        "cites_answer_passage": null,
-        "faithfulness": 1.0,
-        "verified": true,
-        "conflict_detected": false,
-        "expect_conflict": false,
-        "version_correct": null,
-        "citation_location_correct": null,
-        "latency_ms": 498.1,
-        "answer": "- 3.1 All laptops must have full-disk encryption enabled. [1]\n- 3.2 Screens must lock automatically after 5 minutes of inactivity. [1]\n- 3.3 USB mass-storage devices are blocked on company laptops. [1]\n- 3.4 Lost or stolen devices must be reported to the IT Service Desk within 1 hour. [1]",
-        "cited": [
-          "ITS-POL-001 v5.0 p1 3. Devices"
-        ],
-        "invalid_citations_removed": 0,
-        "coverage": 0.672,
-        "top_rerank_score": 2.962982177734375,
-        "generation_mode": "extractive",
-        "generation_ms": 50.3,
-        "llm_fallback_reason": null,
-        "rejected_llm_answer": null
       }
     ]
   },
-  "duration_s": 32.8,
+  "duration_s": 45.4,
   "resolved_labels": {
     "n01": {
       "ITS-POL-001_v5.0::c0002": 2,
